@@ -215,6 +215,10 @@
   .uplprog .ptxt{font-size:13.5px;font-weight:800;color:var(--slate);text-align:center}
   .uplprog .bar{height:8px;margin-top:7px;border-radius:99px;background:#E7EEF5;overflow:hidden}
   .uplprog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#16A34A,#0FA37F);transition:width .2s}
+  .uplwarn{display:none;margin-top:10px;padding:12px 14px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:14px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}
+  .uplwarn.on{display:block}
+  .cardwarn{display:none;margin-top:10px;padding:11px 13px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all}
+  .cardwarn.on{display:block}
 
   /* 접수 폼: 자동 폴더 안내 */
   .infobox{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid #D8E6F3;background:#F3F8FD;border-radius:16px;color:#3C5C7A;font-size:14px;line-height:1.5;word-break:keep-all}
@@ -386,6 +390,7 @@
   .check{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#FBFDFF}
   .check input{width:24px;height:24px;margin:0;flex:0 0 auto;accent-color:var(--mint)}
   .check span{font-size:15px;line-height:1.4}
+  .check .checklaw{display:block;margin-top:9px;padding-top:9px;border-top:1px dashed #E3D2B6;font-size:13px;font-weight:800;color:#A63A0E;line-height:1.5;word-break:keep-all}
   .submit{
     width:100%;min-height:58px;border:0;border-radius:16px;
     background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);color:#fff;
@@ -502,6 +507,10 @@
       <textarea id="fFeature" placeholder="예: 미아사거리역 도보 1분, 최상의 수익률"></textarea>
     </div>
     <div class="field">
+      <div class="label">화장실 개수 <span class="req">*</span></div>
+      <input type="text" id="fBath" placeholder="예: 2개 (또는 층별 1개)">
+    </div>
+    <div class="field">
       <div class="label">입주 가능일</div>
       <input type="text" id="fMove" placeholder="예: 즉시">
     </div>
@@ -521,12 +530,15 @@
       <div class="ptxt" id="uplProgText">사진 업로드 중…</div>
       <div class="bar"><i id="uplBar"></i></div>
     </div>
+    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 사진 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
   </div>
 
   <div class="group">
     <label class="check">
       <input type="checkbox" id="fLaw">
-      <span>광고법 준수 확인 — 표시한 매매가·임대 조건이 실제와 같습니다</span>
+      <span>광고법 준수 확인 — 표시한 매매가·임대 조건이 실제와 같습니다
+        <span class="checklaw">광고법(표시·광고의 공정화에 관한 법률 등) 준수 여부 및 기재 내용에 대한 법적 책임은 접수 담당자 본인에게 있습니다.</span>
+      </span>
     </label>
   </div>
 
@@ -655,7 +667,7 @@
 var STAFF = [];
 var ADMIN = '김영운';   /* 서버 ADMIN_NAME과 같은 값 (화면의 관리자 표시용) */
 var LS_KEY = 'mb.staff.v1';
-var state = { staff: '전체', items: [], staffList: [], busy: false, q: '' };
+var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '' };
 var form = { staff: '', deal: '' };
 var login = { name: '' };
 
@@ -693,6 +705,15 @@ function toast(msg){
   clearTimeout(t._tm); t._tm = setTimeout(function(){ t.className = ''; }, 2400);
 }
 function norm(s){ return String(s == null ? '' : s).replace(/[\s\u00a0]/g, '').toLowerCase(); }
+
+/* 사진 업로드가 진행 중일 때만 앱(창) 닫기 경고를 띄운다 */
+window.addEventListener('beforeunload', function(e){
+  if (!state.uploading) return undefined;
+  var msg = '사진 업로드가 끝나지 않았습니다. 지금 앱(창)을 닫으면 업로드가 중단됩니다.';
+  try { e.preventDefault(); } catch (err) {}
+  e.returnValue = msg;
+  return msg;
+});
 
 /* ---------- 직원 계정 (localStorage) ---------- */
 var acctMem = null;
@@ -1287,8 +1308,9 @@ function renderCards(){
 
     /* 📤 사진 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
     var upBtn = (!locked && it.folderId)
-      ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>'
-      : '';
+      ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>' : '';
+    var upWarn = (!locked && it.folderId)
+      ? '<div class="cardwarn" id="upwarn' + it.row + '" role="alert">⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요</div>' : '';
 
     var note = it.revision
       ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
@@ -1313,6 +1335,7 @@ function renderCards(){
           (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
         '</div>' +
         upBtn +
+        upWarn +
         (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
         note +
         '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>' +
@@ -1497,14 +1520,20 @@ function clearPicked(){
 function setUplProgress(done, total){
   var box = $('uplProg');
   if (!box) return;
+  state.uploading = true;
   box.classList.add('on');
+  var warn = $('uplWarn');
+  if (warn) warn.classList.add('on');
   $('uplProgText').textContent = '사진 업로드 중 (' + done + '/' + total + ')…';
   $('uplBar').style.width = Math.round(Math.min(1, total ? done / total : 0) * 100) + '%';
 }
 function hideUplProgress(){
+  state.uploading = false;
   var box = $('uplProg');
   if (!box) return;
   box.classList.remove('on');
+  var warn = $('uplWarn');
+  if (warn) warn.classList.remove('on');
   $('uplBar').style.width = '0';
 }
 
@@ -1607,12 +1636,18 @@ function onPickUpload(){
   var btn = $('upbtn' + it.row);
   if (btn) { btn.disabled = true; btn.textContent = '사진 업로드 중 (1/' + files.length + ')…'; }
   state.busy = true;
+  state.uploading = true;
+  var cardWarn = $('upwarn' + it.row);
+  if (cardWarn) cardWarn.classList.add('on');
+  toast('⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요');
   uploadPhotoList(it.folderId, files, function(i, n){
     if (btn) btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
-    if (i > 0) toast('사진 업로드 중 (' + (i + 1) + '/' + n + ')…');
+    toast('⚠️ 사진 업로드 중 (' + (i + 1) + '/' + n + ')… 완료될 때까지 앱을 닫지 마세요');
   }).then(function(sum){
     state.busy = false;
+    state.uploading = false;
     if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    if (cardWarn) cardWarn.classList.remove('on');
     if (sum.done && !sum.failed.length) {
       toast(sum.done + '장 업로드 완료 · 사진 폴더에 저장했어요');
     } else if (sum.done) {
@@ -1623,7 +1658,9 @@ function onPickUpload(){
     loadListings();
   }).catch(function(e){
     state.busy = false;
+    state.uploading = false;
     if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    if (cardWarn) cardWarn.classList.remove('on');
     toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
   });
 }
@@ -1661,12 +1698,14 @@ function submitListing(){
     price: ($('fPrice').value || '').trim(),
     rent: ($('fRent').value || '').trim(),
     feature: ($('fFeature').value || '').trim(),
+    bathrooms: ($('fBath').value || '').trim(),
     moveIn: ($('fMove').value || '').trim(),
     adLawChecked: $('fLaw').checked
   };
   if (!payload.staff) { toast('담당자를 골라 주세요'); return; }
   if (!payload.deal) { toast('거래 구분을 골라 주세요'); return; }
   if (!payload.addr) { toast('지번(주소)을 입력해 주세요'); $('fAddr').focus(); return; }
+  if (!payload.bathrooms) { toast('화장실 개수를 입력해 주세요'); $('fBath').focus(); return; }
   if (!payload.adLawChecked) { toast('광고법 준수 확인에 체크해 주세요'); return; }
 
   state.busy = true;
@@ -1715,7 +1754,7 @@ function submitListing(){
 
 function resetForm(){
   form = { staff: '', deal: '' };
-  ['fAddr','fCode','fPrice','fRent','fFeature','fMove'].forEach(function(id){
+  ['fAddr','fCode','fPrice','fRent','fFeature','fBath','fMove'].forEach(function(id){
     var el = $(id); if (el) el.value = '';
   });
   $('fLaw').checked = false;
