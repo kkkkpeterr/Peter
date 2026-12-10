@@ -37,6 +37,8 @@
   body{
     background:var(--bg);
     color:var(--ink);
+    word-break:keep-all;
+    overflow-wrap:break-word;
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
     -webkit-font-smoothing:antialiased;
     min-height:100vh;
@@ -137,7 +139,7 @@
   </div>
 
   <header class="head">
-    <img class="logo" src="./icon-512.png" alt="메이드빌딩 로고">
+    <img class="logo" src="./logo.png" alt="메이드빌딩 로고">
     <p class="wordmark">made real estate</p>
     <h1>매물 관리 앱</h1>
     <p class="tagline">홈 화면에 추가하면 아이콘 한 번으로 바로 열려요.</p>
@@ -198,13 +200,16 @@
     document.getElementById("inapp").classList.add("show");
   }
 
+  // 안드로이드 크롬에서만 설치 버튼 노출
+  var isAndroid = /Android/i.test(ua);
+
   // 3) Android Chrome 설치 프롬프트가 오면 설치 버튼 노출
   var deferredPrompt = null;
   var btn = document.getElementById("installAndroid");
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    btn.classList.add("show");
+    if (isAndroid) btn.classList.add("show");
   });
   btn.addEventListener("click", function () {
     if (!deferredPrompt) return;
