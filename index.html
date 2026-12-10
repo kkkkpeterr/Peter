@@ -3,6 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<!-- 홈 화면 MADE 아이콘(standalone) 즉시 분기 — <body>가 그려지기 전에 실행되어
+     설치 안내가 단 0.1초도 깜빡이지 않는다. 일반 Safari/Chrome에서는 아무 일도 없다. -->
+<script>
+(function () {
+  var APP_URL = "https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec";
+  try {
+    var standalone = false;
+    if (typeof window.matchMedia === "function") {
+      var mq = function (q) { try { return window.matchMedia(q).matches; } catch (e) { return false; } };
+      standalone = mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || mq("(display-mode: minimal-ui)");
+    }
+    if (!standalone && window.navigator && window.navigator.standalone === true) standalone = true;
+    var forceStay = location.search.indexOf("install") !== -1;
+    if (standalone && !forceStay) {
+      var d = document.documentElement;
+      d.className = (d.className ? d.className + " " : "") + "is-app";
+      d.style.backgroundColor = "#ffffff";
+      location.replace(APP_URL);
+    }
+  } catch (e) { /* 분기 실패 시 그냥 설치 안내를 보여 준다 */ }
+})();
+</script>
+
 <title>MADE — 메이드빌딩 매물 관리 앱</title>
 <meta name="description" content="메이드빌딩 매물 접수 · 현황판 앱을 홈 화면에 추가하세요.">
 <meta name="theme-color" content="#ffffff">
@@ -31,6 +55,8 @@
     --gold:#b08a3e;
     --gold-light:#e6cf9b;
     --bg:#fbf9f5;
+    /* 로고는 base64로 문서 안에 직접 심어 둔다 — 네트워크 요청이 없으므로 [?]로 깨질 수 없다 */
+    --logo-img:url("data:image/png;base64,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");
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
@@ -53,7 +79,10 @@
   .logo{
     width:112px;height:112px;
     display:block;margin:0 auto 16px;
-    border-radius:0;
+    background-image:var(--logo-img);
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:contain;
   }
   .wordmark{
     font-size:15px;letter-spacing:.34em;text-transform:lowercase;
@@ -129,9 +158,86 @@
   }
   .install-android{display:none}
   .install-android.show{display:flex}
+
+  /* ── 홈 화면 아이콘(standalone)으로 열린 경우 ──
+     설치 안내(.wrap)는 아예 그리지 않고, 흰 화면에 골드 로고 + "MADE 열기 중..."만 보여 준다 */
+  html.is-app,html.is-app body{background:#fff !important}
+  html.is-app body{
+    padding:0;
+    display:block;
+    min-height:100vh;
+    overflow:hidden;
+  }
+  html.is-app .wrap{display:none !important}
+
+  #boot{display:none}
+  html.is-app #boot{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    position:fixed;
+    inset:0;
+    background:#fff;
+  }
+  #boot .boot-logo{
+    width:76px;height:76px;
+    background-image:var(--logo-img);
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:contain;
+  }
+  #boot .boot-txt{
+    margin:0;
+    font-size:12.5px;
+    font-weight:600;
+    letter-spacing:.2em;
+    color:#a2957f;
+  }
+  #boot .boot-fail{
+    display:none;
+    margin:8px 0 0;
+    font-size:13px;
+    line-height:1.6;
+    color:#7c7468;
+    text-align:center;
+  }
+  #boot .boot-fail.show{display:block}
+  #boot .boot-fail a{
+    display:inline-block;
+    margin-top:6px;
+    padding:9px 16px;
+    border-radius:10px;
+    background:var(--ink);
+    color:#f4e6c8;
+    font-weight:700;
+    font-size:13.5px;
+    text-decoration:none;
+  }
 </style>
 </head>
 <body>
+
+<div id="boot" aria-hidden="true">
+  <div class="boot-logo"></div>
+  <p class="boot-txt">MADE 열기 중...</p>
+  <div class="boot-fail" id="bootFail">
+    앱이 자동으로 열리지 않았어요.<br>
+    <a href="https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec">매물 관리 앱 열기</a>
+  </div>
+</div>
+<script>
+/* 앱으로 넘어가지 못하고 5초 넘게 머무르면 수동 열기 버튼을 보여 준다 */
+(function () {
+  if (document.documentElement.className.indexOf("is-app") === -1) return;
+  setTimeout(function () {
+    var el = document.getElementById("bootFail");
+    if (el) el.className = "boot-fail show";
+  }, 5000);
+})();
+</script>
+
 <div class="wrap">
 
   <div id="inapp" class="inapp">
@@ -140,7 +246,7 @@
   </div>
 
   <header class="head">
-    <img class="logo" src="./logo.png" alt="메이드빌딩 로고">
+    <div class="logo" role="img" aria-label="메이드빌딩 로고"></div>
     <p class="wordmark">made real estate</p>
     <h1>매물 관리 앱</h1>
     <p class="tagline">홈 화면에 추가하면 아이콘 한 번으로 바로 열려요.</p>
@@ -178,24 +284,7 @@
 
 <script>
 (function () {
-  var APP_URL = "https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec";
-
-  // 1) 홈 화면 아이콘(standalone)으로 실행된 경우에만 자동 이동.
-  //    일반 브라우저에서는 절대 자동 이동하지 않는다(설치할 틈을 남겨 둔다).
-  var params = new URLSearchParams(location.search);
-  var forceStay = params.has("install");
-  var isStandalone =
-    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
-    window.matchMedia("(display-mode: fullscreen)").matches ||
-    window.matchMedia("(display-mode: minimal-ui)").matches ||
-    window.navigator.standalone === true;
-
-  if (isStandalone && !forceStay) {
-    location.replace(APP_URL);
-    return;
-  }
-
-  // 2) 인앱 브라우저 안내
+  // 인앱 브라우저 안내
   var ua = navigator.userAgent || "";
   if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|Everytime|DaumApps/i.test(ua)) {
     document.getElementById("inapp").classList.add("show");
@@ -204,7 +293,6 @@
   // 안드로이드 크롬에서만 설치 버튼 노출
   var isAndroid = /Android/i.test(ua);
 
-  // 3) Android Chrome 설치 프롬프트가 오면 설치 버튼 노출
   var deferredPrompt = null;
   var btn = document.getElementById("installAndroid");
   window.addEventListener("beforeinstallprompt", function (e) {
