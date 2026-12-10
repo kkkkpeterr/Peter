@@ -948,6 +948,8 @@ function bioLogin(){
   }).then(function(res){
     if (btn) btn.disabled = false;
     if (!res || !res.ok) {
+      /* 서버에 없는 토큰이면 이 기기의 등록 정보를 지워 다시 등록하게 한다 */
+      if (res && /만료|올바르지/.test(res.error || '')) { setBio(null); renderBioSect(); }
       setGateMsg((res && res.error) || '생체인증이 만료되었어요. 이름과 PIN으로 로그인해 주세요.', 'err');
       return;
     }
