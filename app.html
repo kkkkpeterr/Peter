@@ -353,6 +353,20 @@
   #gatePin{width:100%;min-height:56px;border:1.5px solid #DDE6EF;border-radius:14px;padding:0 44px;font:inherit;font-size:22px;font-weight:800;letter-spacing:9px;text-align:center;color:var(--dark);background:#FBFDFF}
   #gatePin:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
   .gatetip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
+  .biologin{width:100%;margin-top:16px;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#12304F 0%,#0F172A 100%);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.20)}
+  .biologin:active{transform:scale(.99)}
+  .biologin[disabled]{opacity:.7;cursor:default}
+  .biologin .bioic{font-size:22px;line-height:1}
+  .biologin .biotx{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .biologin .biotx small{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#B9C7D6;letter-spacing:0}
+  .orline{margin:13px 0 -3px;font-size:11.5px;color:#98A5B3;text-align:center}
+  .biohead{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#15803D}
+  .biorow{margin-top:8px;font-size:13px;color:#2C3742;font-weight:700;line-height:1.45;word-break:keep-all}
+  .biorow .biook{color:#15803D}
+  .biosub{margin-top:4px;font-size:12px;color:#8B98A8;font-weight:600;line-height:1.4;word-break:keep-all}
+  .biobtns{display:flex;gap:8px;margin-top:10px}
+  .biobtns .pinsave{margin-top:0;flex:1}
+  .pinsave.gray{background:#fff;color:#5A6672;border:1px solid #DDE6EF;box-shadow:none}
   @media (min-width:768px){ #gate{inset:70px 0 0} }
 
   .revbox{display:none;margin-top:10px}
@@ -608,6 +622,12 @@
       </div>
       <div class="pinmsg" id="pinMsg" role="status" aria-live="polite"></div>
     </div>
+    <!-- 생체인증(Face ID·지문) 등록 -->
+    <div class="pinsect hide" id="bioSect">
+      <div class="biohead">🔐 Face ID / 지문 로그인</div>
+      <div id="bioBody"></div>
+      <div class="pinmsg" id="bioMsg" role="status" aria-live="polite"></div>
+    </div>
     <!-- 관리자 전용: 직원 추가·삭제 -->
     <div class="pinsect hide" id="staffSect">
       <button class="pintoggle" id="staffToggle" type="button" onclick="toggleStaffManage()">👥 직원 관리</button>
@@ -646,6 +666,11 @@
   <div class="gatebox">
     <h2>직원 로그인</h2>
     <p>메이드빌딩 매물 관리 — 직원만 볼 수 있습니다.</p>
+    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()">
+      <span class="bioic">🔐</span>
+      <span class="biotx"><b id="bioWho">내 계정</b> · Face ID / 지문으로 열기<small>등록한 기기에서는 PIN 없이 바로 열립니다</small></span>
+    </button>
+    <div id="bioDiv" class="orline hide">또는 이름과 PIN으로 로그인</div>
     <div class="namefield">
       <input id="gateName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="이름">
     </div>
@@ -656,7 +681,7 @@
     </div>
     <button class="btn-login" id="btnGateLogin" onclick="gateLogin()">로그인</button>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
-    <div class="gatetip">직원 PIN은 관리자에게 문의해 주세요.<br>로그인하면 이 기기(휴대폰·PC)에서는 다음부터 자동으로 열립니다.</div>
+    <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>Face ID·지문을 등록하면 1초 만에 열 수 있어요.</div>
   </div>
 </div>
 
@@ -666,7 +691,12 @@
 <script>
 var STAFF = [];
 var ADMIN = '김영운';   /* 서버 ADMIN_NAME과 같은 값 (화면의 관리자 표시용) */
-var LS_KEY = 'mb.staff.v1';
+var LS_KEY = 'mb.staff.v1';          /* 옛 영구 자동 로그인 — 시작할 때 지운다 */
+var SESS_KEY = 'mb.sess.v2';         /* sessionStorage — 앱/창을 닫으면 로그아웃 */
+var BIO_KEY = 'mb.bio.v1';           /* localStorage — 이 기기의 생체인증 등록 정보 */
+var LAST_KEY = 'mb.lastActive.v1';
+var IDLE_MS = 10 * 60 * 1000;        /* 10분 미사용 자동 잠금 */
+var bioAvail = null;
 var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '' };
 var form = { staff: '', deal: '' };
 var login = { name: '' };
@@ -715,22 +745,226 @@ window.addEventListener('beforeunload', function(e){
   return msg;
 });
 
-/* ---------- 직원 계정 (localStorage) ---------- */
+/* ---------- 직원 계정 (sessionStorage — 앱/창을 닫으면 로그아웃) ----------
+ * cred는 4자리 PIN 또는 생체인증 토큰(bio1.…)이다. 둘 다 서버 verifyAuth_가 받는다. */
 var acctMem = null;
 function getAcct(){
   if (acctMem) return acctMem;
   try {
-    var a = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-    if (a && a.name && a.pin) { acctMem = a; return a; }
+    var a = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null');
+    if (a && a.name && a.cred) { acctMem = a; return a; }
   } catch (e) {}
   return null;
 }
 function setAcct(a){
   acctMem = a;
   try {
-    if (a) localStorage.setItem(LS_KEY, JSON.stringify({ name: a.name, pin: a.pin }));
-    else localStorage.removeItem(LS_KEY);
+    if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred }));
+    else sessionStorage.removeItem(SESS_KEY);
   } catch (e) {}
+}
+
+/* ---------- 이 기기의 생체인증 등록 정보 (localStorage) ---------- */
+function getBio(){
+  try {
+    var b = JSON.parse(localStorage.getItem(BIO_KEY) || 'null');
+    if (b && b.name && b.bioToken) return b;
+  } catch (e) {}
+  return null;
+}
+function setBio(b){
+  try {
+    if (b) localStorage.setItem(BIO_KEY, JSON.stringify(b));
+    else localStorage.removeItem(BIO_KEY);
+  } catch (e) {}
+  renderGateBio();
+}
+function setBioMsg(text, kind){
+  var el = $('bioMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- WebAuthn (Face ID · Touch ID · 지문) ---------- */
+function bioCryptoSupported(){
+  return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+}
+function bioChallenge(){
+  var a = new Uint8Array(32);
+  try { crypto.getRandomValues(a); }
+  catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+  return a.buffer;
+}
+function b64url(buf){
+  var b = new Uint8Array(buf), s = '';
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlToBuf(str){
+  var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  var bin = atob(s), u = new Uint8Array(bin.length);
+  for (var i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
+  return u.buffer;
+}
+function initBioSupport(){
+  if (!bioCryptoSupported()) { bioAvail = bioAvail === null ? false : bioAvail; renderBioSect(); return; }
+  try {
+    if (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){
+        bioAvail = !!ok; renderBioSect();
+      }).catch(function(){ bioAvail = false; renderBioSect(); });
+    } else {
+      bioAvail = false; renderBioSect();
+    }
+  } catch (e) { bioAvail = false; renderBioSect(); }
+}
+
+/** 잠금 화면의 'Face ID / 지문으로 열기' 버튼 */
+function renderGateBio(){
+  var b = getBio();
+  var btn = $('btnBio'), line = $('bioDiv'), who = $('bioWho');
+  if (!btn) return;
+  var show = !!(b && b.name && b.bioToken);
+  btn.classList.toggle('hide', !show);
+  if (line) line.classList.toggle('hide', !show);
+  if (show && who) who.textContent = b.name;
+  if (show) { var gn = $('gateName'); if (gn && !gn.value) gn.value = b.name; }
+}
+
+/** 내 계정 모달의 생체인증 섹션 */
+function renderBioSect(){
+  var sec = $('bioSect'), body = $('bioBody'), msg = $('bioMsg');
+  if (!sec || !body) return;
+  var a = getAcct();
+  sec.classList.toggle('hide', !a);
+  if (msg) msg.className = 'pinmsg';
+  if (!a) { body.innerHTML = ''; return; }
+  var b = getBio();
+  var regMe = !!(b && b.name === a.name);
+  var hasPin = /^\d{4}$/.test(String(a.cred || ''));
+  var html = '';
+  if (bioAvail === false) {
+    html = '<div class="biosub">이 기기·브라우저는 Face ID·지문 로그인을 지원하지 않아요. 아이폰·안드로이드 폰이나 Windows Hello가 되는 PC에서 등록할 수 있어요.</div>';
+  } else if (regMe) {
+    html = '<div class="biorow"><span class="biook">✅ Face ID·지문 등록됨</span></div>' +
+      '<div class="biosub">이 기기에서는 ' + esc(a.name) + ' 님 계정을 Face ID·지문으로 바로 열 수 있어요.</div>' +
+      '<div class="biobtns"><button class="pinsave gray" type="button" onclick="bioRevoke()">등록 해제</button></div>';
+  } else {
+    if (b) html += '<div class="biosub">이 기기에는 ' + esc(b.name) + ' 님의 생체인증이 등록돼 있어요. 지금 등록하면 이 기기에서는 ' + esc(a.name) + ' 님으로 열립니다.</div>';
+    else html += '<div class="biosub">등록하면 다음부터 PIN 없이 Face ID·지문으로 1초 만에 열 수 있어요.</div>';
+    if (!hasPin) html += '<div class="namefield"><input id="bioPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4자리 (등록 확인)" aria-label="등록 확인용 PIN 4자리"></div>';
+    html += '<div class="biobtns"><button class="pinsave" type="button" onclick="bioRegister()">🔐 Face ID / 지문 등록</button></div>';
+  }
+  body.innerHTML = html;
+  var pinEl = $('bioPin');
+  if (pinEl) pinEl.addEventListener('input', function(e){ e.target.value = pinDigits(e.target.value); });
+}
+
+/** 이 기기에 Face ID·지문 등록 — 서버에 bioToken을 받아 localStorage에 둔다 */
+function bioRegister(){
+  var a = getAcct();
+  if (!a) return;
+  if (!bioCryptoSupported()) { setBioMsg('이 브라우저에서는 생체인증을 쓸 수 없어요.', 'err'); return; }
+  var cred = String(a.cred || '');
+  var pinEl = $('bioPin');
+  var pin = /^\d{4}$/.test(cred) ? cred : pinDigits(pinEl ? pinEl.value : '');
+  if (pinEl) pinEl.value = pinDigits(pinEl.value);
+  if (!/^\d{4}$/.test(pin)) { setBioMsg('등록하려면 PIN 4자리를 한 번 입력해 주세요.', 'err'); if (pinEl) pinEl.focus(); return; }
+  var btn = $('bioBody').querySelector('button.pinsave');
+  if (btn && btn.disabled) return;
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
+  setBioMsg('', '');
+  var okDone = false;
+  var userId = new TextEncoder().encode('made|' + a.name + '|' + location.hostname).slice(0, 64);
+  navigator.credentials.create({ publicKey: {
+    challenge: bioChallenge(),
+    rp: { name: 'MADE 매물관리', id: location.hostname },
+    user: { id: userId, name: a.name, displayName: a.name },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+    timeout: 60000,
+    attestation: 'none'
+  }}).then(function(cr){
+    if (!cr) throw new Error('등록이 취소되었습니다.');
+    var cid = b64url(cr.rawId);
+    return callApi('registerBioToken', [a.name, pin, deviceInfo(), cid]).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '등록하지 못했습니다.');
+      setBio({ name: res.name || a.name, credentialId: cid, bioToken: res.bioToken, label: res.device || deviceInfo(), at: new Date().toISOString() });
+      okDone = true;
+      renderBioSect();
+      setBioMsg('이 기기에서 Face ID·지문으로 열 수 있게 등록했어요.', 'ok');
+      toast('Face ID·지문 로그인을 등록했습니다');
+    });
+  }).catch(function(e){
+    var m = (e && e.message) ? e.message : '';
+    if ((e && e.name === 'NotAllowedError') || /cancel|취소|NotAllowed/i.test(m)) {
+      setBioMsg('등록이 취소되었거나 이 기기에서 생체인증을 쓸 수 없어요.', 'err');
+    } else {
+      setBioMsg('등록하지 못했어요: ' + m, 'err');
+    }
+  }).then(function(){
+    if (okDone) return;
+    var b2 = $('bioBody') && $('bioBody').querySelector('button.pinsave');
+    if (b2) { b2.disabled = false; b2.textContent = '🔐 Face ID / 지문 등록'; }
+  });
+}
+
+/** 이 기기의 생체인증 해제 */
+function bioRevoke(){
+  var a = getAcct();
+  if (!a) return;
+  var b = getBio();
+  var target = b ? b.bioToken : '';
+  var who = (b && b.name) ? b.name : a.name;
+  var cred = (b && b.name && b.name !== a.name) ? b.bioToken : a.cred;
+  if (!confirm('이 기기에서 Face ID·지문 로그인을 해제할까요? 다음부터는 이름과 PIN으로 로그인해야 합니다.')) return;
+  callApi('revokeBioToken', [who, cred, target, deviceInfo()]).then(function(res){
+    if (!res || !res.ok) { setBioMsg((res && res.error) || '해제하지 못했어요.', 'err'); return; }
+    setBio(null);
+    renderBioSect();
+    setBioMsg('이 기기의 생체인증을 해제했어요.', 'ok');
+    toast('생체인증을 해제했습니다');
+  }).catch(function(e){
+    setBioMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+  });
+}
+
+/** 잠금 화면에서 Face ID·지문으로 열기 */
+function bioLogin(){
+  var b = getBio();
+  if (!b) return;
+  if (!bioCryptoSupported()) { setGateMsg('이 브라우저에서는 생체인증을 쓸 수 없어요. 이름과 PIN으로 로그인해 주세요.', 'err'); return; }
+  var btn = $('btnBio');
+  if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  setGateMsg('', '');
+  var pk = { challenge: bioChallenge(), rpId: location.hostname, userVerification: 'required', timeout: 60000 };
+  if (b.credentialId) pk.allowCredentials = [{ type: 'public-key', id: b64urlToBuf(b.credentialId), transports: ['internal'] }];
+  navigator.credentials.get({ publicKey: pk }).then(function(cr){
+    if (!cr) throw new Error('생체인증이 취소되었습니다.');
+    return callApi('loginWithBioToken', [b.name, b.bioToken, deviceInfo()]);
+  }).then(function(res){
+    if (btn) btn.disabled = false;
+    if (!res || !res.ok) {
+      setGateMsg((res && res.error) || '생체인증이 만료되었어요. 이름과 PIN으로 로그인해 주세요.', 'err');
+      return;
+    }
+    setAcct({ name: res.name, cred: b.bioToken });
+    touchActive();
+    $('gateName').value = res.name;
+    $('gatePin').value = '';
+    hideGate();
+    renderAcct();
+    loadListings();
+    toast(res.name + '님으로 로그인했습니다');
+  }).catch(function(e){
+    if (btn) btn.disabled = false;
+    var m = (e && e.message) ? e.message : '';
+    var cancel = (e && e.name === 'NotAllowedError') || /cancel|취소|NotAllowed/i.test(m);
+    setGateMsg(cancel ? '생체인증이 취소되었습니다. 이름과 PIN으로 로그인할 수 있어요.' : 'Face ID·지문을 확인하지 못했어요. 이름과 PIN으로 로그인해 주세요.', 'err');
+  });
 }
 function acctIsAdmin(a){ return !!a && a.name === ADMIN; }
 function renderAcct(){
@@ -770,6 +1004,54 @@ function setGateMsg(text, kind){
   var el = $('gateMsg');
   el.textContent = text || '';
   el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- 10분 미사용 자동 잠금 ----------
+ * 사용자 활동 시각을 기록하고, 주기 타이머(15초)와 화면 복귀 시점에 10분 경과를 확인한다.
+ * 사진 업로드 중(state.uploading)에는 잠그지 않고 활동 시각을 계속 갱신한다. */
+var lastActiveAt = 0;
+function touchActive(){
+  lastActiveAt = Date.now();
+  try { sessionStorage.setItem(LAST_KEY, String(lastActiveAt)); } catch (e) {}
+}
+function readLastActive(){
+  var t = 0;
+  try { t = Number(sessionStorage.getItem(LAST_KEY) || 0) || 0; } catch (e) {}
+  return t;
+}
+function lockNow(msg){
+  if (!getAcct()) return;
+  setAcct(null);
+  closeLogin();
+  resetPinForm();
+  resetStaffForm();
+  resetAccessLog();
+  renderAcct();
+  hideSecret('gatePin');
+  $('gatePin').value = '';
+  showGate(msg || '10분간 사용하지 않아 자동 잠금되었습니다.');
+  renderGateBio();
+  renderBioSect();
+}
+function checkIdle(){
+  if (!getAcct()) return;
+  if (state.uploading) { touchActive(); return; }
+  var last = lastActiveAt || readLastActive();
+  if (!last) return;
+  if (Date.now() - last >= IDLE_MS) lockNow('10분간 사용하지 않아 자동 잠금되었습니다.');
+}
+function initIdleWatch(){
+  lastActiveAt = readLastActive() || Date.now();
+  touchActive();
+  ['click', 'keydown', 'touchstart', 'scroll', 'pointerdown'].forEach(function(ev){
+    try { window.addEventListener(ev, touchActive, { capture: true, passive: true }); }
+    catch (e) { window.addEventListener(ev, touchActive, true); }
+  });
+  setInterval(checkIdle, 15000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') checkIdle();
+  });
+  window.addEventListener('focus', function(){ checkIdle(); });
 }
 /* PIN 보기/가리기 (눈 아이콘) */
 function toggleEye(btn){
@@ -831,7 +1113,8 @@ function gateLogin(){
         $('gatePin').value = ''; $('gatePin').focus();
         return;
       }
-      setAcct({ name: res.name, pin: pin });
+      setAcct({ name: res.name, cred: pin });
+      touchActive();
       $('gateName').value = res.name;
       $('gatePin').value = '';
       setGateMsg('', '');
@@ -855,6 +1138,7 @@ function renderLoginStaff(){
   $('staffSect').classList.toggle('hide', !acctIsAdmin(a));
   $('logSect').classList.toggle('hide', !acctIsAdmin(a));
   $('loginTitle').textContent = a ? '계정 변경' : '직원 확인';
+  renderBioSect();
 }
 function openLogin(msg){
   login.name = (getAcct() || {}).name || '';
@@ -887,7 +1171,8 @@ function doLogin(){
     .then(function(res){
       btn.disabled = false; btn.textContent = '로그인';
       if (!res || !res.ok) { toast((res && res.error) || 'PIN이 맞지 않습니다'); $('pinInput').select(); return; }
-      setAcct({ name: res.name, pin: pin });
+      setAcct({ name: res.name, cred: pin });
+      touchActive();
       login.name = res.name;
       closeLogin();
       renderAcct(); renderCards();
@@ -967,7 +1252,7 @@ function savePinChange(){
         if (msg.indexOf('현재 PIN') >= 0) { $('curPin').value = ''; $('curPin').focus(); }
         return;
       }
-      setAcct({ name: a.name, pin: n1 });
+      setAcct({ name: a.name, cred: n1 });
       renderAcct();
       $('curPin').value = ''; $('newPin').value = ''; $('newPin2').value = '';
       $('pinForm').classList.remove('open');
@@ -1052,7 +1337,7 @@ function addStaffMember(){
   if (btn.disabled) return;
   btn.disabled = true; btn.textContent = email ? '추가·권한 승인 중…' : '추가 중…';
   setStaffMsg('', '');
-  callApi('addStaffMember', [a.name, a.pin, name, pin, email])
+  callApi('addStaffMember', [a.name, a.cred, name, pin, email])
     .then(function(res){
       btn.disabled = false; btn.textContent = '직원 추가';
       if (!res || !res.ok) { setStaffMsg((res && res.error) || '직원을 추가하지 못했습니다.', 'err'); return; }
@@ -1075,7 +1360,7 @@ function removeStaffAt(i){
   if (!name || name === ADMIN) return;
   if (!confirm(name + '님을 직원 목록에서 삭제할까요? 삭제하면 이 직원은 로그인할 수 없습니다.')) return;
   setStaffMsg('', '');
-  callApi('removeStaff', [a.name, a.pin, name])
+  callApi('removeStaff', [a.name, a.cred, name])
     .then(function(res){
       if (!res || !res.ok) { setStaffMsg((res && res.error) || '삭제하지 못했습니다.', 'err'); return; }
       applyStaff(res.staff);
@@ -1107,7 +1392,7 @@ function loadAccessLog(){
   var a = getAcct();
   if (!acctIsAdmin(a)) return;
   $('logList').innerHTML = '<div class="logempty">불러오는 중…</div>';
-  callApi('getAccessLog', [a.name, a.pin, 15])
+  callApi('getAccessLog', [a.name, a.cred, 15])
     .then(function(res){
       if (!res || !res.ok) {
         $('logList').innerHTML = '<div class="logempty">' + esc((res && res.error) || '기록을 불러오지 못했습니다.') + '</div>';
@@ -1380,7 +1665,7 @@ function toggleApproval(row, approved){
   if (!approved && !confirm('발행 승인을 취소할까요?')) return;
   var acct = getAcct();
   state.busy = true;
-  callApi('toggleApproval', [row, approved, acct.name, acct.pin])
+  callApi('toggleApproval', [row, approved, acct.name, acct.cred])
     .then(function(res){
       state.busy = false;
       if (!res || !res.ok) { toast((res && res.error) || '변경하지 못했습니다'); return; }
@@ -1411,7 +1696,7 @@ function markDealClosed(row){
   if (!confirm('이 매물을 거래완료로 바꿀까요? ' + who + ' — 처리 상태가 "거래완료"로 기록됩니다.')) return;
   var acct = getAcct();
   state.busy = true;
-  callApi('markDealClosed', [row, acct.name, acct.pin])
+  callApi('markDealClosed', [row, acct.name, acct.cred])
     .then(function(res){
       state.busy = false;
       if (!res || !res.ok) { toast((res && res.error) || '변경하지 못했습니다'); return; }
@@ -1437,7 +1722,7 @@ function sendRev(row, btn){
   var acct = getAcct();
   state.busy = true;
   btn.disabled = true; btn.textContent = '보내는 중…';
-  callApi('submitRevision', [row, text, acct.name, acct.pin])
+  callApi('submitRevision', [row, text, acct.name, acct.cred])
     .then(function(res){
       state.busy = false;
       btn.disabled = false; btn.textContent = '수정 요청 보내기';
@@ -1598,7 +1883,7 @@ function uploadPhotoList(folderId, files, onStep){
     chain = chain.then(function(){
       if (onStep) onStep(i, files.length);
       return preparePhoto(file).then(function(prep){
-        return callApi('uploadListingPhoto', [folderId, prep.name, prep.mime, prep.b64, acct.name, acct.pin]);
+        return callApi('uploadListingPhoto', [folderId, prep.name, prep.mime, prep.b64, acct.name, acct.cred]);
       });
     }).then(function(res){
       if (!res || !res.ok) throw new Error((res && res.error) || '업로드하지 못했습니다');
@@ -1813,7 +2098,7 @@ function loadListings(){
   var a = getAcct();
   if (!a) { showGate(); return; }
   $('cards').innerHTML = '<div class="loading">불러오는 중…</div>';
-  callApi('getListings', [a.name, a.pin])
+  callApi('getListings', [a.name, a.cred])
     .then(function(res){
       if (res && res.authRequired) {
         setAcct(null);
@@ -1886,9 +2171,15 @@ $('newStaffPin').addEventListener('input', function(e){
 
 renderFormChips();
 renderAcct();
+/* 옛 버전의 영구 자동 로그인(localStorage)은 지운다 — 세션은 sessionStorage만 쓴다 */
+try { localStorage.removeItem(LS_KEY); localStorage.removeItem('made_acct_v1'); } catch (e) {}
+renderGateBio();
+initBioSupport();
+initIdleWatch();
 (function(){
   var a0 = getAcct();
   if (a0) { hideGate(); loadListings(); } else { showGate(); }
+  renderBioSect();
 })();
 </script>
 </body>
