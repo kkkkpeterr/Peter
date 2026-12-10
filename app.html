@@ -151,13 +151,13 @@
   .btn svg{flex:0 0 auto}
   .acts .btn{white-space:nowrap}
 
-  /* 완성본 — 있을 때: 파란색 버튼(v13) / 없을 때: 흐린 점선 회색 */
+  /* 완성본 — 있을 때: 파란색 버튼(v13) / 없을 때: 같은 모양의 회색 비활성(v13.1) */
   .btn-done-on{background:#2563EB;border:1.5px solid #2563EB;color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.22)}
   .btn-done-on:active{background:#1D4ED8;border-color:#1D4ED8}
   @media (hover:hover){ .btn-done-on:hover{background:#1D4ED8;border-color:#1D4ED8} }
   .btn-done-off{
-    background:#F2F5F8;border:1.5px dashed #C6D2DE;color:#98A5B3;
-    opacity:.5;cursor:not-allowed;font-weight:700;font-size:13.5px;letter-spacing:-.3px;
+    background:#F2F5F8;border:1.5px solid #E4EAF0;color:#A3AFBB;
+    cursor:not-allowed;
   }
   .btn-done-off:active{transform:none}
 
@@ -177,7 +177,6 @@
   @media (max-width:430px){
     .acts{gap:6px}
     .acts .btn{font-size:12.5px;padding:0 3px;gap:3px}
-    .btn-done-off{font-size:12.5px}
     .brand{font-size:17px}
   }
 
@@ -220,11 +219,6 @@
   .uplwarn.on{display:block}
   .cardwarn{display:none;margin-top:10px;padding:11px 13px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all}
   .cardwarn.on{display:block}
-
-  /* 접수 폼: 자동 폴더 안내 */
-  .infobox{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid #D8E6F3;background:#F3F8FD;border-radius:16px;color:#3C5C7A;font-size:14px;line-height:1.5;word-break:keep-all}
-  .infobox .ico{font-size:17px;line-height:1.35}
-  .infobox b{color:var(--navy)}
 
   /* 접수 완료: 방금 만든 사진 폴더로 바로 이동 */
   #done{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,38,.55)}
@@ -531,13 +525,19 @@
   .rent-type-tabs{background:#F8FAFC}
   .rent-type-tabs .deal-tab.on{background:#fff;color:#2563EB;border-color:#93C5FD;box-shadow:0 1px 4px rgba(15,23,42,.07)}
 
-  /* ===== v13: 관리비 포함 비목 ===== */
+  /* ===== v13.1: 관리비 포함 비목 — 네이티브 체크박스 대신 role=checkbox 버튼(한 번 누르면 정확히 한 번 토글) ===== */
   .management-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 10px}
   .management-option{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 10px;
     background:#FBFDFF;border:1px solid var(--line,#E2E8F0);border-radius:9px;color:#334155;
-    font-size:13px;font-weight:600;cursor:pointer}
-  .management-option input[type="checkbox"]{width:17px;height:17px;min-width:17px;margin:0;padding:0;accent-color:#2563EB}
-  .management-option:has(input:checked){background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}
+    font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;
+    -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+  .management-option .mbox{position:relative;flex:0 0 17px;width:17px;height:17px;border:1.5px solid #C6D2DE;border-radius:4px;background:#fff}
+  .management-option[aria-checked="true"]{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}
+  .management-option[aria-checked="true"] .mbox{background:#2563EB;border-color:#2563EB}
+  .management-option[aria-checked="true"] .mbox::after{content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .management-option:disabled{opacity:.55;cursor:default}
+  .management-option:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
 
   /* ===== v13: 현황판 거래구분 필터 ===== */
   .board-deal-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
@@ -656,15 +656,15 @@
       </div>
       <div class="field">
         <div class="label">관리비 포함 비목</div>
-        <div class="management-options" id="managementPick">
-          <label class="management-option"><input type="checkbox" value="일반관리비"><span>일반관리비</span></label>
-          <label class="management-option"><input type="checkbox" value="전기료"><span>전기료</span></label>
-          <label class="management-option"><input type="checkbox" value="수도료"><span>수도료</span></label>
-          <label class="management-option"><input type="checkbox" value="가스비"><span>가스비</span></label>
-          <label class="management-option"><input type="checkbox" value="인터넷"><span>인터넷</span></label>
-          <label class="management-option"><input type="checkbox" value="청소비"><span>청소비</span></label>
-          <label class="management-option"><input type="checkbox" value="경비비"><span>경비비</span></label>
-          <label class="management-option"><input type="checkbox" value="주차비"><span>주차비</span></label>
+        <div class="management-options" id="managementPick" role="group" aria-label="관리비 포함 비목">
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="일반관리비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>일반관리비</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="전기료" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>전기료</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="수도료" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>수도료</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="가스비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>가스비</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="인터넷" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>인터넷</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="청소비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>청소비</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="경비비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>경비비</span></button>
+          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="주차비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>주차비</span></button>
         </div>
         <input type="text" id="fManagementOther" maxlength="100" placeholder="기타 포함 항목 직접 입력">
         <div class="hint">월 관리비에 실제로 포함되는 항목만 선택해 주세요.</div>
@@ -713,10 +713,6 @@
     </label>
   </div>
 
-  <div class="infobox">
-    <span class="ico">📷</span>
-    <div><b>접수 완료</b>를 누르면 <b>담당자별 매물 폴더</b>가 자동으로 만들어지고, 고른 사진이 그 폴더로 바로 올라갑니다.</div>
-  </div>
   <button class="submit" id="btnSubmit" onclick="submitListing()">접수 완료</button>
   </div>
 </main>
@@ -762,17 +758,17 @@
       <button class="pintoggle" id="pinToggle" type="button" onclick="togglePinForm()">🔑 PIN 변경</button>
       <div class="pinform" id="pinForm">
         <div class="pinwrap">
-          <input id="curPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+          <input id="curPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" onfocus="this.select()"
                  placeholder="현재 PIN" aria-label="현재 PIN 4자리">
           <button class="eyebtn" type="button" data-eye="curPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
         </div>
         <div class="pinwrap">
-          <input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+          <input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" onfocus="this.select()"
                  placeholder="새 PIN" aria-label="새 PIN 4자리">
           <button class="eyebtn" type="button" data-eye="newPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
         </div>
         <div class="pinwrap">
-          <input id="newPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+          <input id="newPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" onfocus="this.select()"
                  placeholder="새 PIN 확인" aria-label="새 PIN 확인 4자리">
           <button class="eyebtn" type="button" data-eye="newPin2" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
         </div>
@@ -1434,7 +1430,15 @@ function togglePinForm(){
   $('pinToggle').classList.toggle('on', open);
   $('pinToggle').textContent = open ? '🔑 PIN 변경 — 접기' : '🔑 PIN 변경';
   setPinMsg('', '');
-  if (open) setTimeout(function(){ $('curPin').focus(); }, 60);
+  /* v13.1: 칸을 열 때마다 세 칸을 비우다 — 이전에 남은 4자리가 maxlength에 막혀
+   * 새로 친 PIN 대신 옛 PIN이 전송되던 문제를 없앤다. */
+  if (open) {
+    ['curPin', 'newPin', 'newPin2'].forEach(function(id){
+      var el = $(id); if (el) el.value = '';
+      hideSecret(id);
+    });
+    setTimeout(function(){ $('curPin').focus(); }, 60);
+  }
 }
 function savePinChange(){
   var a = getAcct();
@@ -1458,8 +1462,13 @@ function savePinChange(){
       btn.disabled = false; btn.textContent = '변경 저장';
       if (!res || !res.ok) {
         var msg = (res && res.error) || 'PIN을 바꾸지 못했습니다.';
+        if (msg.indexOf('현재 PIN') >= 0) {
+          setPinMsg('현재 PIN이 맞지 않습니다. 다른 기기에서 PIN을 바꿨다면 새 PIN을 입력해 주세요. 잊으셨다면 관리자에게 재설정을 요청하세요.', 'err');
+          $('curPin').value = '';
+          $('curPin').focus();
+          return;
+        }
         setPinMsg(msg, 'err');
-        if (msg.indexOf('현재 PIN') >= 0) { $('curPin').value = ''; $('curPin').focus(); }
         return;
       }
       setAcct({ name: a.name, cred: n1 });
@@ -1901,7 +1910,7 @@ function renderCards(){
       ? (canPreview
           ? '<button type="button" class="btn btn-done-on" onclick="openPreview(' + cardRow + ')">' + ICO_FOLDER + '완성본</button>'
           : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
-      : '<button class="btn btn-done-off" disabled aria-disabled="true">⏳ 완성본 준비중</button>';
+      : '<button type="button" class="btn btn-done-off" disabled aria-disabled="true">' + ICO_FOLDER + '완성본</button>';
 
     /* v12: 관리자 전용 삭제 — 발행완료·거래완료도 휴지통으로 옮길 수 있다 */
     var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct))
@@ -2379,16 +2388,22 @@ function syncDealForm(){
   if ($('fManagementOther')) $('fManagementOther').disabled = !isRent;
   var wrap = $('managementPick');
   if (wrap) {
-    var inputs = wrap.querySelectorAll('input[type="checkbox"]');
-    Array.prototype.forEach.call(inputs, function(input){ input.disabled = !isRent; });
+    var opts = wrap.querySelectorAll('.management-option');
+    Array.prototype.forEach.call(opts, function(btn){ btn.disabled = !isRent; });
   }
+}
+/* v13.1: 관리비 포함 비목 — 버튼 하나가 한 번 누를 때 정확히 한 번만 토글된다(라벨·체크박스 중첩 없음) */
+function toggleManagementOption(btn){
+  if (!btn || btn.disabled) return;
+  var on = btn.getAttribute('aria-checked') === 'true';
+  btn.setAttribute('aria-checked', on ? 'false' : 'true');
 }
 function getManagementItems(){
   var wrap = $('managementPick'), items = [];
   if (wrap) {
-    var checked = wrap.querySelectorAll('input[type="checkbox"]:checked');
-    Array.prototype.forEach.call(checked, function(el){
-      var value = String(el.value || '').trim();
+    var picked = wrap.querySelectorAll('.management-option[aria-checked="true"]');
+    Array.prototype.forEach.call(picked, function(el){
+      var value = String(el.getAttribute('data-value') || '').trim();
       if (value) items.push(value);
     });
   }
@@ -2520,8 +2535,8 @@ function resetForm(){
   });
   var wrap = $('managementPick');
   if (wrap) {
-    var inputs = wrap.querySelectorAll('input[type="checkbox"]');
-    Array.prototype.forEach.call(inputs, function(el){ el.checked = false; });
+    var opts = wrap.querySelectorAll('.management-option');
+    Array.prototype.forEach.call(opts, function(el){ el.setAttribute('aria-checked', 'false'); });
   }
   $('fLaw').checked = false;
   clearPicked();
