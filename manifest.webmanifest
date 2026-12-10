@@ -1,0 +1,26 @@
+{
+  "name": "메이드빌딩 매물관리",
+  "short_name": "메이드매물",
+  "description": "메이드빌딩 매물 접수 · 현황판",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "start_url": "./",
+  "scope": "./",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

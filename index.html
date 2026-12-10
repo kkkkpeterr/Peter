@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>메이드빌딩 매물관리 · 홈 화면 설치</title>
+<meta name="description" content="메이드빌딩 매물 접수 · 현황판 앱을 홈 화면에 추가하세요.">
+<meta name="theme-color" content="#ffffff">
+
+<!-- PWA / 홈 화면 앱 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="메이드매물">
+<meta name="application-name" content="메이드매물">
+
+<!-- 공유 미리보기 -->
+<meta property="og:title" content="메이드빌딩 매물관리">
+<meta property="og:description" content="메이드빌딩 매물 접수 · 현황판 앱 설치 페이지">
+<meta property="og:image" content="./icon-512.png">
+<meta property="og:type" content="website">
+
+<style>
+  :root{
+    --ink:#141210;
+    --ink-soft:#5d574e;
+    --line:#eae4d8;
+    --gold:#b08a3e;
+    --gold-light:#e6cf9b;
+    --bg:#fbf9f5;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:calc(env(safe-area-inset-top) + 28px) 22px calc(env(safe-area-inset-bottom) + 34px);
+    display:flex;
+    justify-content:center;
+  }
+  .wrap{width:100%;max-width:420px}
+
+  /* 헤더 */
+  .head{text-align:center;margin-bottom:26px}
+  .logo{
+    width:112px;height:112px;
+    display:block;margin:0 auto 16px;
+    border-radius:0;
+  }
+  .wordmark{
+    font-size:15px;letter-spacing:.34em;text-transform:lowercase;
+    color:var(--ink);font-weight:600;
+    margin:0 0 8px;
+  }
+  h1{
+    font-size:21px;line-height:1.38;font-weight:700;
+    margin:0 0 6px;letter-spacing:-.01em;
+  }
+  .tagline{margin:0;font-size:14px;color:var(--ink-soft)}
+
+  /* 메인 열기 버튼 */
+  .open{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;
+    background:var(--ink);
+    color:#f4e6c8;
+    text-decoration:none;
+    font-size:17px;font-weight:700;
+    padding:18px 20px;
+    border-radius:14px;
+    border:1px solid var(--ink);
+    margin-top:4px;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  .open:active{transform:scale(.98);opacity:.9}
+
+  /* 카드 */
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px 18px;
+    margin-top:16px;
+  }
+  .card h2{
+    font-size:15px;margin:0 0 14px;font-weight:700;letter-spacing:-.01em;
+  }
+  .step{display:flex;gap:12px;align-items:flex-start;padding:11px 0}
+  .step + .step{border-top:1px solid #f3efe6}
+  .badge{
+    flex:0 0 auto;
+    font-size:11px;font-weight:700;letter-spacing:.02em;
+    color:var(--gold);
+    background:#fdf6e6;
+    border:1px solid #f0e2c2;
+    border-radius:999px;
+    padding:5px 9px;
+    min-width:62px;
+    text-align:center;
+  }
+  .step p{margin:0;font-size:14px;line-height:1.55;color:#2b2723}
+  .step p b{font-weight:700}
+  .arrow{color:#b6ada0;padding:0 2px}
+
+  .note{
+    margin-top:16px;font-size:12.5px;line-height:1.6;color:#7c7468;
+  }
+  .note strong{color:#5d574e}
+
+  .inapp{
+    display:none;
+    background:#fff7e0;border:1px solid #f0dfae;color:#6b5316;
+    border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;
+    margin-bottom:16px;
+  }
+  .inapp.show{display:block}
+
+  .foot{
+    text-align:center;font-size:11.5px;color:#a9a196;margin-top:24px;letter-spacing:.01em;
+  }
+  .install-android{display:none}
+  .install-android.show{display:flex}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="inapp" class="inapp">
+    지금은 <b>카카오톡·인스타그램 같은 인앱 브라우저</b>로 열려 있어요.
+    홈 화면 추가 기능이 없으니, 오른쪽 위 메뉴에서 <b>“Safari로 열기”</b>(또는 “Chrome으로 열기”)를 눌러 이어서 진행해 주세요.
+  </div>
+
+  <header class="head">
+    <img class="logo" src="./icon-512.png" alt="메이드빌딩 로고">
+    <p class="wordmark">made real estate</p>
+    <h1>매물 관리 앱</h1>
+    <p class="tagline">홈 화면에 추가하면 아이콘 한 번으로 바로 열려요.</p>
+  </header>
+
+  <a class="open" id="openApp" href="https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec">
+    🚀 매물 관리 앱 열기
+  </a>
+
+  <button class="open install-android" id="installAndroid" type="button" style="margin-top:10px;background:#fff;color:#141210;border:1px solid #d9d1c1;">
+    ⬇️ 홈 화면에 앱 설치
+  </button>
+
+  <section class="card">
+    <h2>홈 화면에 추가하는 방법</h2>
+
+    <div class="step">
+      <span class="badge">iPhone</span>
+      <p>Safari에서 이 페이지를 연 뒤 <b>공유 버튼</b> <span class="arrow">→</span> <b>“홈 화면에 추가”</b>를 누르세요.</p>
+    </div>
+
+    <div class="step">
+      <span class="badge">Android</span>
+      <p>Chrome에서 연 뒤 우측 상단 <b>⋮ 메뉴</b> <span class="arrow">→</span> <b>“앱 설치”</b> 또는 <b>“홈 화면에 추가”</b>를 누르세요.</p>
+    </div>
+
+    <p class="note">
+      <strong>메이드매물</strong>이라는 이름으로 메이드빌딩 골드 로고 아이콘이 생깁니다.<br>
+      아이콘을 누르면 설치 안내 없이 곧바로 앱 화면이 열리고, 첫 화면에서 <strong>PIN 번호</strong>를 입력하면 됩니다.
+    </p>
+  </section>
+
+  <p class="foot">made building · 내부 직원용</p>
+</div>
+
+<script>
+(function () {
+  var APP_URL = "https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec";
+
+  // 1) 홈 화면 아이콘(standalone)으로 실행된 경우에만 자동 이동.
+  //    일반 브라우저에서는 절대 자동 이동하지 않는다(설치할 틈을 남겨 둔다).
+  var params = new URLSearchParams(location.search);
+  var forceStay = params.has("install");
+  var isStandalone =
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    window.matchMedia("(display-mode: minimal-ui)").matches ||
+    window.navigator.standalone === true;
+
+  if (isStandalone && !forceStay) {
+    location.replace(APP_URL);
+    return;
+  }
+
+  // 2) 인앱 브라우저 안내
+  var ua = navigator.userAgent || "";
+  if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|Everytime|DaumApps/i.test(ua)) {
+    document.getElementById("inapp").classList.add("show");
+  }
+
+  // 3) Android Chrome 설치 프롬프트가 오면 설치 버튼 노출
+  var deferredPrompt = null;
+  var btn = document.getElementById("installAndroid");
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    btn.classList.add("show");
+  });
+  btn.addEventListener("click", function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function () {
+      deferredPrompt = null;
+      btn.classList.remove("show");
+    });
+  });
+  window.addEventListener("appinstalled", function () {
+    btn.classList.remove("show");
+  });
+})();
+</script>
+</body>
+</html>
