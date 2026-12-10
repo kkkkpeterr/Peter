@@ -483,6 +483,40 @@
   }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .hide{display:none !important}
+  /* v12: 관리자 휴지통 */
+  #trashOpen[hidden]{display:none!important}
+  #trashOpen{min-height:50px;margin:0 0 12px;padding:0 16px;color:#0F172A;background:#fff;
+    border:1px solid var(--line,#E2E8F0);border-radius:14px}
+  html.trash-lock, html.trash-lock body{overflow:hidden}
+  #trashModal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;
+    padding:18px;background:rgba(16,26,38,.62)}
+  #trashModal.show{display:flex}
+  .trash-box{box-sizing:border-box;width:min(100%,660px);max-height:calc(100vh - 36px);
+    max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;
+    padding:16px;border-radius:18px;background:#fff;color:#0F172A}
+  .trash-head,.trash-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .trash-head{justify-content:space-between}
+  .trash-head h2{margin:0;font-size:21px}
+  #trashTotal,#trashGuide,#trashMsg,.trash-meta{font-size:14px;color:#475569}
+  #trashMsg:empty{display:none}
+  .trash-entry{padding:14px;margin-top:10px;border:1px solid var(--line,#E2E8F0);
+    border-radius:14px;overflow-wrap:anywhere}
+  .trash-entry p{margin:6px 0}
+  .trash-entry .trash-url{box-sizing:border-box;display:block;width:100%;min-height:50px;
+    margin:10px 0;padding:0 10px;border:1px solid var(--line,#E2E8F0);
+    border-radius:10px;font:inherit}
+  #trashModal .btn{display:inline-flex;align-items:center;justify-content:center;
+    min-height:50px;padding:0 12px;background:#fff;color:#0F172A;
+    border:1px solid var(--line,#E2E8F0);border-radius:12px;text-decoration:none}
+  #trashModal .trash-restore{color:#15803D}
+  #trashModal .btn:disabled{opacity:.55}
+  /* v12: 완성본 MP4 플레이어 */
+  #cpVideoBox .cp-row{flex-wrap:wrap;gap:8px}
+  #cpVideoLoad{min-height:44px}
+  #cpVideoLoad.hide,#cpVideoPlayer.hide,#cpVideo[hidden]{display:none!important}
+  #cpVideoMsg:empty{display:none}
+  #cpVideoPlayer{display:block;width:100%;max-height:60vh;max-height:60dvh;
+    margin:8px 0;background:#0F172A;border-radius:12px}
 </style>
 </head>
 <body>
@@ -509,6 +543,8 @@
   <button class="cta-wide" onclick="switchTab('new')">
     <span class="plus">＋</span>새 매물 접수
   </button>
+  <button id="trashOpen" class="btn" type="button" hidden
+          aria-haspopup="dialog" aria-controls="trashModal" onclick="openTrash()">🗑️ 휴지통</button>
   <div class="searchbox">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="매물번호 검색 (예: 32877)">
@@ -714,13 +750,33 @@
       <pre id="cpCaption" tabindex="0"></pre>
     </section>
     <section id="cpVideoBox" class="hide" aria-label="영상">
-      <div class="cp-row"><span id="cpVideoName"></span><a id="cpVideo" target="_blank" rel="noopener noreferrer">영상 열기</a></div>
-      <p class="cp-msg">영상은 기존 Google Drive 열람 권한이 필요합니다.</p>
+      <div class="cp-row">
+        <span id="cpVideoName"></span>
+        <button id="cpVideoLoad" class="btn hide" type="button">영상 열기</button>
+      </div>
+      <video id="cpVideoPlayer" class="hide" aria-label="완성본 영상"
+             controls playsinline autoplay preload="none"></video>
+      <p id="cpVideoMsg" class="cp-msg" role="status" aria-live="polite"></p>
+      <a id="cpVideo" target="_blank" rel="noopener noreferrer" hidden>Drive에서 영상 열기</a>
     </section>
     <details id="cpFiles" class="hide"><summary>파일 목록</summary><ul id="cpFileList"></ul></details>
     <footer><a id="cpFolder" target="_blank" rel="noopener noreferrer" hidden>드라이브 폴더 열기</a>
       <button id="cpClose" type="button">닫기</button></footer>
   </div>
+</div>
+
+<!-- v12: 관리자 전용 휴지통 -->
+<div id="trashModal" role="dialog" aria-modal="true" aria-labelledby="trashTitle"
+     aria-describedby="trashGuide">
+  <section class="trash-box">
+    <header class="trash-head">
+      <h2 id="trashTitle">휴지통 <span id="trashTotal"></span></h2>
+      <button id="trashClose" class="btn" type="button" onclick="closeTrash()">닫기</button>
+    </header>
+    <p id="trashGuide">30일 동안 복원할 수 있습니다. 인스타 게시물은 자동 삭제되지 않으니 만료 전에 정리해 주세요.</p>
+    <p id="trashMsg" role="status" aria-live="polite"></p>
+    <div id="trashItems"></div>
+  </section>
 </div>
 
 <div id="gate">
@@ -818,6 +874,9 @@ function getAcct(){
   return null;
 }
 function setAcct(a){
+  var previous = getAcct();
+  if ($('cpModal').classList.contains('show') &&
+      (!previous || !a || previous.name !== a.name || previous.cred !== a.cred)) closePreview();
   acctMem = a;
   try {
     if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred }));
@@ -1034,6 +1093,8 @@ function renderAcct(){
   var a = getAcct();
   var btn = $('acctBtn');
   btn.classList.toggle('hide', !a);
+  $('trashOpen').hidden = !(a && acctIsAdmin(a));
+  if ($('trashOpen').hidden) closeTrash();
   if (a) {
     $('acctIco').textContent = '👤';
     $('acctName').textContent = a.name;
@@ -1633,9 +1694,8 @@ function renderCards(){
           : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
       : '<button class="btn btn-done-off" disabled aria-disabled="true">⏳ 완성본 준비중</button>';
 
-    /* v11: 관리자 전용 삭제 — 아직 발행하지 않은 매물만 */
-    var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct) &&
-        stage !== 'published' && stage !== 'closed')
+    /* v12: 관리자 전용 삭제 — 발행완료·거래완료도 휴지통으로 옮길 수 있다 */
+    var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct))
       ? '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + cardRow + ',this)">🗑️ 삭제</button>'
       : '';
 
@@ -2212,6 +2272,7 @@ function cpShow(id, on){ var el = $(id); if (el) el.classList.toggle('hide', !on
 function cpHidden(id){ var el = $(id); return !el || el.classList.contains('hide'); }
 function cpMessage(text){ $('cpMsg').textContent = text || ''; cpShow('cpMsg', !!text); }
 function cpReset(){
+  cpVideoReset_();
   ['cpImageBox','cpCaptionBox','cpVideoBox','cpFiles','cpWait'].forEach(function(id){ cpShow(id, false); });
   $('cpImage').removeAttribute('src');
   $('cpImage').alt = '매물 완성본 미리보기';
@@ -2270,13 +2331,7 @@ function openPreview(row){
         $('cpCaption').textContent = data.caption;
         cpShow('cpCaptionBox', true);
       }
-      var videoUrl = driveUrlOf(data.video && data.video.url);
-      if (videoUrl) {
-        var mb = Number(data.video.size) / (1024 * 1024);
-        $('cpVideoName').textContent = data.video.name + (isFinite(mb) ? ' · ' + mb.toFixed(1) + ' MB' : '');
-        $('cpVideo').setAttribute('href', videoUrl);
-        cpShow('cpVideoBox', true);
-      }
+      cpVideoOffer_(data.video, folder, requestId, acct);
       if (Object.prototype.toString.call(data.fileNames) === '[object Array]' && data.fileNames.length) {
         data.fileNames.concat(data.moreFiles ? ['외 ' + data.moreFiles + '개'] : [])
           .forEach(function(name){
@@ -2297,38 +2352,299 @@ function openPreview(row){
     });
 }
 
-/* ---------- v11: 관리자 전용 매물 삭제 ---------- */
+/* ---------- v12: 관리자 전용 매물 휴지통(삭제·복원·인스타 기록) ---------- */
 var listingDeleteBusy = false;
+var trashActionBusy = false;
+
 function deleteListingFromCard(row, btn){
   var acct = getAcct(), it = itemByRow(row);
   if (!acct || !acct.cred || !acctIsAdmin(acct)) { toast('관리자만 삭제할 수 있습니다'); return; }
   if (listingDeleteBusy) return;
-  if (!it || !it.code || !it.addr) { toast('목록을 다시 불러와 주세요'); return; }
-  var stage = stageOf(it);
-  if (stage === 'published' || stage === 'closed') { toast('발행·거래완료 매물은 삭제할 수 없습니다'); return; }
-  var code = String(it.code), addr = String(it.addr);
-  if (!confirm('매물 ' + code + ' · ' + addr + '을(를) 삭제할까요? 되돌릴 수 없습니다.')) return;
+  if (!it) { toast('목록을 다시 불러와 주세요'); return; }
+  var code = String(it.code || '').trim(), addr = String(it.addr || '').trim();
+  if (!code || !addr) { toast('매물번호와 지번을 확인해 주세요'); return; }
+  if (!confirm('매물 ' + code + ' · ' + addr + '을(를) 휴지통으로 이동할까요?\n\n'
+      + '30일 뒤 영구 삭제되며, 그동안 휴지통에서 복원할 수 있습니다. '
+      + '인스타에 올라간 게시물은 자동으로 삭제되지 않으니 휴지통에서 확인 후 직접 삭제해 주세요.')) return;
 
   listingDeleteBusy = true;
   if (btn) btn.disabled = true;
   callApi('deleteListing', [acct.name, acct.cred, row, code, addr])
     .then(function(res){
-      if (!res || !res.ok) {
-        toast((res && res.error) || '삭제 결과를 확인하지 못했습니다');
-        return;
-      }
-      toast('매물 ' + ((res.deleted && res.deleted.code) || code) + '을(를) 삭제했습니다');
+      if (trashSameAcct(acct)) toast(res && res.ok ? '휴지통으로 이동했습니다'
+        : trashError(res, '휴지통으로 이동하지 못했습니다'));
     })
-    .catch(function(e){
-      /* 네트워크 오류면 실제 삭제 여부가 불명확할 수 있어 재전송하지 않는다 */
-      toast('삭제 결과를 확인하지 못했습니다. 목록을 다시 불러옵니다');
+    .catch(function(){
+      if (trashSameAcct(acct)) toast('이동 결과를 확인하지 못했습니다. 목록을 다시 확인해 주세요');
     })
     .then(function(){
       listingDeleteBusy = false;
       if (btn && btn.isConnected) btn.disabled = false;
+      if (!trashSameAcct(acct)) return;
       loadListings();
+      if (trashIsOpen()) loadTrash();
     });
 }
+
+function trashError(res, fallback){
+  return res && res.authRequired ? '다시 로그인해 주세요.' : ((res && res.error) || fallback);
+}
+function trashIsOpen(){ return $('trashModal').classList.contains('show'); }
+function trashSameAcct(acct){
+  var now = getAcct();
+  return !!(now && acctIsAdmin(now) && now.name === acct.name && now.cred === acct.cred);
+}
+function openTrash(){
+  var acct = getAcct();
+  if (!acct || !acctIsAdmin(acct)) { toast('관리자만 휴지통을 볼 수 있습니다'); return; }
+  if ($('cpModal').classList.contains('show')) return;
+  $('trashModal').classList.add('show');
+  document.documentElement.classList.add('trash-lock');
+  try { $('trashClose').focus(); } catch (e) {}
+  loadTrash();
+}
+function closeTrash(){
+  if (!trashIsOpen()) return;
+  var modal = $('trashModal');
+  modal._seq = (modal._seq || 0) + 1;
+  modal.classList.remove('show');
+  document.documentElement.classList.remove('trash-lock');
+  ['trashItems','trashMsg','trashTotal'].forEach(function(id){ $(id).textContent = ''; });
+  if (!$('trashOpen').hidden) { try { $('trashOpen').focus(); } catch (e) {} }
+}
+function loadTrash(){
+  var acct = getAcct(), modal = $('trashModal');
+  if (!acct || !acctIsAdmin(acct)) return;
+  var seq = modal._seq = (modal._seq || 0) + 1;
+  $('trashItems').textContent = '';
+  $('trashTotal').textContent = '';
+  $('trashMsg').textContent = '휴지통을 불러오는 중…';
+  function current(){ return modal._seq === seq && acctIsAdmin(getAcct()) && trashSameAcct(acct); }
+  callApi('getTrash', [acct.name, acct.cred]).then(function(res){
+    if (!current()) return;
+    if (!res || !res.ok) { $('trashMsg').textContent = trashError(res, '휴지통을 불러오지 못했습니다'); return; }
+    var items = Object.prototype.toString.call(res.items) === '[object Array]' ? res.items : [];
+    $('trashTotal').textContent = (typeof res.total === 'number' ? res.total : items.length) + '건';
+    $('trashMsg').textContent = items.length ? '' : '휴지통이 비어 있습니다.';
+    items.forEach(renderTrashItem);
+  }).catch(function(){
+    if (current()) $('trashMsg').textContent = '휴지통을 불러오지 못했습니다. 닫고 다시 열어 주세요';
+  });
+}
+
+function trashEl(tag, label, cls){
+  var el = document.createElement(tag);
+  if (label != null) el.textContent = label;
+  if (cls) el.className = cls;
+  return el;
+}
+function trashButton(parent, label, handler, cls){
+  var btn = trashEl('button', label, 'btn' + (cls ? ' ' + cls : ''));
+  btn.type = 'button';
+  btn.addEventListener('click', function(){ handler(btn); });
+  parent.appendChild(btn);
+}
+function trashLink(parent, title, url){
+  if (!url) return;
+  var link = trashEl('a', title, 'btn');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  parent.appendChild(link);
+}
+function trashInstagramUrl(value){
+  var m = String(value || '').trim().match(
+    /^https:\/\/(?:www\.)?instagram\.com\/(p|reel|tv)\/([A-Za-z0-9_-]{3,100})\/?(?:[?#][^\s]*)?$/i);
+  return m ? 'https://www.instagram.com/' + m[1].toLowerCase() + '/' + m[2] + '/' : '';
+}
+function renderTrashItem(it){
+  var card = trashEl('article', null, 'trash-entry'), insta = it.instaState || '해당없음';
+  var days = typeof it.daysLeft === 'number' ? it.daysLeft + '일' : '만료일 확인 필요';
+  card.appendChild(trashEl('strong', (it.code || '번호 없음') + ' · ' + (it.addr || '지번 없음')));
+  card.appendChild(trashEl('p', '이전 상태: ' + (it.status || '미기재') + ' · 남은 기간: ' + days, 'trash-meta'));
+  card.appendChild(trashEl('p', '인스타: ' + insta, 'trash-meta'));
+
+  var actions = trashEl('div', null, 'trash-actions');
+  trashButton(actions, '↩️ 복원', function(btn){
+    if (confirm('매물 ' + it.code + ' · ' + it.addr + '을(를) 복원할까요?\n\n'
+        + '복원하면 발행승인은 꺼지고, 발행됐던 매물은 처리상태가 컨펌대기로 돌아갑니다. '
+        + '인스타 게시물은 복원되지 않습니다.')) {
+      runTrashAction('restoreListing', it, [], btn, '매물을 복원했습니다', true);
+    }
+  }, 'trash-restore');
+  trashLink(actions, '완성본 열기', /^https:\/\/drive\.google\.com\//i.test(it.link || '') ? it.link : '');
+  trashLink(actions, '게시물 열기', trashInstagramUrl(it.instaUrl));
+
+  if (insta === '인스타삭제대기') {
+    card.appendChild(trashEl('p',
+      '@made.sale 로그인 → 해당 게시물 ⋯ → 삭제 → 이 화면에서 삭제 완료 체크', 'trash-meta'));
+    var input = trashEl('input', null, 'trash-url');
+    input.type = 'url';
+    input.placeholder = '인스타 게시물 링크 붙여 넣기';
+    input.setAttribute('aria-label', '매물 ' + it.code + ' 인스타 게시물 링크');
+    input.value = trashInstagramUrl(it.instaUrl);
+    card.appendChild(input);
+    trashButton(actions, '링크 저장', function(btn){ saveTrashInstagram(it, input, false, btn); });
+    trashButton(actions, '삭제 완료 체크', function(btn){ saveTrashInstagram(it, input, true, btn); });
+  }
+  card.appendChild(actions);
+  $('trashItems').appendChild(card);
+}
+function saveTrashInstagram(it, input, done, btn){
+  var url = trashInstagramUrl(input.value);
+  if (!url) { toast('인스타 게시물 또는 릴스 링크를 먼저 입력해 주세요'); return; }
+  if (done && !confirm('인스타에서 해당 게시물을 직접 삭제하셨나요?\n\n이 버튼은 완료 기록만 남깁니다.')) return;
+  runTrashAction('setTrashInstagram', it, [url, done], btn,
+    done ? '인스타 삭제 완료를 기록했습니다' : '게시물 링크를 저장했습니다', false);
+}
+function runTrashAction(fn, it, extra, btn, success, refreshListings){
+  var acct = getAcct();
+  if (!trashIsOpen() || !acct || !acctIsAdmin(acct) || trashActionBusy) return;
+  trashActionBusy = true;
+  if (btn) btn.disabled = true;
+  callApi(fn, [acct.name, acct.cred, it.row, it.code, it.token].concat(extra))
+    .then(function(res){
+      if (trashSameAcct(acct)) {
+        var extraNote = fn === 'restoreListing' && res && res.ok && res.guard ? ' · ' + res.guard : '';
+        toast(res && res.ok ? success + extraNote : trashError(res, '처리하지 못했습니다'));
+      }
+    })
+    .catch(function(){
+      if (trashSameAcct(acct)) toast('처리 결과를 확인하지 못했습니다. 목록을 다시 확인해 주세요');
+    })
+    .then(function(){
+      trashActionBusy = false;
+      if (btn && btn.isConnected) btn.disabled = false;
+      if (!trashSameAcct(acct)) return;
+      if (refreshListings) loadListings();
+      if (trashIsOpen()) loadTrash();
+    });
+}
+
+$('trashModal').addEventListener('click', function(e){
+  if (e.target === $('trashModal')) closeTrash();
+});
+document.addEventListener('keydown', function(e){
+  if (!trashIsOpen()) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeTrash(); return; }
+  if (e.key !== 'Tab') return;
+  var list = $('trashModal').querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]');
+  var first = list[0], last = list[list.length - 1], active = document.activeElement;
+  if (e.shiftKey && (active === first || !$('trashModal').contains(active))) {
+    e.preventDefault(); last.focus();
+  } else if (!e.shiftKey && (active === last || !$('trashModal').contains(active))) {
+    e.preventDefault(); first.focus();
+  }
+});
+
+/* ---------- v12: 완성본 모달에서 MP4 바로 재생 ---------- */
+var CP_VIDEO_CAP = 20 * 1024 * 1024;
+var cpVideoPending = null, cpVideoObjectUrl = '';
+
+function cpVideoSetLink_(url){
+  var link = $('cpVideo'), safe = driveUrlOf(url);
+  if (safe) link.href = safe; else link.removeAttribute('href');
+  link.hidden = !safe;
+}
+function cpVideoRelease_(){
+  var video = $('cpVideoPlayer');
+  try { video.pause(); } catch (e) {}
+  if (video.hasAttribute('src')) { video.removeAttribute('src'); video.load(); }
+  if (cpVideoObjectUrl) URL.revokeObjectURL(cpVideoObjectUrl);
+  cpVideoObjectUrl = '';
+  cpShow('cpVideoPlayer', false);
+}
+function cpVideoReset_(){
+  cpVideoPending = null;
+  cpVideoRelease_();
+  cpVideoSetLink_('');
+  $('cpVideoMsg').textContent = '';
+  $('cpVideoLoad').disabled = false;
+  cpShow('cpVideoLoad', false);
+}
+function cpVideoOffer_(meta, folder, seq, acct){
+  if (!meta || !meta.name) return;
+  var size = Number(meta.size);
+  $('cpVideoName').textContent = String(meta.name) +
+    (size > 0 ? ' · ' + (size / 1048576).toFixed(1) + ' MB' : '');
+  cpVideoSetLink_(meta.url);
+  cpShow('cpVideoBox', true);
+  if (size > CP_VIDEO_CAP) {
+    $('cpVideoMsg').textContent = '20MB를 넘는 파일입니다. 권한이 있는 계정에서 Drive 링크를 이용해 주세요.';
+    return;
+  }
+  cpVideoPending = { folder: folder, seq: seq, acct: acct, busy: false };
+  cpShow('cpVideoLoad', true);
+}
+function cpVideoCurrent_(job){
+  var acct = getAcct();
+  return cpVideoPending === job && job.seq === cpSeq && $('cpModal').classList.contains('show')
+    && !!acct && acct.name === job.acct.name && acct.cred === job.acct.cred;
+}
+function cpVideoBlob_(url, size){
+  var prefix = 'data:video/mp4;base64,';
+  if (typeof url !== 'string' || url.slice(0, prefix.length) !== prefix ||
+      url.length > prefix.length + 4 * Math.ceil(CP_VIDEO_CAP / 3)) {
+    throw new Error('영상 데이터 형식 또는 크기를 확인할 수 없습니다');
+  }
+  var chunks = [], count = 0;
+  for (var start = prefix.length; start < url.length; start += 32768) {
+    var raw = atob(url.slice(start, start + 32768));
+    var bytes = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    count += bytes.length;
+    if (count > CP_VIDEO_CAP) throw new Error('영상 용량을 초과했습니다');
+    chunks.push(bytes);
+  }
+  if (!count || count !== Number(size)) throw new Error('영상 크기가 응답과 다릅니다');
+  return new Blob(chunks, { type: 'video/mp4' });
+}
+
+$('cpVideoLoad').addEventListener('click', function(){
+  var job = cpVideoPending, btn = $('cpVideoLoad'), msg = $('cpVideoMsg'), player = $('cpVideoPlayer');
+  if (!job || job.busy || !cpVideoCurrent_(job)) return;
+  job.busy = true;
+  btn.disabled = true;
+  msg.textContent = '영상을 불러오는 중…';
+  callApi('getCompletedVideo', [job.acct.name, job.acct.cred, job.folder]).then(function(res){
+    if (!cpVideoCurrent_(job)) return;
+    if (res && res.url) cpVideoSetLink_(res.url);
+    if (!res || !res.ok) {
+      msg.textContent = res && res.authRequired ? '다시 로그인해 주세요.'
+        : ((res && res.error) || '영상을 열지 못했습니다. Drive 링크를 확인해 주세요.');
+      return;
+    }
+    var blob = cpVideoBlob_(res.dataUrl, res.size);
+    cpVideoRelease_();
+    var src = cpVideoObjectUrl = URL.createObjectURL(blob);
+    player.onerror = function(){
+      if (!cpVideoCurrent_(job) || cpVideoObjectUrl !== src) return;
+      cpVideoRelease_();
+      cpShow('cpVideoLoad', true);
+      msg.textContent = '이 기기에서 재생할 수 없습니다. Drive 링크를 이용해 주세요.';
+    };
+    player.src = src;
+    cpShow('cpVideoPlayer', true);
+    cpShow('cpVideoLoad', false);
+    msg.textContent = '';
+    var play = player.play();
+    if (play && play.catch) play.catch(function(){
+      if (cpVideoCurrent_(job) && cpVideoObjectUrl === src) {
+        msg.textContent = '자동 재생이 제한된 경우 영상의 ▶ 버튼을 눌러 주세요.';
+      }
+    });
+  }).catch(function(){
+    if (!cpVideoCurrent_(job)) return;
+    cpVideoRelease_();
+    cpShow('cpVideoLoad', true);
+    msg.textContent = '영상이 열리지 않았습니다. 다시 시도하거나 Drive 링크를 이용해 주세요.';
+  }).then(function(){
+    if (cpVideoCurrent_(job)) { job.busy = false; btn.disabled = false; }
+  });
+});
+window.addEventListener('pagehide', function(){
+  if ($('cpModal').classList.contains('show')) closePreview();
+});
 
 /* ---------- 시작 ---------- */
 $('q').addEventListener('input', function(e){
