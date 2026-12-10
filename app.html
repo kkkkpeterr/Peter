@@ -186,6 +186,36 @@
   .folder-link{display:inline-flex;align-items:center;flex:0 0 auto;height:32px;padding:0 11px;border-radius:10px;border:1px solid #D3E2F0;background:#F2F8FD;color:var(--slate);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
   .folder-link:active{background:#E7F1FA}
 
+  /* 카드: 사진 바로 올리기 (본인 매물) */
+  .uploadbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:10px;padding:0 10px;
+    border:1.5px solid #BBD3EA;border-radius:13px;background:#F2F8FD;color:var(--slate);
+    font:inherit;font-size:15px;font-weight:800;letter-spacing:-.2px;cursor:pointer}
+  .uploadbtn:active{background:#E4F0FA}
+  .uploadbtn[disabled]{opacity:.65;cursor:default}
+
+  /* 📷 사진 첨부 (새 매물 접수) */
+  .fileinput{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0;pointer-events:none}
+  .pickbox{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:0 14px;
+    border:1.5px dashed #AFCBE4;border-radius:16px;background:#F7FBFF;color:var(--slate);
+    font-size:15.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;text-align:center;word-break:keep-all}
+  .pickbox:active{background:#EBF5FD}
+  .pickbox .pico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:#E3F0FA;color:var(--slate);font-size:17px;font-weight:800;line-height:1}
+  .pickbox .cnt{font-size:13px;font-weight:800;color:#15803D;margin-left:2px}
+  .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .thumbs:empty{display:none}
+  .thumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#EEF2F6}
+  .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .thumb .sz{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(15,23,42,.62);color:#fff;font-size:10.5px;font-weight:700;line-height:1.4}
+  .thumb .del{position:absolute;top:4px;right:4px;display:flex;align-items:center;justify-content:center;width:25px;height:25px;
+    border:0;border-radius:50%;background:rgba(15,23,42,.7);color:#fff;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+  .thumb .del:active{background:rgba(15,23,42,.9)}
+  .uplprog{display:none;margin-top:12px}
+  .uplprog.on{display:block}
+  .uplprog .ptxt{font-size:13.5px;font-weight:800;color:var(--slate);text-align:center}
+  .uplprog .bar{height:8px;margin-top:7px;border-radius:99px;background:#E7EEF5;overflow:hidden}
+  .uplprog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#16A34A,#0FA37F);transition:width .2s}
+
   /* 접수 폼: 자동 폴더 안내 */
   .infobox{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid #D8E6F3;background:#F3F8FD;border-radius:16px;color:#3C5C7A;font-size:14px;line-height:1.5;word-break:keep-all}
   .infobox .ico{font-size:17px;line-height:1.35}
@@ -202,6 +232,9 @@
   .donefolder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;margin-top:16px;padding:10px 14px;border-radius:16px;background:var(--mint);color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 5px 16px rgba(15,163,127,.32);word-break:keep-all}
   .donefolder:active{transform:scale(.98)}
   .donefolder .fname{font-size:15px;font-weight:800;opacity:.95}
+  .donephotos{margin-top:12px;padding:11px 13px;border-radius:13px;background:#EBF7EF;color:#15803D;font-size:14.5px;font-weight:800;line-height:1.45;word-break:keep-all}
+  .donephotos.part{background:#FFF7EC;color:#8A5A21}
+  .donephotos .fails{display:block;margin-top:5px;font-size:12.5px;font-weight:700;opacity:.9}
   .donewarn{margin-top:12px;padding:10px 12px;border-radius:12px;background:#FFF7EC;color:#8A5A21;font-size:13px;text-align:left}
   .doneclose{width:100%;min-height:50px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#54616E;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 
@@ -339,6 +372,7 @@
   .group{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
   .label{font-size:14px;font-weight:700;color:#5A6672;margin-bottom:10px}
   .label .req{color:var(--orange)}
+  .label .opt{font-weight:700;color:#8B98A8;font-size:12.5px;letter-spacing:-.2px}
   .chips-wrap{display:flex;flex-wrap:wrap;gap:8px}
   .chips-wrap .chip{height:46px}
   input[type=text],input[type=number],input[type=tel],input[type=password],input[type=email],textarea,select{
@@ -474,6 +508,22 @@
   </div>
 
   <div class="group">
+    <div class="label">📷 매물 사진 첨부 <span class="opt">(여러 장 선택 가능)</span></div>
+    <input class="fileinput" type="file" id="fPhotos" accept="image/*" multiple onchange="onPickPhotos()" aria-label="매물 사진 첨부">
+    <label class="pickbox" for="fPhotos">
+      <span class="pico">＋</span>
+      <span>갤러리에서 사진 고르기</span>
+      <span class="cnt" id="photoCount"></span>
+    </label>
+    <div class="thumbs" id="photoThumbs"></div>
+    <div class="hint" id="photoHint">고른 사진은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하는 원본 그대로, 그보다 큰 사진은 긴 변 2400px 고화질로 줄여 올립니다.</div>
+    <div class="uplprog" id="uplProg">
+      <div class="ptxt" id="uplProgText">사진 업로드 중…</div>
+      <div class="bar"><i id="uplBar"></i></div>
+    </div>
+  </div>
+
+  <div class="group">
     <label class="check">
       <input type="checkbox" id="fLaw">
       <span>광고법 준수 확인 — 표시한 매매가·임대 조건이 실제와 같습니다</span>
@@ -482,7 +532,7 @@
 
   <div class="infobox">
     <span class="ico">📷</span>
-    <div><b>접수 완료</b>를 누르면 <b>담당자별 매물 폴더</b>가 자동으로 만들어집니다. 만들어진 폴더로 바로 사진을 올릴 수 있습니다.</div>
+    <div><b>접수 완료</b>를 누르면 <b>담당자별 매물 폴더</b>가 자동으로 만들어지고, 고른 사진이 그 폴더로 바로 올라갑니다.</div>
   </div>
   <button class="submit" id="btnSubmit" onclick="submitListing()">접수 완료</button>
   </div>
@@ -493,8 +543,9 @@
   <div class="donebox">
     <div class="ok">✅</div>
     <h3 id="doneTitle">접수 완료</h3>
-    <p>매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.</p>
+    <p id="doneDesc">매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.</p>
     <div class="who" id="doneWho"></div>
+    <div class="donephotos hide" id="donePhotos"></div>
     <a id="doneFolder" class="donefolder" href="" target="_blank" rel="noopener">
       <span class="fname" id="doneFolderName">📷 사진 폴더</span>
       <span>사진 올리기</span>
@@ -598,6 +649,7 @@
 </div>
 
 <div id="toast"></div>
+<input class="fileinput" type="file" id="pickUpload" accept="image/*" multiple onchange="onPickUpload()" aria-label="매물 사진 올리기">
 
 <script>
 var STAFF = [];
@@ -1233,6 +1285,11 @@ function renderCards(){
       ? '<div class="locknote">🔒 본인 매물만 가능' + (it.staff ? ' · 담당자 ' + esc(it.staff) : '') + '</div>'
       : '';
 
+    /* 📤 사진 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
+    var upBtn = (!locked && it.folderId)
+      ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>'
+      : '';
+
     var note = it.revision
       ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
 
@@ -1255,6 +1312,7 @@ function renderCards(){
           '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
           (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
         '</div>' +
+        upBtn +
         (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
         note +
         '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>' +
@@ -1374,6 +1432,202 @@ function sendRev(row, btn){
     });
 }
 
+/* ---------- 📷 사진 올리기 (갤러리 → 드라이브 매물 폴더) ----------
+ * 4MB 이하 사진은 읽은 그대로(원본 바이트 그대로) base64로 올려 화질 저하가 없고,
+ * 4MB를 넘는 큰 사진만 긴 변 2400px · JPEG 0.92로 줄여 올린다(요청 크기 제한 대비). */
+var MAX_ORIGINAL = 4 * 1024 * 1024;   /* 원본 그대로 올리는 최대 크기 */
+var RESIZE_MAX = 2400;                /* 초과분: 긴 변 최대 픽셀 */
+var RESIZE_Q = 0.92;
+var MAX_PICK = 30;
+var picked = [];        /* [{ file, url }] 신규 접수에서 고른 사진 */
+var uploadCtx = null;   /* 카드에서 사진 올리기를 누른 매물 */
+
+function fmtSize(n){
+  n = Number(n) || 0;
+  if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+  return Math.max(1, Math.round(n / 1024)) + 'KB';
+}
+function pickedFiles(){
+  return picked.map(function(p){ return p.file; });
+}
+function renderThumbs(){
+  var box = $('photoThumbs');
+  if (box) {
+    box.innerHTML = picked.map(function(p, i){
+      return '<div class="thumb"><img src="' + p.url + '" alt="">' +
+        '<span class="sz">' + fmtSize(p.file.size) + '</span>' +
+        '<button class="del" type="button" aria-label="이 사진 빼기" onclick="removePhoto(' + i + ')">×</button></div>';
+    }).join('');
+  }
+  var cnt = $('photoCount');
+  if (cnt) cnt.textContent = picked.length ? picked.length + '장' : '';
+  var hint = $('photoHint');
+  if (hint) hint.textContent = picked.length
+    ? picked.length + '장 골랐어요. 4MB 이하는 원본 그대로, 큰 사진은 자동으로 고화질 축소해서 올립니다.'
+    : '고른 사진은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하는 원본 그대로, 그보다 큰 사진은 긴 변 2400px 고화질로 줄여 올립니다.';
+}
+function onPickPhotos(){
+  var el = $('fPhotos');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  if (!files.length) return;
+  var room = MAX_PICK - picked.length;
+  if (room <= 0) { toast('사진은 한 번에 ' + MAX_PICK + '장까지 고를 수 있어요'); return; }
+  var skipped = 0;
+  files.slice(0, room).forEach(function(f){
+    if (!/^image\//i.test(f.type || '') && f.type) { skipped++; return; }
+    picked.push({ file: f, url: URL.createObjectURL(f) });
+  });
+  if (files.length > room) toast('사진은 ' + MAX_PICK + '장까지라 앞의 ' + room + '장만 담았어요');
+  else if (skipped) toast('사진이 아닌 파일 ' + skipped + '개는 뺐어요');
+  renderThumbs();
+}
+function removePhoto(i){
+  var p = picked[i];
+  if (!p) return;
+  try { URL.revokeObjectURL(p.url); } catch (e) {}
+  picked.splice(i, 1);
+  renderThumbs();
+}
+function clearPicked(){
+  picked.forEach(function(p){ try { URL.revokeObjectURL(p.url); } catch (e) {} });
+  picked = [];
+  renderThumbs();
+}
+function setUplProgress(done, total){
+  var box = $('uplProg');
+  if (!box) return;
+  box.classList.add('on');
+  $('uplProgText').textContent = '사진 업로드 중 (' + done + '/' + total + ')…';
+  $('uplBar').style.width = Math.round(Math.min(1, total ? done / total : 0) * 100) + '%';
+}
+function hideUplProgress(){
+  var box = $('uplProg');
+  if (!box) return;
+  box.classList.remove('on');
+  $('uplBar').style.width = '0';
+}
+
+function readAsDataURL(file){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result || '')); };
+    r.onerror = function(){ reject(new Error('사진을 읽지 못했습니다')); };
+    r.readAsDataURL(file);
+  });
+}
+function b64Of(dataUrl){
+  var s = String(dataUrl || '');
+  var i = s.indexOf(',');
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+function loadImg(dataUrl){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ reject(new Error('사진을 열지 못했습니다')); };
+    img.src = dataUrl;
+  });
+}
+function jpegName(name){
+  name = String(name || 'photo');
+  return name.replace(/\.[A-Za-z0-9]{1,5}$/, '') + '.jpg';
+}
+/** 업로드할 형태로 만들기 — 4MB 이하는 원본 그대로, 초과분만 고화질 축소 */
+function preparePhoto(file){
+  if (file.size <= MAX_ORIGINAL) {
+    return readAsDataURL(file).then(function(d){
+      return { name: file.name || 'photo.jpg', mime: file.type || 'image/jpeg', b64: b64Of(d), resized: false };
+    });
+  }
+  return readAsDataURL(file).then(loadImg).then(function(img){
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var scale = Math.min(1, RESIZE_MAX / Math.max(w || 1, h || 1));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var url = c.toDataURL('image/jpeg', RESIZE_Q);
+    if (!url || url.indexOf('data:image/jpeg') !== 0) throw new Error('축소 실패');
+    return { name: jpegName(file.name), mime: 'image/jpeg', b64: b64Of(url), resized: true };
+  }).catch(function(){
+    /* 브라우저가 못 줄이는 형식(일부 HEIC 등)은 원본 그대로 */
+    return readAsDataURL(file).then(function(d){
+      return { name: file.name || 'photo.jpg', mime: file.type || 'image/jpeg', b64: b64Of(d), resized: false };
+    });
+  });
+}
+/** 사진들을 1장씩 차례대로 업로드 — { total, done, failed:[{name,error}], names:[] } */
+function uploadPhotoList(folderId, files, onStep){
+  var acct = getAcct();
+  var sum = { total: files.length, done: 0, failed: [], names: [] };
+  var chain = Promise.resolve();
+  files.forEach(function(file, i){
+    chain = chain.then(function(){
+      if (onStep) onStep(i, files.length);
+      return preparePhoto(file).then(function(prep){
+        return callApi('uploadListingPhoto', [folderId, prep.name, prep.mime, prep.b64, acct.name, acct.pin]);
+      });
+    }).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '업로드하지 못했습니다');
+      sum.done++;
+      sum.names.push(res.fileName || '');
+    }).catch(function(e){
+      sum.failed.push({ name: file.name || ('사진 ' + (i + 1)), error: (e && e.message) ? e.message : '업로드하지 못했습니다' });
+    });
+  });
+  return chain.then(function(){ return sum; });
+}
+/* 카드의 📤 사진 올리기 */
+function openUpload(row){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 사진을 올릴 수 있습니다'); return; }
+  if (!it.folderId) { toast('이 매물에는 사진 폴더가 연결되어 있지 않습니다'); return; }
+  uploadCtx = it;
+  var el = $('pickUpload');
+  el.value = '';
+  el.click();
+}
+function onPickUpload(){
+  var el = $('pickUpload');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  var it = uploadCtx;
+  uploadCtx = null;
+  if (!it || !files.length) return;
+  var acct = getAcct();
+  if (!acct) { openLogin('이 작업은 직원 확인이 필요합니다.'); return; }
+  if (files.length > MAX_PICK) { files = files.slice(0, MAX_PICK); toast('사진은 한 번에 ' + MAX_PICK + '장까지예요'); }
+  var btn = $('upbtn' + it.row);
+  if (btn) { btn.disabled = true; btn.textContent = '사진 업로드 중 (1/' + files.length + ')…'; }
+  state.busy = true;
+  uploadPhotoList(it.folderId, files, function(i, n){
+    if (btn) btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
+    if (i > 0) toast('사진 업로드 중 (' + (i + 1) + '/' + n + ')…');
+  }).then(function(sum){
+    state.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    if (sum.done && !sum.failed.length) {
+      toast(sum.done + '장 업로드 완료 · 사진 폴더에 저장했어요');
+    } else if (sum.done) {
+      toast(sum.done + '장 완료 · ' + sum.failed.length + '장 실패 (' + (sum.failed[0] ? sum.failed[0].error : '') + ')');
+    } else {
+      toast('사진을 올리지 못했습니다: ' + (sum.failed[0] ? sum.failed[0].error : '다시 시도해 주세요'));
+    }
+    loadListings();
+  }).catch(function(e){
+    state.busy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+  });
+}
+
 /* ---------- 신규 접수 ---------- */
 
 function renderFormChips(){
@@ -1417,16 +1671,36 @@ function submitListing(){
 
   state.busy = true;
   btn.disabled = true; btn.textContent = '접수 중…';
+  var files = pickedFiles();
   callApi('createListing', [payload])
     .then(function(res){
+      if (!res || !res.ok) {
+        state.busy = false;
+        btn.disabled = false; btn.textContent = '접수 완료';
+        toast((res && res.error) || '접수하지 못했습니다');
+        return null;
+      }
+      if (!files.length) return { res: res, sum: null };
+      if (!res.folderId) {
+        return { res: res, sum: { total: files.length, done: 0, names: [],
+          failed: files.map(function(f){ return { name: f.name || '사진', error: '사진 폴더가 없습니다' }; }) } };
+      }
+      setUplProgress(1, files.length);
+      return uploadPhotoList(res.folderId, files, function(i, n){
+        btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
+        setUplProgress(i + 1, n);
+      }).then(function(sum){ return { res: res, sum: sum }; });
+    })
+    .then(function(out){
+      if (!out) return;
       state.busy = false;
       btn.disabled = false; btn.textContent = '접수 완료';
-      if (!res || !res.ok) { toast((res && res.error) || '접수하지 못했습니다'); return; }
+      hideUplProgress();
       resetForm();
-      if (res.folderUrl || res.folderError) {
-        showDone(res);
+      if (out.res.folderUrl || out.res.folderError || out.sum) {
+        showDone(out.res, out.sum);
       } else {
-        toast('접수했습니다 · ' + (res.code ? res.code + ' ' : '') + res.addr);
+        toast('접수했습니다 · ' + (out.res.code ? out.res.code + ' ' : '') + out.res.addr);
         switchTab('board');
         loadListings();
       }
@@ -1434,6 +1708,7 @@ function submitListing(){
     .catch(function(e){
       state.busy = false;
       btn.disabled = false; btn.textContent = '접수 완료';
+      hideUplProgress();
       toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
     });
 }
@@ -1446,15 +1721,36 @@ function resetForm(){
   $('fLaw').checked = false;
   $('rentWrap').classList.add('hide');
   $('priceLabel').textContent = '매매가 (만원)';
+  clearPicked();
+  hideUplProgress();
   renderFormChips();
 }
 
 /* ---------- 접수 완료 모달 ---------- */
-function showDone(res){
+function showDone(res, sum){
   var who = [];
   if (res.staff) who.push(res.staff);
   who.push((res.code ? res.code + ' ' : '') + (res.addr || ''));
   $('doneWho').textContent = who.join(' · ').trim();
+
+  var ok = sum ? sum.done : 0;
+  var fail = sum ? sum.failed.length : 0;
+  var ph = $('donePhotos');
+  var desc = $('doneDesc');
+  if (sum) {
+    ph.classList.remove('hide');
+    ph.classList.toggle('part', fail > 0);
+    ph.innerHTML = (ok ? '📷 ' + ok + '장 업로드 완료' : '📷 사진 업로드 실패') +
+      (fail ? ' · ' + fail + '장 실패' : '') +
+      (fail ? '<span class="fails">' + esc(sum.failed[0].name + ' — ' + sum.failed[0].error) + (fail > 1 ? ' 외 ' + (fail - 1) + '장' : '') + '</span>' : '');
+    desc.innerHTML = ok
+      ? '매물 사진 ' + ok + '장을 사진 폴더에 올렸습니다.' + (fail ? '<br>일부 사진은 올리지 못했어요.' : '') + '<br>필요하면 아래에서 폴더를 열어 더 올릴 수 있습니다.'
+      : '사진을 올리지 못했습니다. 아래 폴더에서 직접 올려 주세요.';
+  } else {
+    ph.classList.add('hide');
+    desc.innerHTML = '매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.';
+  }
+
   var a = $('doneFolder');
   if (res.folderUrl) {
     a.href = res.folderUrl;
