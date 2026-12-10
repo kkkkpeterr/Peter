@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script>
+/* --- 검증용 임시 페이지: 이 환경에 없는 플랫폼 인증기(Windows Hello/Face ID)를 흉내낸다.
+   실제 app.html에는 들어가지 않으며, 검증 후 이 파일은 삭제한다. --- */
+(function(){
+  try {
+    if (!window.PublicKeyCredential) window.PublicKeyCredential = function(){};
+    window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = function(){ return Promise.resolve(true); };
+    function fakeId(){ var a = new Uint8Array(16); for (var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256); return a.buffer; }
+    var fake = {
+      create: function(){ return Promise.resolve({ id: fakeId(), rawId: fakeId(), type: 'public-key', response: { clientDataJSON: new ArrayBuffer(8), attestationObject: new ArrayBuffer(8) } }); },
+      get: function(){ return Promise.resolve({ id: fakeId(), rawId: fakeId(), type: 'public-key', response: { clientDataJSON: new ArrayBuffer(8), authenticatorData: new ArrayBuffer(8), signature: new ArrayBuffer(8) } }); }
+    };
+    Object.defineProperty(navigator, 'credentials', { value: fake, configurable: true });
+  } catch (e) { document.title = 'MOCK FAIL ' + e.message; }
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>MADE — 매물 관리</title>
+<meta name="description" content="메이드빌딩 매물 접수 · 현황판">
+<meta name="theme-color" content="#ffffff">
+
+<!-- PWA / 홈 화면 앱 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MADE">
+<meta name="application-name" content="MADE">
+<style>
+  :root{
+    --navy:#1F3A5F; --slate:#2B5B84; --mint:#0FA37F; --mint-soft:#E6F6F1;
+    --orange:#E8763A; --teal:#12857F; --ink:#121A24; --mute:#7A8794;
+    --line:#E7EDF3; --bg:#F5F8FB; --card:#FFFFFF;
+    --green:#16A34A; --green-d:#15803D; --blue:#2563EB; --blue-d:#1D4ED8;
+    --dark:#0F172A; --gold:#B8925A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
+    padding-bottom:32px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 16px}
+
+  /* 상단 */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;height:64px}
+  .brandwrap{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{display:block;flex:0 0 auto;width:30px;height:30px;object-fit:contain}
+  .brand{font-size:18px;font-weight:800;color:var(--dark);letter-spacing:-.4px;white-space:nowrap;line-height:1.1}
+  .brand .sub{font-weight:500;color:#41506B;letter-spacing:-.2px}
+
+  /* 내 계정 (직원) */
+  .acct{
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+    height:38px;padding:0 12px;border-radius:12px;border:1px solid #DCE5EF;background:#F7FAFD;
+    color:#33445A;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .acct.on{background:#EBF7EF;border-color:#BFE6CB;color:#15803D}
+  .acct .who{font-weight:800}
+  .acct .mini{font-size:11.5px;font-weight:700;color:#8B98A8;border-left:1px solid #DCE5EF;padding-left:7px;margin-left:1px}
+  .acct.on .mini{color:#4E9C68;border-left-color:#CDEBD6}
+  .acct:active{transform:scale(.97)}
+
+  /* 상단 강조 버튼 */
+  .cta{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    height:46px;padding:0 18px;border:0;border-radius:13px;
+    font:inherit;font-size:16px;font-weight:800;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;
+  }
+  .cta .ico{font-size:17px;font-weight:800;line-height:1}
+  .cta-back{background:#fff;color:var(--navy);border:1.5px solid #C9D8E7;padding:0 14px}
+  .cta-back:active{background:#F1F6FB}
+
+  /* 현황 상단 넓은 접수 버튼 (초록) */
+  .cta-wide{
+    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;
+    margin:0 0 14px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);
+    color:#fff;font:inherit;font-size:17px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+    box-shadow:0 6px 16px rgba(22,163,74,.30);
+  }
+  .cta-wide .plus{
+    display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;
+    background:rgba(255,255,255,.22);color:#fff;font-size:16px;font-weight:800;line-height:1
+  }
+  .cta-wide:active{transform:scale(.99);box-shadow:0 3px 10px rgba(22,163,74,.32)}
+
+  /* 검색 */
+  .searchbox{position:relative;margin:0 0 12px}
+  .searchbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:#8B98A8;fill:none;stroke-width:2.1;stroke-linecap:round;pointer-events:none}
+  #q{
+    width:100%;min-height:50px;border:1px solid #DDE6EF;border-radius:14px;padding:0 44px 0 42px;
+    font:inherit;font-size:16px;background:#fff;color:var(--ink);
+    box-shadow:0 1px 2px rgba(15,23,42,.04);
+  }
+  #q:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  #q::placeholder{color:#A6B2BF}
+  .searchclear{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;
+    background:transparent;color:#98A5B3;font-size:19px;font-weight:700;line-height:1;cursor:pointer;display:none;
+  }
+  .searchclear.on{display:block}
+
+  /* 요약 */
+  .kpi{display:flex;gap:10px;margin:16px 0 14px}
+  .kpi div{flex:1;background:#fff;border-radius:18px;padding:14px 6px;text-align:center;border:1px solid var(--line)}
+  .kpi b{display:block;font-size:26px;line-height:1.1;font-weight:800;color:var(--navy)}
+  .kpi span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+  .kpi .wait b{color:var(--slate)}
+  .kpi .done b{color:var(--mint)}
+
+  /* 칩 */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#54616E;
+    font:inherit;font-size:15px;font-weight:600;padding:0 18px;height:44px;
+    border-radius:22px;cursor:pointer;white-space:nowrap;
+  }
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+  /* 카드 */
+  #cards{display:grid;grid-template-columns:1fr;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+  .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .code{font-size:20px;font-weight:800;letter-spacing:-.4px;color:var(--ink)}
+  .badge{font-size:13px;font-weight:700;padding:5px 10px;border-radius:9px;white-space:nowrap}
+  .deal-sale{background:#FDEDE4;color:var(--orange)}
+  .deal-rent{background:#E3F4F3;color:var(--teal)}
+  /* 처리 단계 배지 (시트 L열 처리상태 + C열 발행승인) */
+  .st{background:#EEF2F6;color:#6B7783}
+  .st-confirm{background:#EAF1F8;color:var(--slate)}
+  .st-published{background:var(--mint-soft);color:var(--mint)}
+  .st-making{background:#F1EFFA;color:#6A5ACD}
+  .st-approved{background:#E8F2FE;color:#2269A8;border:1px solid #CDE2F8}
+  .st-closed{background:#EEF0F2;color:#5A6672;border:1px solid #E1E5EA}
+  .st-warn{background:#FEF3C7;color:#92400E;border:1px solid #FBD98A}
+  .st-hold{background:#FDE8D7;color:#9A3B0A;border:1px solid #F7C9A8}
+  /* 카드: 확인필요·보류 사유 안내 */
+  .warnbox{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:11px 13px;border:1px solid #F6D38A;background:#FFFBEB;border-radius:12px;color:#8A5300;font-size:13.5px;line-height:1.45;word-break:keep-all}
+  .warnbox .wi{flex:0 0 auto;font-size:15px;line-height:1.25}
+  .warnbox b{display:block;font-size:12.5px;font-weight:800;color:#8A4B00;margin-bottom:2px}
+  .row1 .st{margin-left:auto}
+  .addr{font-size:16px;margin-top:10px;color:#2C3742;word-break:keep-all}
+  .price{font-size:20px;font-weight:800;margin-top:6px;color:var(--navy);letter-spacing:-.3px}
+  .meta{font-size:13px;color:var(--mute);margin-top:6px}
+  .note{margin-top:10px;font-size:14px;background:#FFF7EC;color:#8A5A21;padding:10px 12px;border-radius:12px;word-break:break-word}
+
+  .acts{display:flex;gap:8px;margin-top:14px}
+  .acts .btn{flex:1}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:50px;border-radius:14px;border:1px solid var(--line);background:#fff;
+    color:#3B4753;font:inherit;font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;
+    padding:0 10px;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn[disabled]{cursor:default}
+  .btn svg{flex:0 0 auto}
+  .acts .btn{white-space:nowrap}
+
+  /* 완성본 — 있을 때: 선명한 잉크색 버튼 / 없을 때: 흐린 점선 회색 */
+  .btn-done-on{background:var(--dark);border:1.5px solid var(--dark);color:#fff;box-shadow:0 3px 10px rgba(15,23,42,.22)}
+  .btn-done-on:active{background:#1C2740}
+  .btn-done-off{
+    background:#F2F5F8;border:1.5px dashed #C6D2DE;color:#98A5B3;
+    opacity:.5;cursor:not-allowed;font-weight:700;font-size:13.5px;letter-spacing:-.3px;
+  }
+  .btn-done-off:active{transform:none}
+
+  /* 발행승인(파랑 강조) / 승인취소(회색 아웃라인) / 거래완료 */
+  .btn-approve{background:var(--blue);border:1px solid var(--blue);color:#fff;box-shadow:0 3px 10px rgba(37,99,235,.28)}
+  .btn-approve:active{background:var(--blue-d)}
+  .btn-cancel{background:#fff;border-color:#D6DEE7;color:#6B7783}
+  .btn-deal{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn-deal-off{background:#F1F3F5;border-color:#E3E7EB;color:#8B96A1}
+  .btn-revise{background:#fff}
+  /* 잠긴 액션(본인 매물 아님) */
+  .btn-locked{background:#F7F9FB;border:1px solid #E4EAF0;color:#A3AFBB;cursor:not-allowed}
+  .btn-locked:active{transform:none}
+  .locknote{margin-top:9px;font-size:13px;color:#98A5B3;text-align:center}
+
+  /* 좁은 화면: 카드 액션 버튼이 한 줄에 들어오도록 */
+  @media (max-width:430px){
+    .acts{gap:6px}
+    .acts .btn{font-size:12.5px;padding:0 3px;gap:3px}
+    .btn-done-off{font-size:12.5px}
+    .brand{font-size:17px}
+  }
+
+  /* 카드: 사진 폴더 바로가기 */
+  .metaline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+  .metaline .meta{margin-top:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .folder-link{display:inline-flex;align-items:center;flex:0 0 auto;height:32px;padding:0 11px;border-radius:10px;border:1px solid #D3E2F0;background:#F2F8FD;color:var(--slate);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .folder-link:active{background:#E7F1FA}
+
+  /* 카드: 사진 바로 올리기 (본인 매물) */
+  .uploadbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:46px;margin-top:10px;padding:0 10px;
+    border:1.5px solid #BBD3EA;border-radius:13px;background:#F2F8FD;color:var(--slate);
+    font:inherit;font-size:15px;font-weight:800;letter-spacing:-.2px;cursor:pointer}
+  .uploadbtn:active{background:#E4F0FA}
+  .uploadbtn[disabled]{opacity:.65;cursor:default}
+
+  /* 📷 사진 첨부 (새 매물 접수) */
+  .fileinput{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;opacity:0;pointer-events:none}
+  .pickbox{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:0 14px;
+    border:1.5px dashed #AFCBE4;border-radius:16px;background:#F7FBFF;color:var(--slate);
+    font-size:15.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;text-align:center;word-break:keep-all}
+  .pickbox:active{background:#EBF5FD}
+  .pickbox .pico{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;
+    background:#E3F0FA;color:var(--slate);font-size:17px;font-weight:800;line-height:1}
+  .pickbox .cnt{font-size:13px;font-weight:800;color:#15803D;margin-left:2px}
+  .thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+  .thumbs:empty{display:none}
+  .thumb{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#EEF2F6}
+  .thumb img{display:block;width:100%;height:100%;object-fit:cover}
+  .thumb .sz{position:absolute;left:4px;bottom:4px;padding:1px 5px;border-radius:6px;background:rgba(15,23,42,.62);color:#fff;font-size:10.5px;font-weight:700;line-height:1.4}
+  .thumb .del{position:absolute;top:4px;right:4px;display:flex;align-items:center;justify-content:center;width:25px;height:25px;
+    border:0;border-radius:50%;background:rgba(15,23,42,.7);color:#fff;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+  .thumb .del:active{background:rgba(15,23,42,.9)}
+  .uplprog{display:none;margin-top:12px}
+  .uplprog.on{display:block}
+  .uplprog .ptxt{font-size:13.5px;font-weight:800;color:var(--slate);text-align:center}
+  .uplprog .bar{height:8px;margin-top:7px;border-radius:99px;background:#E7EEF5;overflow:hidden}
+  .uplprog .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#16A34A,#0FA37F);transition:width .2s}
+  .uplwarn{display:none;margin-top:10px;padding:12px 14px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:14px;font-weight:800;line-height:1.45;text-align:center;word-break:keep-all}
+  .uplwarn.on{display:block}
+  .cardwarn{display:none;margin-top:10px;padding:11px 13px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all}
+  .cardwarn.on{display:block}
+
+  /* 접수 폼: 자동 폴더 안내 */
+  .infobox{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:14px 16px;border:1px solid #D8E6F3;background:#F3F8FD;border-radius:16px;color:#3C5C7A;font-size:14px;line-height:1.5;word-break:keep-all}
+  .infobox .ico{font-size:17px;line-height:1.35}
+  .infobox b{color:var(--navy)}
+
+  /* 접수 완료: 방금 만든 사진 폴더로 바로 이동 */
+  #done{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,38,.55)}
+  #done.show{display:flex}
+  .donebox{width:100%;max-width:420px;background:#fff;border-radius:24px;padding:24px 20px 18px;text-align:center;box-shadow:0 22px 60px rgba(10,20,35,.35)}
+  .donebox .ok{font-size:38px;line-height:1}
+  .donebox h3{margin:8px 0 6px;font-size:21px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+  .donebox p{margin:0;font-size:14px;color:#5A6672;word-break:keep-all}
+  .donebox .who{margin-top:10px;font-size:15px;font-weight:700;color:var(--ink);word-break:keep-all}
+  .donefolder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;margin-top:16px;padding:10px 14px;border-radius:16px;background:var(--mint);color:#fff;font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 5px 16px rgba(15,163,127,.32);word-break:keep-all}
+  .donefolder:active{transform:scale(.98)}
+  .donefolder .fname{font-size:15px;font-weight:800;opacity:.95}
+  .donephotos{margin-top:12px;padding:11px 13px;border-radius:13px;background:#EBF7EF;color:#15803D;font-size:14.5px;font-weight:800;line-height:1.45;word-break:keep-all}
+  .donephotos.part{background:#FFF7EC;color:#8A5A21}
+  .donephotos .fails{display:block;margin-top:5px;font-size:12.5px;font-weight:700;opacity:.9}
+  .donewarn{margin-top:12px;padding:10px 12px;border-radius:12px;background:#FFF7EC;color:#8A5A21;font-size:13px;text-align:left}
+  .doneclose{width:100%;min-height:50px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#54616E;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+
+  /* 직원 확인(PIN) 모달 */
+  #login{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,38,.55)}
+  #login.show{display:flex}
+  .loginbox{width:100%;max-width:400px;max-height:calc(100vh - 36px);overflow-y:auto;background:#fff;border-radius:24px;padding:22px 20px 16px;box-shadow:0 22px 60px rgba(10,20,35,.35)}
+  .loginbox h3{margin:0;font-size:19px;font-weight:800;color:var(--dark);letter-spacing:-.4px}
+  .loginbox p{margin:6px 0 0;font-size:13.5px;color:#5A6672;word-break:keep-all}
+  .loginbox .chips-wrap{margin-top:14px}
+  .loginbox .chip{height:42px;padding:0 15px;font-size:14.5px}
+  .loginbox .pinwrap{margin-top:14px}
+  #pinInput{
+    width:100%;min-height:56px;border:1.5px solid #DDE6EF;border-radius:14px;
+    padding:0 44px;font-size:22px;font-weight:800;letter-spacing:9px;text-align:center;color:var(--dark);
+    background:#FBFDFF;
+  }
+  #pinInput:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  .btn-login{width:100%;min-height:54px;margin-top:14px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;
+    box-shadow:0 4px 12px rgba(22,163,74,.26)}
+  .btn-login[disabled]{opacity:.6;cursor:default;box-shadow:none}
+  .mfoot{display:flex;gap:8px;margin-top:10px}
+  .mclose{flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#54616E;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+  .mclose.out{color:#B4483A;border-color:#F0D9D4;background:#FEF8F7}
+  .mtip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
+
+  /* 🔑 PIN 변경 (로그인 후) */
+  .pinsect{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .pintoggle{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;
+    border:1px solid #DCE5EF;border-radius:12px;background:#F7FAFD;color:#33445A;
+    font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .pintoggle.on{background:#EBF7EF;border-color:#BFE6CB;color:#15803D}
+  .pintoggle:active{transform:scale(.98)}
+  .pinform{display:none;margin-top:10px}
+  .pinform.open{display:block}
+  .loginbox .pinrow{display:flex;gap:6px}
+  .loginbox .pinrow input{
+    flex:1 1 0;min-width:0;width:auto;height:48px;min-height:48px;margin:0;padding:0 4px;
+    border:1.5px solid #DDE6EF;border-radius:12px;background:#FBFDFF;color:var(--dark);
+    font:inherit;font-size:19px;font-weight:800;letter-spacing:4px;text-align:center;
+  }
+  .loginbox .pinrow input::placeholder{font-size:11.5px;font-weight:700;letter-spacing:-.3px;color:#A6B2BF}
+  .loginbox .pinrow input:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  .pinsave{
+    width:100%;min-height:48px;margin-top:8px;border:0;border-radius:13px;
+    background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);color:#fff;
+    font:inherit;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(22,163,74,.24);
+  }
+  .pinsave[disabled]{opacity:.6;cursor:default;box-shadow:none}
+  .pinmsg{display:none;margin-top:8px;font-size:13px;font-weight:700;text-align:center;word-break:keep-all}
+  .pinmsg.err{display:block;color:#B4483A}
+  .pinmsg.ok{display:block;color:#15803D}
+
+  /* 👥 직원 관리 (관리자 전용) */
+  .stafflist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .staffitem{display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 4px 0 11px;border:1px solid #DCE5EF;border-radius:10px;background:#F7FAFD;color:#33445A;font-size:13.5px;font-weight:700}
+  .staffitem.me{background:#EBF7EF;border-color:#BFE6CB;color:#15803D;padding-right:11px}
+  .staffdel{border:0;background:transparent;color:#C0574A;font-size:16px;font-weight:800;line-height:1;cursor:pointer;padding:0 5px 0 4px}
+  .staffdel:active{color:#8E3A2E}
+
+  /* v7: 이름 입력 · PIN 마스킹 + 눈 토글 · 접속기록 */
+  .namefield{position:relative;margin-top:12px}
+  .namefield input{
+    width:100%;min-height:52px;border:1.5px solid #DDE6EF;border-radius:14px;padding:0 14px;
+    font:inherit;font-size:16px;font-weight:700;background:#FBFDFF;color:var(--dark);
+  }
+  .namefield input:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  .pinwrap{position:relative;display:flex;align-items:center;margin-top:12px}
+  .pinwrap input{padding-right:44px !important;margin:0 !important}
+  .pinwrap input:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  .eyebtn{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    display:flex;align-items:center;justify-content:center;
+    width:36px;height:36px;padding:0;margin:0;
+    border:0;background:transparent;box-shadow:none;
+    color:#64748b;line-height:0;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    -webkit-tap-highlight-color:transparent;
+    outline:none;touch-action:manipulation;
+  }
+  .eyebtn:hover{color:#0f172a}
+  .eyebtn.on{background:transparent;color:#0f172a}
+  .eyebtn:active{transform:translateY(-50%);color:#0f172a}
+  .eyebtn:focus,.eyebtn:focus-visible{outline:none}
+  .eyebtn svg{display:block;width:20px;height:20px;pointer-events:none}
+  .eyebtn .ico-off{display:none}
+  .eyebtn.on .ico-eye{display:none}
+  .eyebtn.on .ico-off{display:block}
+  .staffhint{margin-top:8px;font-size:12.5px;color:#8B98A8;line-height:1.4;word-break:keep-all}
+  .loglist{margin-top:10px}
+  .logrow{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:8px 0;border-bottom:1px solid #EEF2F6;font-size:12.5px;line-height:1.35}
+  .logrow:last-child{border-bottom:0}
+  .logwhen{color:#8B98A8;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .logwho{font-weight:800;color:#2C3742}
+  .logres{grid-column:1/-1;color:#15803D;font-weight:700}
+  .logres.fail{color:#B4483A}
+  .logdev{grid-column:1/-1;color:#98A5B3}
+  .logempty{padding:10px 0;font-size:12.5px;color:#98A5B3;text-align:center}
+
+  /* 첫 화면 직원 잠금 (보안 게이트) */
+  #gate{position:fixed;inset:64px 0 0;z-index:75;display:flex;align-items:center;justify-content:center;padding:18px;background:var(--bg);overflow-y:auto}
+  #gate.hide{display:none}
+  .gatebox{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 20px 18px;box-shadow:0 12px 36px rgba(15,23,42,.10)}
+  .gatebox h2{margin:0;font-size:20px;font-weight:800;color:var(--dark);letter-spacing:-.4px}
+  .gatebox p{margin:6px 0 0;font-size:13.5px;color:#5A6672;word-break:keep-all}
+  .gatebox .chips-wrap{margin-top:14px}
+  .gatebox .chip{height:42px;padding:0 15px;font-size:14.5px}
+  .gatebox .pinwrap{margin-top:14px}
+  #gatePin{width:100%;min-height:56px;border:1.5px solid #DDE6EF;border-radius:14px;padding:0 44px;font:inherit;font-size:22px;font-weight:800;letter-spacing:9px;text-align:center;color:var(--dark);background:#FBFDFF}
+  #gatePin:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  .gatetip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
+  .biologin{width:100%;margin-top:16px;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#12304F 0%,#0F172A 100%);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.20)}
+  .biologin:active{transform:scale(.99)}
+  .biologin[disabled]{opacity:.7;cursor:default}
+  .biologin .bioic{font-size:22px;line-height:1}
+  .biologin .biotx{font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .biologin .biotx small{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#B9C7D6;letter-spacing:0}
+  .orline{margin:13px 0 -3px;font-size:11.5px;color:#98A5B3;text-align:center}
+  .biohead{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#15803D}
+  .biorow{margin-top:8px;font-size:13px;color:#2C3742;font-weight:700;line-height:1.45;word-break:keep-all}
+  .biorow .biook{color:#15803D}
+  .biosub{margin-top:4px;font-size:12px;color:#8B98A8;font-weight:600;line-height:1.4;word-break:keep-all}
+  .biobtns{display:flex;gap:8px;margin-top:10px}
+  .biobtns .pinsave{margin-top:0;flex:1}
+  .pinsave.gray{background:#fff;color:#5A6672;border:1px solid #DDE6EF;box-shadow:none}
+  @media (min-width:768px){ #gate{inset:70px 0 0} }
+
+  .revbox{display:none;margin-top:10px}
+  .revbox.open{display:block}
+  .revbox textarea{
+    width:100%;min-height:88px;border:1px solid var(--line);border-radius:14px;padding:13px;
+    font:inherit;font-size:16px;resize:vertical;background:#FBFDFF;color:var(--ink)
+  }
+  .revbox .btn{width:100%;margin-top:8px;background:var(--navy);border-color:var(--navy);color:#fff}
+
+  /* 접수 폼 */
+  .newhead{display:flex;align-items:baseline;gap:8px;margin:18px 0 4px}
+  .newhead b{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+  .newhead span{font-size:13px;color:var(--mute)}
+  .newtop{margin:14px 0 0}
+  .backbtn{
+    display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:12px;
+    border:1px solid #DCE5EF;background:#fff;color:var(--slate);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
+  }
+  .backbtn:active{background:#F1F6FB}
+  .group{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+  .label{font-size:14px;font-weight:700;color:#5A6672;margin-bottom:10px}
+  .label .req{color:var(--orange)}
+  .label .opt{font-weight:700;color:#8B98A8;font-size:12.5px;letter-spacing:-.2px}
+  .chips-wrap{display:flex;flex-wrap:wrap;gap:8px}
+  .chips-wrap .chip{height:46px}
+  input[type=text],input[type=number],input[type=tel],input[type=password],input[type=email],textarea,select{
+    width:100%;min-height:52px;border:1px solid var(--line);border-radius:14px;padding:14px;
+    font:inherit;font-size:16px;background:#FBFDFF;color:var(--ink)
+  }
+  textarea{min-height:88px;resize:vertical}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  .hint{font-size:13px;color:var(--mute);margin-top:6px}
+  .check{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#FBFDFF}
+  .check input{width:24px;height:24px;margin:0;flex:0 0 auto;accent-color:var(--mint)}
+  .check span{font-size:15px;line-height:1.4}
+  .check .checklaw{display:block;margin-top:9px;padding-top:9px;border-top:1px dashed #E3D2B6;font-size:13px;font-weight:800;color:#A63A0E;line-height:1.5;word-break:keep-all}
+  .submit{
+    width:100%;min-height:58px;border:0;border-radius:16px;
+    background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);color:#fff;
+    font:inherit;font-size:17px;font-weight:800;margin-top:16px;cursor:pointer;
+    box-shadow:0 5px 14px rgba(22,163,74,.26);
+  }
+  .submit[disabled]{opacity:.6;box-shadow:none}
+  .ghost{width:100%;min-height:54px;margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px;
+    display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:700;color:var(--slate);text-decoration:none}
+
+  .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:44px 10px;font-size:15px}
+  .loading{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px}
+
+  /* PC·태블릿 넓은 화면 */
+  .newform{max-width:100%}
+  @media (min-width:768px){
+    .wrap{max-width:960px;padding:0 24px}
+    .topbar .wrap{height:70px}
+    .brand{font-size:20px}
+    .logo{width:34px;height:34px}
+    .kpi{gap:16px;margin:20px 0 16px}
+    .kpi div{padding:18px 8px;border-radius:20px}
+    .kpi b{font-size:30px}
+    #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{padding:20px;border-radius:22px}
+    .chips{padding-bottom:18px}
+    .searchbox{margin-bottom:16px}
+    .newhead{max-width:720px;margin:24px auto 6px}
+    .newform{max-width:720px;margin:0 auto}
+    .cta-wide{margin-bottom:18px}
+  }
+
+  /* 토스트 */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:#12212F;color:#fff;padding:14px 20px;border-radius:14px;font-size:15px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.22s;max-width:88%;text-align:center;z-index:99
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brandwrap">
+      <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
+      <div class="brand">made <span class="sub">real estate</span></div>
+    </div>
+    <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
+      <span id="acctIco">👤</span><span class="who" id="acctName">내 계정</span><span class="mini" id="acctMini">로그인</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== 현황 & 승인 ===== -->
+<main id="viewBoard" class="wrap">
+  <div class="kpi">
+    <div><b id="kTotal">–</b><span>전체</span></div>
+    <div class="wait"><b id="kWait">–</b><span>대기</span></div>
+    <div class="done"><b id="kDone">–</b><span>완료</span></div>
+  </div>
+  <button class="cta-wide" onclick="switchTab('new')">
+    <span class="plus">＋</span>새 매물 접수
+  </button>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="매물번호 검색 (예: 32877)">
+    <button class="searchclear" id="qClear" type="button" onclick="clearSearch()" aria-label="검색어 지우기">×</button>
+  </div>
+  <div class="chips" id="staffChips"></div>
+  <div id="cards"><div class="loading">불러오는 중…</div></div>
+</main>
+
+<!-- ===== 신규 접수 ===== -->
+<main id="viewNew" class="wrap hide">
+  <div class="newtop"><button class="backbtn" onclick="switchTab('board')">← 현황으로</button></div>
+  <div class="newhead"><b>새 매물 접수</b><span>필수 항목만 채우면 됩니다</span></div>
+  <div class="newform">
+  <div class="group">
+    <div class="label">담당자 <span class="req">*</span></div>
+    <div class="chips-wrap" id="staffPick"></div>
+  </div>
+
+  <div class="group">
+    <div class="label">거래 구분 <span class="req">*</span></div>
+    <div class="chips-wrap" id="dealPick"></div>
+  </div>
+
+  <div class="group">
+    <div class="field">
+      <div class="label">지번(주소) <span class="req">*</span></div>
+      <input type="text" id="fAddr" placeholder="예: 미아동 465-47">
+      <div class="hint">여러 필지는 쉼표로 이어 적어 주세요</div>
+    </div>
+    <div class="field">
+      <div class="label">사내 매물번호</div>
+      <input type="text" id="fCode" inputmode="numeric" placeholder="예: 32897">
+    </div>
+    <div class="field">
+      <div class="label" id="priceLabel">매매가 (만원)</div>
+      <input type="number" id="fPrice" inputmode="numeric" placeholder="예: 1300000 (130억)">
+    </div>
+    <div class="field hide" id="rentWrap">
+      <div class="label">월세 (만원)</div>
+      <input type="number" id="fRent" inputmode="numeric" placeholder="예: 300">
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="field">
+      <div class="label">핵심 특징 (1~2줄)</div>
+      <textarea id="fFeature" placeholder="예: 미아사거리역 도보 1분, 최상의 수익률"></textarea>
+    </div>
+    <div class="field">
+      <div class="label">화장실 개수 <span class="req">*</span></div>
+      <input type="text" id="fBath" placeholder="예: 2개 (또는 층별 1개)">
+    </div>
+    <div class="field">
+      <div class="label">입주 가능일</div>
+      <input type="text" id="fMove" placeholder="예: 즉시">
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="label">📷 매물 사진 첨부 <span class="opt">(여러 장 선택 가능)</span></div>
+    <input class="fileinput" type="file" id="fPhotos" accept="image/*" multiple onchange="onPickPhotos()" aria-label="매물 사진 첨부">
+    <label class="pickbox" for="fPhotos">
+      <span class="pico">＋</span>
+      <span>갤러리에서 사진 고르기</span>
+      <span class="cnt" id="photoCount"></span>
+    </label>
+    <div class="thumbs" id="photoThumbs"></div>
+    <div class="hint" id="photoHint">고른 사진은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하는 원본 그대로, 그보다 큰 사진은 긴 변 2400px 고화질로 줄여 올립니다.</div>
+    <div class="uplprog" id="uplProg">
+      <div class="ptxt" id="uplProgText">사진 업로드 중…</div>
+      <div class="bar"><i id="uplBar"></i></div>
+    </div>
+    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 사진 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
+  </div>
+
+  <div class="group">
+    <label class="check">
+      <input type="checkbox" id="fLaw">
+      <span>광고법 준수 확인 — 표시한 매매가·임대 조건이 실제와 같습니다
+        <span class="checklaw">광고법(표시·광고의 공정화에 관한 법률 등) 준수 여부 및 기재 내용에 대한 법적 책임은 접수 담당자 본인에게 있습니다.</span>
+      </span>
+    </label>
+  </div>
+
+  <div class="infobox">
+    <span class="ico">📷</span>
+    <div><b>접수 완료</b>를 누르면 <b>담당자별 매물 폴더</b>가 자동으로 만들어지고, 고른 사진이 그 폴더로 바로 올라갑니다.</div>
+  </div>
+  <button class="submit" id="btnSubmit" onclick="submitListing()">접수 완료</button>
+  </div>
+</main>
+
+<!-- 접수 완료: 방금 만든 사진 폴더로 바로 이동 -->
+<div id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="donebox">
+    <div class="ok">✅</div>
+    <h3 id="doneTitle">접수 완료</h3>
+    <p id="doneDesc">매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.</p>
+    <div class="who" id="doneWho"></div>
+    <div class="donephotos hide" id="donePhotos"></div>
+    <a id="doneFolder" class="donefolder" href="" target="_blank" rel="noopener">
+      <span class="fname" id="doneFolderName">📷 사진 폴더</span>
+      <span>사진 올리기</span>
+    </a>
+    <div class="donewarn hide" id="doneWarn"></div>
+    <button class="doneclose" onclick="closeDone()">현황에서 보기</button>
+  </div>
+</div>
+
+<!-- 직원 확인 (4자리 PIN) -->
+<div id="login" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="loginbox">
+    <h3 id="loginTitle">직원 확인</h3>
+    <p id="loginMsg">본인 이름과 4자리 PIN을 입력해 주세요.</p>
+    <div class="namefield">
+      <input id="loginName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="이름">
+    </div>
+    <div class="pinwrap">
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+             placeholder="• • • •" aria-label="4자리 PIN">
+      <button class="eyebtn" type="button" data-eye="pinInput" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+    </div>
+    <button class="btn-login" id="btnLogin" onclick="doLogin()">로그인</button>
+    <div class="mfoot">
+      <button class="mclose" onclick="closeLogin()">닫기</button>
+      <button class="mclose out hide" id="btnLogout" onclick="doLogout()">로그아웃</button>
+    </div>
+    <!-- 로그인 후: 본인 4자리 PIN 변경 -->
+    <div class="pinsect hide" id="pinSect">
+      <button class="pintoggle" id="pinToggle" type="button" onclick="togglePinForm()">🔑 PIN 변경</button>
+      <div class="pinform" id="pinForm">
+        <div class="pinwrap">
+          <input id="curPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+                 placeholder="현재 PIN" aria-label="현재 PIN 4자리">
+          <button class="eyebtn" type="button" data-eye="curPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+        </div>
+        <div class="pinwrap">
+          <input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+                 placeholder="새 PIN" aria-label="새 PIN 4자리">
+          <button class="eyebtn" type="button" data-eye="newPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+        </div>
+        <div class="pinwrap">
+          <input id="newPin2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+                 placeholder="새 PIN 확인" aria-label="새 PIN 확인 4자리">
+          <button class="eyebtn" type="button" data-eye="newPin2" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+        </div>
+        <button class="pinsave" id="btnPinSave" type="button" onclick="savePinChange()">변경 저장</button>
+      </div>
+      <div class="pinmsg" id="pinMsg" role="status" aria-live="polite"></div>
+    </div>
+    <!-- 생체인증(Face ID·지문) 등록 -->
+    <div class="pinsect hide" id="bioSect">
+      <div class="biohead">🔐 Face ID / 지문 로그인</div>
+      <div id="bioBody"></div>
+      <div class="pinmsg" id="bioMsg" role="status" aria-live="polite"></div>
+    </div>
+    <!-- 관리자 전용: 직원 추가·삭제 -->
+    <div class="pinsect hide" id="staffSect">
+      <button class="pintoggle" id="staffToggle" type="button" onclick="toggleStaffManage()">👥 직원 관리</button>
+      <div class="pinform" id="staffForm">
+        <div class="stafflist" id="staffList"></div>
+        <div class="namefield">
+          <input id="newStaffName" type="text" autocomplete="off"
+                 placeholder="직원 이름" aria-label="새 직원 이름">
+        </div>
+        <div class="pinwrap">
+          <input id="newStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+                 placeholder="PIN 4자리" aria-label="새 직원 PIN 4자리">
+          <button class="eyebtn" type="button" data-eye="newStaffPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+        </div>
+        <div class="namefield">
+          <input id="newStaffEmail" type="email" autocomplete="off"
+                 placeholder="Gmail 주소 (예: example@gmail.com)" aria-label="직원 Gmail 주소">
+        </div>
+        <div class="staffhint">Gmail을 넣으면 매물 자동화 폴더·시트 편집 권한까지 자동으로 승인됩니다.</div>
+        <button class="pinsave" id="btnStaffAdd" type="button" onclick="addStaffMember()">직원 추가</button>
+      </div>
+      <div class="pinmsg" id="staffMsg" role="status" aria-live="polite"></div>
+    </div>
+    <!-- 관리자 전용: 최근 접속 기록 -->
+    <div class="pinsect hide" id="logSect">
+      <button class="pintoggle" id="logToggle" type="button" onclick="toggleAccessLog()">📋 최근 접속 기록</button>
+      <div class="pinform" id="logForm">
+        <div class="loglist" id="logList"><div class="logempty">불러오는 중…</div></div>
+      </div>
+    </div>
+    <div class="mtip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
+  </div>
+</div>
+
+<div id="gate">
+  <div class="gatebox">
+    <h2>직원 로그인</h2>
+    <p>메이드빌딩 매물 관리 — 직원만 볼 수 있습니다.</p>
+    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()">
+      <span class="bioic">🔐</span>
+      <span class="biotx"><b id="bioWho">내 계정</b> · Face ID / 지문으로 열기<small>등록한 기기에서는 PIN 없이 바로 열립니다</small></span>
+    </button>
+    <div id="bioDiv" class="orline hide">또는 이름과 PIN으로 로그인</div>
+    <div class="namefield">
+      <input id="gateName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="이름">
+    </div>
+    <div class="pinwrap">
+      <input id="gatePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+             placeholder="• • • •" aria-label="4자리 PIN">
+      <button class="eyebtn" type="button" data-eye="gatePin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+    </div>
+    <button class="btn-login" id="btnGateLogin" onclick="gateLogin()">로그인</button>
+    <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
+    <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>Face ID·지문을 등록하면 1초 만에 열 수 있어요.</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<input class="fileinput" type="file" id="pickUpload" accept="image/*" multiple onchange="onPickUpload()" aria-label="매물 사진 올리기">
+
+<script>
+var STAFF = [];
+var ADMIN = '김영운';   /* 서버 ADMIN_NAME과 같은 값 (화면의 관리자 표시용) */
+var LS_KEY = 'mb.staff.v1';          /* 옛 영구 자동 로그인 — 시작할 때 지운다 */
+var SESS_KEY = 'mb.sess.v2';         /* sessionStorage — 앱/창을 닫으면 로그아웃 */
+var BIO_KEY = 'mb.bio.v1';           /* localStorage — 이 기기의 생체인증 등록 정보 */
+var LAST_KEY = 'mb.lastActive.v1';
+var IDLE_MS = 10 * 60 * 1000;        /* 10분 미사용 자동 잠금 */
+var bioAvail = null;
+var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '' };
+var form = { staff: '', deal: '' };
+var login = { name: '' };
+
+/* ---------- 서버 API (Google Apps Script JSON API) ----------
+ * 예전에는 화면에서 구글 전용 러너로 서버 함수를 불렀지만, 이제 fetch로 doPost를 부른다.
+ * Content-Type 헤더를 붙이지 않아야(기본 text/plain) CORS preflight가 생기지 않는다. */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzjBNIKYcPiqKR-6nxT5EOwtAJEKOPfNtbWLPsB5iAfSIN59mUPO7zioN2dysv6BIeU/exec';
+function callApi(fn, args) {
+  return fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify({ fn: fn, args: args || [] }),
+    redirect: 'follow',
+    cache: 'no-store'
+  }).then(function(r){
+    if (!r.ok) throw new Error('서버 응답 오류 (' + r.status + ')');
+    return r.text();
+  }).then(function(txt){
+    var res = null;
+    try { res = JSON.parse(txt); } catch (e) {}
+    if (!res || res.ok !== true) {
+      throw new Error((res && res.error) || '서버 응답을 읽지 못했습니다.');
+    }
+    return res.data;
+  });
+}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.className = 'show';
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.className = ''; }, 2400);
+}
+function norm(s){ return String(s == null ? '' : s).replace(/[\s\u00a0]/g, '').toLowerCase(); }
+
+/* 사진 업로드가 진행 중일 때만 앱(창) 닫기 경고를 띄운다 */
+window.addEventListener('beforeunload', function(e){
+  if (!state.uploading) return undefined;
+  var msg = '사진 업로드가 끝나지 않았습니다. 지금 앱(창)을 닫으면 업로드가 중단됩니다.';
+  try { e.preventDefault(); } catch (err) {}
+  e.returnValue = msg;
+  return msg;
+});
+
+/* ---------- 직원 계정 (sessionStorage — 앱/창을 닫으면 로그아웃) ----------
+ * cred는 4자리 PIN 또는 생체인증 토큰(bio1.…)이다. 둘 다 서버 verifyAuth_가 받는다. */
+var acctMem = null;
+function getAcct(){
+  if (acctMem) return acctMem;
+  try {
+    var a = JSON.parse(sessionStorage.getItem(SESS_KEY) || 'null');
+    if (a && a.name && a.cred) { acctMem = a; return a; }
+  } catch (e) {}
+  return null;
+}
+function setAcct(a){
+  acctMem = a;
+  try {
+    if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred }));
+    else sessionStorage.removeItem(SESS_KEY);
+  } catch (e) {}
+}
+
+/* ---------- 이 기기의 생체인증 등록 정보 (localStorage) ---------- */
+function getBio(){
+  try {
+    var b = JSON.parse(localStorage.getItem(BIO_KEY) || 'null');
+    if (b && b.name && b.bioToken) return b;
+  } catch (e) {}
+  return null;
+}
+function setBio(b){
+  try {
+    if (b) localStorage.setItem(BIO_KEY, JSON.stringify(b));
+    else localStorage.removeItem(BIO_KEY);
+  } catch (e) {}
+  renderGateBio();
+}
+function setBioMsg(text, kind){
+  var el = $('bioMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- WebAuthn (Face ID · Touch ID · 지문) ---------- */
+function bioCryptoSupported(){
+  return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+}
+function bioChallenge(){
+  var a = new Uint8Array(32);
+  try { crypto.getRandomValues(a); }
+  catch (e) { for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256); }
+  return a.buffer;
+}
+function b64url(buf){
+  var b = new Uint8Array(buf), s = '';
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64urlToBuf(str){
+  var s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  var bin = atob(s), u = new Uint8Array(bin.length);
+  for (var i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
+  return u.buffer;
+}
+function initBioSupport(){
+  if (!bioCryptoSupported()) { bioAvail = bioAvail === null ? false : bioAvail; renderBioSect(); return; }
+  try {
+    if (PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) {
+      PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function(ok){
+        bioAvail = !!ok; renderBioSect();
+      }).catch(function(){ bioAvail = false; renderBioSect(); });
+    } else {
+      bioAvail = false; renderBioSect();
+    }
+  } catch (e) { bioAvail = false; renderBioSect(); }
+}
+
+/** 잠금 화면의 'Face ID / 지문으로 열기' 버튼 */
+function renderGateBio(){
+  var b = getBio();
+  var btn = $('btnBio'), line = $('bioDiv'), who = $('bioWho');
+  if (!btn) return;
+  var show = !!(b && b.name && b.bioToken);
+  btn.classList.toggle('hide', !show);
+  if (line) line.classList.toggle('hide', !show);
+  if (show && who) who.textContent = b.name;
+  if (show) { var gn = $('gateName'); if (gn && !gn.value) gn.value = b.name; }
+}
+
+/** 내 계정 모달의 생체인증 섹션 */
+function renderBioSect(){
+  var sec = $('bioSect'), body = $('bioBody'), msg = $('bioMsg');
+  if (!sec || !body) return;
+  var a = getAcct();
+  sec.classList.toggle('hide', !a);
+  if (msg) msg.className = 'pinmsg';
+  if (!a) { body.innerHTML = ''; return; }
+  var b = getBio();
+  var regMe = !!(b && b.name === a.name);
+  var hasPin = /^\d{4}$/.test(String(a.cred || ''));
+  var html = '';
+  if (bioAvail === false) {
+    html = '<div class="biosub">이 기기·브라우저는 Face ID·지문 로그인을 지원하지 않아요. 아이폰·안드로이드 폰이나 Windows Hello가 되는 PC에서 등록할 수 있어요.</div>';
+  } else if (regMe) {
+    html = '<div class="biorow"><span class="biook">✅ Face ID·지문 등록됨</span></div>' +
+      '<div class="biosub">이 기기에서는 ' + esc(a.name) + ' 님 계정을 Face ID·지문으로 바로 열 수 있어요.</div>' +
+      '<div class="biobtns"><button class="pinsave gray" type="button" onclick="bioRevoke()">등록 해제</button></div>';
+  } else {
+    if (b) html += '<div class="biosub">이 기기에는 ' + esc(b.name) + ' 님의 생체인증이 등록돼 있어요. 지금 등록하면 이 기기에서는 ' + esc(a.name) + ' 님으로 열립니다.</div>';
+    else html += '<div class="biosub">등록하면 다음부터 PIN 없이 Face ID·지문으로 1초 만에 열 수 있어요.</div>';
+    if (!hasPin) html += '<div class="namefield"><input id="bioPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="PIN 4자리 (등록 확인)" aria-label="등록 확인용 PIN 4자리"></div>';
+    html += '<div class="biobtns"><button class="pinsave" type="button" onclick="bioRegister()">🔐 Face ID / 지문 등록</button></div>';
+  }
+  body.innerHTML = html;
+  var pinEl = $('bioPin');
+  if (pinEl) pinEl.addEventListener('input', function(e){ e.target.value = pinDigits(e.target.value); });
+}
+
+/** 이 기기에 Face ID·지문 등록 — 서버에 bioToken을 받아 localStorage에 둔다 */
+function bioRegister(){
+  var a = getAcct();
+  if (!a) return;
+  if (!bioCryptoSupported()) { setBioMsg('이 브라우저에서는 생체인증을 쓸 수 없어요.', 'err'); return; }
+  var cred = String(a.cred || '');
+  var pinEl = $('bioPin');
+  var pin = /^\d{4}$/.test(cred) ? cred : pinDigits(pinEl ? pinEl.value : '');
+  if (pinEl) pinEl.value = pinDigits(pinEl.value);
+  if (!/^\d{4}$/.test(pin)) { setBioMsg('등록하려면 PIN 4자리를 한 번 입력해 주세요.', 'err'); if (pinEl) pinEl.focus(); return; }
+  var btn = $('bioBody').querySelector('button.pinsave');
+  if (btn && btn.disabled) return;
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
+  setBioMsg('', '');
+  var okDone = false;
+  var userId = new TextEncoder().encode('made|' + a.name + '|' + location.hostname).slice(0, 64);
+  navigator.credentials.create({ publicKey: {
+    challenge: bioChallenge(),
+    rp: { name: 'MADE 매물관리', id: location.hostname },
+    user: { id: userId, name: a.name, displayName: a.name },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+    timeout: 60000,
+    attestation: 'none'
+  }}).then(function(cr){
+    if (!cr) throw new Error('등록이 취소되었습니다.');
+    var cid = b64url(cr.rawId);
+    return callApi('registerBioToken', [a.name, pin, deviceInfo(), cid]).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '등록하지 못했습니다.');
+      setBio({ name: res.name || a.name, credentialId: cid, bioToken: res.bioToken, label: res.device || deviceInfo(), at: new Date().toISOString() });
+      okDone = true;
+      renderBioSect();
+      setBioMsg('이 기기에서 Face ID·지문으로 열 수 있게 등록했어요.', 'ok');
+      toast('Face ID·지문 로그인을 등록했습니다');
+    });
+  }).catch(function(e){
+    var m = (e && e.message) ? e.message : '';
+    if ((e && e.name === 'NotAllowedError') || /cancel|취소|NotAllowed/i.test(m)) {
+      setBioMsg('등록이 취소되었거나 이 기기에서 생체인증을 쓸 수 없어요.', 'err');
+    } else {
+      setBioMsg('등록하지 못했어요: ' + m, 'err');
+    }
+  }).then(function(){
+    if (okDone) return;
+    var b2 = $('bioBody') && $('bioBody').querySelector('button.pinsave');
+    if (b2) { b2.disabled = false; b2.textContent = '🔐 Face ID / 지문 등록'; }
+  });
+}
+
+/** 이 기기의 생체인증 해제 */
+function bioRevoke(){
+  var a = getAcct();
+  if (!a) return;
+  var b = getBio();
+  var target = b ? b.bioToken : '';
+  var who = (b && b.name) ? b.name : a.name;
+  var cred = (b && b.name && b.name !== a.name) ? b.bioToken : a.cred;
+  if (!confirm('이 기기에서 Face ID·지문 로그인을 해제할까요? 다음부터는 이름과 PIN으로 로그인해야 합니다.')) return;
+  callApi('revokeBioToken', [who, cred, target, deviceInfo()]).then(function(res){
+    if (!res || !res.ok) { setBioMsg((res && res.error) || '해제하지 못했어요.', 'err'); return; }
+    setBio(null);
+    renderBioSect();
+    setBioMsg('이 기기의 생체인증을 해제했어요.', 'ok');
+    toast('생체인증을 해제했습니다');
+  }).catch(function(e){
+    setBioMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+  });
+}
+
+/** 잠금 화면에서 Face ID·지문으로 열기 */
+function bioLogin(){
+  var b = getBio();
+  if (!b) return;
+  if (!bioCryptoSupported()) { setGateMsg('이 브라우저에서는 생체인증을 쓸 수 없어요. 이름과 PIN으로 로그인해 주세요.', 'err'); return; }
+  var btn = $('btnBio');
+  if (btn && btn.disabled) return;
+  if (btn) btn.disabled = true;
+  setGateMsg('', '');
+  var pk = { challenge: bioChallenge(), rpId: location.hostname, userVerification: 'required', timeout: 60000 };
+  if (b.credentialId) pk.allowCredentials = [{ type: 'public-key', id: b64urlToBuf(b.credentialId), transports: ['internal'] }];
+  navigator.credentials.get({ publicKey: pk }).then(function(cr){
+    if (!cr) throw new Error('생체인증이 취소되었습니다.');
+    return callApi('loginWithBioToken', [b.name, b.bioToken, deviceInfo()]);
+  }).then(function(res){
+    if (btn) btn.disabled = false;
+    if (!res || !res.ok) {
+      setGateMsg((res && res.error) || '생체인증이 만료되었어요. 이름과 PIN으로 로그인해 주세요.', 'err');
+      return;
+    }
+    setAcct({ name: res.name, cred: b.bioToken });
+    touchActive();
+    $('gateName').value = res.name;
+    $('gatePin').value = '';
+    hideGate();
+    renderAcct();
+    loadListings();
+    toast(res.name + '님으로 로그인했습니다');
+  }).catch(function(e){
+    if (btn) btn.disabled = false;
+    var m = (e && e.message) ? e.message : '';
+    var cancel = (e && e.name === 'NotAllowedError') || /cancel|취소|NotAllowed/i.test(m);
+    setGateMsg(cancel ? '생체인증이 취소되었습니다. 이름과 PIN으로 로그인할 수 있어요.' : 'Face ID·지문을 확인하지 못했어요. 이름과 PIN으로 로그인해 주세요.', 'err');
+  });
+}
+function acctIsAdmin(a){ return !!a && a.name === ADMIN; }
+function renderAcct(){
+  var a = getAcct();
+  var btn = $('acctBtn');
+  btn.classList.toggle('hide', !a);
+  if (a) {
+    $('acctIco').textContent = '👤';
+    $('acctName').textContent = a.name;
+    $('acctMini').textContent = acctIsAdmin(a) ? '관리자' : '변경';
+    btn.className = 'acct on';
+    btn.setAttribute('aria-label', a.name + (acctIsAdmin(a) ? ' (관리자) 계정 — 변경 또는 로그아웃' : ' 계정 — 변경 또는 로그아웃'));
+  } else {
+    $('acctName').textContent = '내 계정';
+    $('acctMini').textContent = '로그인';
+    btn.className = 'acct';
+    btn.setAttribute('aria-label', '직원 계정으로 로그인');
+  }
+  btn.classList.toggle('hide', !a);
+}
+/* ---------- 보안 게이트 (직원 로그인 전에는 매물 비공개) ---------- */
+function showGate(msg){
+  $('gate').classList.remove('hide');
+  state.items = [];
+  state.staffList = [];
+  state.staff = '전체';
+  $('cards').innerHTML = '';
+  $('kTotal').textContent = '–';
+  $('kWait').textContent = '–';
+  $('kDone').textContent = '–';
+  renderStaffChips();
+  setGateMsg(msg || '', msg ? 'err' : '');
+  setTimeout(function(){ var el = $('gateName'); if (el && !el.value) el.focus(); }, 80);
+}
+function hideGate(){ $('gate').classList.add('hide'); }
+function setGateMsg(text, kind){
+  var el = $('gateMsg');
+  el.textContent = text || '';
+  el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- 10분 미사용 자동 잠금 ----------
+ * 사용자 활동 시각을 기록하고, 주기 타이머(15초)와 화면 복귀 시점에 10분 경과를 확인한다.
+ * 사진 업로드 중(state.uploading)에는 잠그지 않고 활동 시각을 계속 갱신한다. */
+var lastActiveAt = 0;
+function touchActive(){
+  lastActiveAt = Date.now();
+  try { sessionStorage.setItem(LAST_KEY, String(lastActiveAt)); } catch (e) {}
+}
+function readLastActive(){
+  var t = 0;
+  try { t = Number(sessionStorage.getItem(LAST_KEY) || 0) || 0; } catch (e) {}
+  return t;
+}
+function lockNow(msg){
+  if (!getAcct()) return;
+  setAcct(null);
+  closeLogin();
+  resetPinForm();
+  resetStaffForm();
+  resetAccessLog();
+  renderAcct();
+  hideSecret('gatePin');
+  $('gatePin').value = '';
+  showGate(msg || '10분간 사용하지 않아 자동 잠금되었습니다.');
+  renderGateBio();
+  renderBioSect();
+}
+function checkIdle(){
+  if (!getAcct()) return;
+  if (state.uploading) { touchActive(); return; }
+  var last = lastActiveAt || readLastActive();
+  if (!last) return;
+  if (Date.now() - last >= IDLE_MS) lockNow('10분간 사용하지 않아 자동 잠금되었습니다.');
+}
+function initIdleWatch(){
+  lastActiveAt = readLastActive() || Date.now();
+  touchActive();
+  ['click', 'keydown', 'touchstart', 'scroll', 'pointerdown'].forEach(function(ev){
+    try { window.addEventListener(ev, touchActive, { capture: true, passive: true }); }
+    catch (e) { window.addEventListener(ev, touchActive, true); }
+  });
+  setInterval(checkIdle, 15000);
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') checkIdle();
+  });
+  window.addEventListener('focus', function(){ checkIdle(); });
+}
+/* PIN 보기/가리기 (눈 아이콘) */
+function toggleEye(btn){
+  var id = btn && btn.getAttribute('data-eye');
+  var el = id ? $(id) : null;
+  if (!el) return;
+  var showing = el.getAttribute('type') === 'password';
+  el.setAttribute('type', showing ? 'text' : 'password');
+  btn.classList.toggle('on', showing);
+  btn.setAttribute('aria-pressed', showing ? 'true' : 'false');
+  btn.setAttribute('aria-label', showing ? 'PIN 가리기' : 'PIN 보기');
+  try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+}
+/* 접속기록에 남길 첸 기기 요약 */
+function deviceInfo(){
+  var ua = navigator.userAgent || '';
+  var os = /iPhone/.test(ua) ? 'iPhone'
+    : /iPad/.test(ua) ? 'iPad'
+    : /Android/.test(ua) ? 'Android'
+    : /Macintosh|Mac OS X/.test(ua) ? 'Mac'
+    : /Windows/.test(ua) ? 'Windows PC'
+    : '기타 기기';
+  var br = /Edg\//.test(ua) ? 'Edge'
+    : /CriOS\//.test(ua) ? 'Chrome'
+    : /Chrome\//.test(ua) ? 'Chrome'
+    : /FxiOS|Firefox\//.test(ua) ? 'Firefox'
+    : /Safari\//.test(ua) ? 'Safari'
+    : '브라우저';
+  var app = /KAKAOTALK/i.test(ua) ? ' · 카카오톡' : (/NAVER/i.test(ua) ? ' · 네이버앱' : '');
+  return os + ' / ' + br + app;
+}
+/* PIN 다시 가리기 (초기화용) */
+function hideSecret(id){
+  var el = $(id);
+  if (!el) return;
+  el.setAttribute('type', 'password');
+  var btn = document.querySelector('.eyebtn[data-eye="' + id + '"]');
+  if (btn) {
+    btn.classList.remove('on');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'PIN 보기');
+  }
+}
+function gateLogin(){
+  var name = String($('gateName').value || '').replace(/\s+/g, ' ').trim();
+  var pin = pinDigits($('gatePin').value);
+  $('gateName').value = name;
+  $('gatePin').value = pin;
+  if (!name) { setGateMsg('이름을 입력해 주세요.', 'err'); $('gateName').focus(); return; }
+  if (pin.length !== 4) { setGateMsg('4자리 PIN을 입력해 주세요.', 'err'); $('gatePin').focus(); return; }
+  var btn = $('btnGateLogin');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '확인 중…';
+  callApi('loginWithPin', [name, pin, deviceInfo()])
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '로그인';
+      if (!res || !res.ok) {
+        setGateMsg((res && res.error) || 'PIN이 맞지 않습니다.', 'err');
+        $('gatePin').value = ''; $('gatePin').focus();
+        return;
+      }
+      setAcct({ name: res.name, cred: pin });
+      touchActive();
+      $('gateName').value = res.name;
+      $('gatePin').value = '';
+      setGateMsg('', '');
+      hideGate();
+      renderAcct();
+      loadListings();
+      toast(res.name + '님으로 로그인했습니다' + (res.admin ? ' (관리자)' : ''));
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = '로그인';
+      setGateMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+    });
+}
+
+function renderLoginStaff(){
+  var a = getAcct();
+  var nm = $('loginName');
+  if (nm) nm.value = login.name || (a ? a.name : '');
+  $('btnLogout').classList.toggle('hide', !a);
+  $('pinSect').classList.toggle('hide', !a);
+  $('staffSect').classList.toggle('hide', !acctIsAdmin(a));
+  $('logSect').classList.toggle('hide', !acctIsAdmin(a));
+  $('loginTitle').textContent = a ? '계정 변경' : '직원 확인';
+  renderBioSect();
+}
+function openLogin(msg){
+  login.name = (getAcct() || {}).name || '';
+  $('pinInput').value = '';
+  hideSecret('pinInput');
+  if (msg) $('loginMsg').textContent = msg;
+  else $('loginMsg').textContent = '본인 이름과 4자리 PIN을 입력해 주세요.';
+  resetPinForm();
+  resetStaffForm();
+  resetAccessLog();
+  renderLoginStaff();
+  $('login').classList.add('show');
+  setTimeout(function(){
+    if (login.name) $('pinInput').focus();
+    else $('loginName').focus();
+  }, 60);
+}
+function closeLogin(){ $('login').classList.remove('show'); }
+function doLogin(){
+  var name = String($('loginName').value || '').replace(/\s+/g, ' ').trim();
+  var pin = pinDigits($('pinInput').value);
+  $('loginName').value = name;
+  $('pinInput').value = pin;
+  if (!name) { toast('이름을 입력해 주세요'); $('loginName').focus(); return; }
+  if (pin.length !== 4) { toast('4자리 PIN을 입력해 주세요'); $('pinInput').focus(); return; }
+  var btn = $('btnLogin');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '확인 중…';
+  callApi('loginWithPin', [name, pin, deviceInfo()])
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '로그인';
+      if (!res || !res.ok) { toast((res && res.error) || 'PIN이 맞지 않습니다'); $('pinInput').select(); return; }
+      setAcct({ name: res.name, cred: pin });
+      touchActive();
+      login.name = res.name;
+      closeLogin();
+      renderAcct(); renderCards();
+      toast(res.name + '님으로 로그인했습니다' + (res.admin ? ' (관리자)' : ''));
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = '로그인';
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+function doLogout(){
+  setAcct(null);
+  resetPinForm();
+  resetStaffForm();
+  resetAccessLog();
+  closeLogin();
+  state.items = [];
+  $('cards').innerHTML = '';
+  $('gateName').value = '';
+  $('gatePin').value = '';
+  hideSecret('gatePin');
+  renderAcct();
+  showGate();
+  toast('로그아웃했습니다');
+}
+/* ---------- 🔑 PIN 변경 (로그인한 본인) ---------- */
+function pinDigits(v){ return String(v || '').replace(/\D/g, '').slice(0, 4); }
+function setPinMsg(text, kind){
+  var el = $('pinMsg');
+  el.textContent = text || '';
+  el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+function resetPinForm(){
+  $('pinForm').classList.remove('open');
+  $('pinToggle').classList.remove('on');
+  $('pinToggle').textContent = '🔑 PIN 변경';
+  ['curPin', 'newPin', 'newPin2'].forEach(function(id){
+    var el = $(id); if (el) el.value = '';
+    hideSecret(id);
+  });
+  var btn = $('btnPinSave');
+  btn.disabled = false; btn.textContent = '변경 저장';
+  setPinMsg('', '');
+}
+function togglePinForm(){
+  if (!getAcct()) { toast('먼저 로그인해 주세요'); return; }
+  var open = !$('pinForm').classList.contains('open');
+  $('pinForm').classList.toggle('open', open);
+  $('pinToggle').classList.toggle('on', open);
+  $('pinToggle').textContent = open ? '🔑 PIN 변경 — 접기' : '🔑 PIN 변경';
+  setPinMsg('', '');
+  if (open) setTimeout(function(){ $('curPin').focus(); }, 60);
+}
+function savePinChange(){
+  var a = getAcct();
+  if (!a) { setPinMsg('먼저 로그인해 주세요.', 'err'); return; }
+  var cur = pinDigits($('curPin').value);
+  var n1 = pinDigits($('newPin').value);
+  var n2 = pinDigits($('newPin2').value);
+  $('curPin').value = cur; $('newPin').value = n1; $('newPin2').value = n2;
+  if (cur.length !== 4) { setPinMsg('현재 PIN 4자리를 입력해 주세요.', 'err'); $('curPin').focus(); return; }
+  if (n1.length !== 4) { setPinMsg('새 PIN은 숫자 4자리로 정해 주세요.', 'err'); $('newPin').focus(); return; }
+  if (n2.length !== 4) { setPinMsg('새 PIN 확인 4자리를 입력해 주세요.', 'err'); $('newPin2').focus(); return; }
+  if (n1 !== n2) { setPinMsg('새 PIN 확인이 서로 달라요. 다시 입력해 주세요.', 'err'); $('newPin2').value = ''; $('newPin2').focus(); return; }
+  if (n1 === cur) { setPinMsg('지금 쓰는 PIN과 다른 번호로 바꿔 주세요.', 'err'); $('newPin').focus(); return; }
+
+  var btn = $('btnPinSave');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = '저장 중…';
+  setPinMsg('', '');
+  callApi('changePin', [a.name, cur, n1])
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '변경 저장';
+      if (!res || !res.ok) {
+        var msg = (res && res.error) || 'PIN을 바꾸지 못했습니다.';
+        setPinMsg(msg, 'err');
+        if (msg.indexOf('현재 PIN') >= 0) { $('curPin').value = ''; $('curPin').focus(); }
+        return;
+      }
+      setAcct({ name: a.name, cred: n1 });
+      renderAcct();
+      $('curPin').value = ''; $('newPin').value = ''; $('newPin2').value = '';
+      $('pinForm').classList.remove('open');
+      $('pinToggle').classList.remove('on');
+      $('pinToggle').textContent = '🔑 PIN 변경';
+      setPinMsg('PIN이 변경되었어요.', 'ok');
+      toast('PIN이 변경되었어요.');
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = '변경 저장';
+      setPinMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+    });
+}
+
+/* ---------- 👥 직원 관리 (관리자 전용) ---------- */
+function setStaffMsg(text, kind){
+  var el = $('staffMsg');
+  el.textContent = text || '';
+  el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+function resetStaffForm(){
+  $('staffForm').classList.remove('open');
+  $('staffToggle').classList.remove('on');
+  $('staffToggle').textContent = '👥 직원 관리';
+  $('newStaffName').value = '';
+  $('newStaffPin').value = '';
+  $('newStaffEmail').value = '';
+  hideSecret('newStaffPin');
+  var btn = $('btnStaffAdd');
+  btn.disabled = false; btn.textContent = '직원 추가';
+  setStaffMsg('', '');
+}
+function toggleStaffManage(){
+  if (!acctIsAdmin(getAcct())) { toast('관리자만 직원을 관리할 수 있습니다'); return; }
+  var open = !$('staffForm').classList.contains('open');
+  $('staffForm').classList.toggle('open', open);
+  $('staffToggle').classList.toggle('on', open);
+  $('staffToggle').textContent = open ? '👥 직원 관리 — 접기' : '👥 직원 관리';
+  setStaffMsg('', '');
+  if (open) { renderStaffList(); setTimeout(function(){ $('newStaffName').focus(); }, 60); }
+}
+function renderStaffList(){
+  $('staffList').innerHTML = STAFF.map(function(s, i){
+    var me = (s === ADMIN);
+    return '<span class="staffitem' + (me ? ' me' : '') + '">' + esc(s) + (me ? ' · 관리자' : '') +
+      (me ? '' : '<button class="staffdel" type="button" aria-label="' + esc(s) + ' 삭제" onclick="removeStaffAt(' + i + ')">×</button>') +
+      '</span>';
+  }).join('');
+}
+function applyStaff(list){
+  if (!list || !list.length) return;
+  STAFF = list;
+  var merged = list.slice();
+  var items = state.items || [];
+  for (var i = 0; i < items.length; i++) {
+    var s = items[i].staff;
+    if (s && merged.indexOf(s) < 0) merged.push(s);
+  }
+  state.staffList = merged;
+  if (state.staff && merged.indexOf(state.staff) < 0) state.staff = '전체';
+  renderStaffChips();
+  renderFormChips();
+  renderLoginStaff();
+  renderCards();
+}
+function addStaffMember(){
+  var a = getAcct();
+  if (!acctIsAdmin(a)) { setStaffMsg('관리자만 직원을 관리할 수 있습니다.', 'err'); return; }
+  var name = ($('newStaffName').value || '').replace(/\s+/g, ' ').trim();
+  var pin = pinDigits($('newStaffPin').value);
+  var email = ($('newStaffEmail').value || '').replace(/\s+/g, '').trim();
+  $('newStaffName').value = name;
+  $('newStaffPin').value = pin;
+  $('newStaffEmail').value = email;
+  if (!name) { setStaffMsg('직원 이름을 입력해 주세요.', 'err'); $('newStaffName').focus(); return; }
+  if (pin.length !== 4) { setStaffMsg('PIN은 숫자 4자리로 정해 주세요.', 'err'); $('newStaffPin').focus(); return; }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    setStaffMsg('Gmail 주소 형식이 올바르지 않습니다. (예: example@gmail.com)', 'err');
+    $('newStaffEmail').focus(); return;
+  }
+  var btn = $('btnStaffAdd');
+  if (btn.disabled) return;
+  btn.disabled = true; btn.textContent = email ? '추가·권한 승인 중…' : '추가 중…';
+  setStaffMsg('', '');
+  callApi('addStaffMember', [a.name, a.cred, name, pin, email])
+    .then(function(res){
+      btn.disabled = false; btn.textContent = '직원 추가';
+      if (!res || !res.ok) { setStaffMsg((res && res.error) || '직원을 추가하지 못했습니다.', 'err'); return; }
+      applyStaff(res.staff);
+      renderStaffList();
+      $('newStaffName').value = ''; $('newStaffPin').value = ''; $('newStaffEmail').value = '';
+      setStaffMsg(res.message || (res.name + '님을 추가했어요.'), (res.email && !res.driveOk) ? 'err' : 'ok');
+      if (res.email && res.driveOk) toast(res.name + '님 추가 · 드라이브 권한까지 승인했습니다');
+      else toast(res.name + '님을 직원으로 추가했습니다');
+    })
+    .catch(function(e){
+      btn.disabled = false; btn.textContent = '직원 추가';
+      setStaffMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+    });
+}
+function removeStaffAt(i){
+  var a = getAcct();
+  if (!acctIsAdmin(a)) { setStaffMsg('관리자만 직원을 관리할 수 있습니다.', 'err'); return; }
+  var name = STAFF[i];
+  if (!name || name === ADMIN) return;
+  if (!confirm(name + '님을 직원 목록에서 삭제할까요? 삭제하면 이 직원은 로그인할 수 없습니다.')) return;
+  setStaffMsg('', '');
+  callApi('removeStaff', [a.name, a.cred, name])
+    .then(function(res){
+      if (!res || !res.ok) { setStaffMsg((res && res.error) || '삭제하지 못했습니다.', 'err'); return; }
+      applyStaff(res.staff);
+      renderStaffList();
+      setStaffMsg(name + '님을 삭제했어요.', 'ok');
+      toast(name + '님을 삭제했습니다');
+    })
+    .catch(function(e){
+      setStaffMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
+    });
+}
+
+/* ---------- 📋 최근 접속 기록 (관리자 전용) ---------- */
+function resetAccessLog(){
+  $('logForm').classList.remove('open');
+  $('logToggle').classList.remove('on');
+  $('logToggle').textContent = '📋 최근 접속 기록';
+  $('logList').innerHTML = '<div class="logempty">펼치면 최근 접속 기록을 보여줍니다.</div>';
+}
+function toggleAccessLog(){
+  if (!acctIsAdmin(getAcct())) { toast('관리자만 볼 수 있습니다'); return; }
+  var open = !$('logForm').classList.contains('open');
+  $('logForm').classList.toggle('open', open);
+  $('logToggle').classList.toggle('on', open);
+  $('logToggle').textContent = open ? '📋 최근 접속 기록 — 접기' : '📋 최근 접속 기록';
+  if (open) loadAccessLog();
+}
+function loadAccessLog(){
+  var a = getAcct();
+  if (!acctIsAdmin(a)) return;
+  $('logList').innerHTML = '<div class="logempty">불러오는 중…</div>';
+  callApi('getAccessLog', [a.name, a.cred, 15])
+    .then(function(res){
+      if (!res || !res.ok) {
+        $('logList').innerHTML = '<div class="logempty">' + esc((res && res.error) || '기록을 불러오지 못했습니다.') + '</div>';
+        return;
+      }
+      renderAccessLog(res.rows || []);
+    })
+    .catch(function(e){
+      $('logList').innerHTML = '<div class="logempty">오류: ' + esc(e && e.message ? e.message : '다시 시도해 주세요') + '</div>';
+    });
+}
+function renderAccessLog(rows){
+  if (!rows.length) { $('logList').innerHTML = '<div class="logempty">아직 접속 기록이 없습니다.</div>'; return; }
+  $('logList').innerHTML = rows.map(function(r){
+    var fail = String(r.result || '').indexOf('실패') === 0;
+    return '<div class="logrow">' +
+      '<span class="logwhen">' + esc(r.ts) + '</span>' +
+      '<span class="logwho">' + esc(r.name) + '</span>' +
+      '<span class="logres' + (fail ? ' fail' : '') + '">' + esc(r.result) + '</span>' +
+      (r.device ? '<span class="logdev">' + esc(r.device) + '</span>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function requireAcct(){
+  if (getAcct()) return true;
+  openLogin('이 작업은 직원 확인이 필요합니다.');
+  return false;
+}
+/** 로그인한 직원이 이 매물에 손댈 수 있는지 */
+function canAct(it){
+  var a = getAcct();
+  if (!a) return null;              /* 아직 로그인 전 — 누르면 로그인 창 */
+  if (acctIsAdmin(a)) return true;
+  return a.name === (it.staff || '');
+}
+
+/* ---------- 금액/단계 ---------- */
+function money(v){
+  if (v === null || v === undefined || isNaN(v)) return '';
+  v = Number(v);
+  if (v === 0) return '0';
+  if (v >= 10000) {
+    var eok = Math.floor(v / 10000), man = Math.round(v % 10000);
+    return eok + '억' + (man ? ' ' + man.toLocaleString() + '만' : '');
+  }
+  return v.toLocaleString() + '만';
+}
+function priceText(it){
+  var isRent = (it.deal || '').indexOf('임대') >= 0;
+  var p = money(it.price), r = money(it.rent);
+  if (isRent) {
+    if (!p && !r) return '조건 미정';
+    return '보증금 ' + (p || '–') + (r ? ' / 월 ' + r : '');
+  }
+  return p ? p + '원' : '가격 미정';
+}
+
+/* ---------- 처리 단계 (시트 L열 처리상태 + C열 발행승인) ---------- */
+function stageOf(it){
+  var s = it.status || '';
+  if (s.indexOf('거래완료') >= 0) return 'closed';
+  if (s.indexOf('보완필요') >= 0) return 'fix';
+  if (s.indexOf('확인필요') >= 0) return 'check';
+  if (s.indexOf('보류') >= 0) return 'hold';
+  if (s.indexOf('발행완료') >= 0) return 'published';
+  if (it.approved) return 'approved';
+  if (s.indexOf('제작') >= 0) return 'making';
+  return 'confirm';
+}
+function statusClass(it){
+  var st = stageOf(it);
+  if (st === 'closed') return 'st st-closed';
+  if (st === 'fix' || st === 'check') return 'st st-warn';
+  if (st === 'hold') return 'st st-hold';
+  if (st === 'published') return 'st st-published';
+  if (st === 'approved') return 'st st-approved';
+  if (st === 'making') return 'st st-making';
+  return 'st st-confirm';
+}
+function statusText(it){
+  var st = stageOf(it);
+  if (st === 'closed') return '거래완료';
+  if (st === 'fix') return '보완필요';
+  if (st === 'check') return '확인필요';
+  if (st === 'hold') return '보류';
+  if (st === 'published') return '발행완료';
+  if (st === 'approved') return '승인됨 (발행대기)';
+  if (st === 'making') return '제작중';
+  return '컨펌대기';
+}
+/** 카드에 띄울 확인 사유 (비고 M열 또는 수정요청) */
+function warnInfo(it){
+  var st = stageOf(it);
+  var note = String(it.note || '').trim();
+  var tag = /^\[(확인필요|보류|보완필요)\]/.test(note);
+  if (!tag && !(st === 'fix' || st === 'check' || st === 'hold')) return null;
+  var text = note.replace(/^\[(확인필요|보류|보완필요)\]\s*/, '');
+  if (!text) text = String(it.revision || '').trim();
+  if (!text) text = '제작이 잠시 멈춰 있습니다. 담당자 확인 후 다시 진행됩니다.';
+  return { title: st === 'hold' ? '보류 중' : '확인 필요', text: text };
+}
+function itemByRow(row){
+  for (var i = 0; i < state.items.length; i++) {
+    if (state.items[i].row === row) return state.items[i];
+  }
+  return null;
+}
+
+/* 아이콘 */
+var ICO_CHECK = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M20 6.5L9.6 17 4 11.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var ICO_FOLDER = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 014.5 6h4l2 2.4h7A1.5 1.5 0 0119 10v7a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 013 17V7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+var ICO_LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------- 화면 ---------- */
+function switchTab(which){
+  var isNew = which === 'new';
+  $('viewBoard').classList.toggle('hide', isNew);
+  $('viewNew').classList.toggle('hide', !isNew);
+  window.scrollTo(0, 0);
+}
+
+function renderStats(){
+  var items = state.items;
+  $('kTotal').textContent = items.length;
+  var done = items.filter(function(i){ return i.approved; }).length;
+  $('kWait').textContent = items.length - done;
+  $('kDone').textContent = done;
+}
+
+function renderStaffChips(){
+  var list = ['전체'].concat((state.staffList || STAFF).filter(function(s){ return s && s !== '전체'; }));
+  $('staffChips').innerHTML = list.map(function(s){
+    return '<button class="chip' + (state.staff === s ? ' on' : '') + '" onclick="pickStaff(\'' + esc(s) + '\')">' + esc(s) + '</button>';
+  }).join('');
+}
+function pickStaff(s){
+  state.staff = s;
+  renderStaffChips();
+  renderCards();
+}
+
+function clearSearch(){
+  $('q').value = ''; state.q = '';
+  $('qClear').classList.remove('on');
+  renderCards();
+}
+
+function renderCards(){
+  var q = norm(state.q);
+  var items = state.items.filter(function(i){
+    if (state.staff !== '전체' && i.staff !== state.staff) return false;
+    if (!q) return true;
+    return norm(i.code).indexOf(q) >= 0 || norm(i.addr).indexOf(q) >= 0;
+  });
+  var box = $('cards');
+  if (!items.length) {
+    box.innerHTML = '<div class="empty">' + (q ? ('‘' + esc(state.q) + '’ 검색 결과가 없습니다.') : '아직 접수된 매물이 없습니다.') + '</div>';
+    return;
+  }
+  box.innerHTML = items.map(function(it){
+    var isRent = (it.deal || '').indexOf('임대') >= 0;
+    var dealCls = isRent ? 'badge deal-rent' : 'badge deal-sale';
+    var stage = stageOf(it);
+    var allow = canAct(it);   /* true / false(잠금) / null(로그인 필요) */
+    var locked = (allow === false);
+
+    /* 완성본: 있으면 선명한 버튼, 없으면 흐린 점선 비활성 */
+    var linkBtn = it.link
+      ? '<a class="btn btn-done-on" href="' + esc(it.link) + '" target="_blank" rel="noopener">' + ICO_FOLDER + '완성본 보기</a>'
+      : '<button class="btn btn-done-off" disabled aria-disabled="true">⏳ 완성본 준비중</button>';
+
+    /* 단계별 액션: 미승인 → 발행승인 / 승인됨 → 승인취소 / 발행완료 → 거래완료 / 거래완료 → 잠금 */
+    var mainBtn;
+    if (stage === 'closed') {
+      mainBtn = '<button class="btn btn-deal-off" disabled>🤝 거래완료됨</button>';
+    } else if (stage === 'published') {
+      mainBtn = locked
+        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '거래완료</button>'
+        : '<button class="btn btn-deal" onclick="markDealClosed(' + it.row + ')">🤝 거래완료</button>';
+    } else if (it.approved) {
+      mainBtn = locked
+        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '승인취소</button>'
+        : '<button class="btn btn-cancel" onclick="toggleApproval(' + it.row + ', false)">↩️ 승인취소</button>';
+    } else {
+      mainBtn = locked
+        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '발행승인</button>'
+        : '<button class="btn btn-approve" onclick="toggleApproval(' + it.row + ', true)">' + ICO_CHECK + '발행승인</button>';
+    }
+
+    var reviseBtn = locked
+      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '수정요청</button>'
+      : '<button class="btn btn-revise" onclick="openRev(' + it.row + ')">✏️ 수정요청</button>';
+
+    var lockNote = locked
+      ? '<div class="locknote">🔒 본인 매물만 가능' + (it.staff ? ' · 담당자 ' + esc(it.staff) : '') + '</div>'
+      : '';
+
+    /* 📤 사진 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
+    var upBtn = (!locked && it.folderId)
+      ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>' : '';
+    var upWarn = (!locked && it.folderId)
+      ? '<div class="cardwarn" id="upwarn' + it.row + '" role="alert">⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요</div>' : '';
+
+    var note = it.revision
+      ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
+
+    var warn = warnInfo(it);
+    var warnBox = warn
+      ? '<div class="warnbox"><span class="wi">⚠️</span><div><b>' + esc(warn.title) + '</b>' + esc(warn.text) + '</div></div>'
+      : '';
+
+    return '' +
+      '<article class="card">' +
+        '<div class="row1">' +
+          '<span class="code">' + esc(it.code || '번호없음') + '</span>' +
+          '<span class="' + dealCls + '">' + esc(it.deal || '구분없음') + '</span>' +
+          '<span class="' + statusClass(it) + '">' + esc(statusText(it)) + '</span>' +
+        '</div>' +
+        '<div class="addr">' + esc(it.addr) + '</div>' +
+        '<div class="price">' + esc(priceText(it)) + '</div>' +
+        warnBox +
+        '<div class="metaline">' +
+          '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
+          (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
+        '</div>' +
+        upBtn +
+        upWarn +
+        (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
+        note +
+        '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>' +
+        lockNote +
+        (locked ? '' :
+          '<div class="revbox" id="rev' + it.row + '">' +
+            '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
+            '<button class="btn" onclick="sendRev(' + it.row + ', this)">수정 요청 보내기</button>' +
+          '</div>') +
+      '</article>';
+  }).join('');
+}
+
+function openRev(row){
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 수정요청할 수 있습니다'); return; }
+  var box = $('rev' + row);
+  if (!box) return;
+  var wasOpen = box.classList.contains('open');
+  var all = document.querySelectorAll('.revbox.open');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('open');
+  if (!wasOpen) {
+    box.classList.add('open');
+    var ta = $('revtxt' + row);
+    if (ta) ta.focus();
+  }
+}
+
+function toggleApproval(row, approved){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 가능합니다'); return; }
+  var stage = stageOf(it);
+  if (stage === 'published' || stage === 'closed') {
+    toast('발행완료된 매물은 승인을 바꿀 수 없습니다');
+    return;
+  }
+  if (!approved && !confirm('발행 승인을 취소할까요?')) return;
+  var acct = getAcct();
+  state.busy = true;
+  callApi('toggleApproval', [row, approved, acct.name, acct.cred])
+    .then(function(res){
+      state.busy = false;
+      if (!res || !res.ok) { toast((res && res.error) || '변경하지 못했습니다'); return; }
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].row === row) state.items[i].approved = approved;
+      }
+      renderStats(); renderCards();
+      toast(approved ? '발행 승인했습니다' : '승인을 취소했습니다');
+    })
+    .catch(function(e){
+      state.busy = false;
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+
+/* 발행완료 → 거래완료 */
+function markDealClosed(row){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 가능합니다'); return; }
+  if (stageOf(it) !== 'published') {
+    toast('발행완료 상태에서만 거래완료로 바꿀 수 있습니다');
+    return;
+  }
+  var who = (it.code || '번호없음') + ' · ' + (it.addr || '');
+  if (!confirm('이 매물을 거래완료로 바꿀까요? ' + who + ' — 처리 상태가 "거래완료"로 기록됩니다.')) return;
+  var acct = getAcct();
+  state.busy = true;
+  callApi('markDealClosed', [row, acct.name, acct.cred])
+    .then(function(res){
+      state.busy = false;
+      if (!res || !res.ok) { toast((res && res.error) || '변경하지 못했습니다'); return; }
+      it.status = '거래완료';
+      renderStats(); renderCards();
+      toast('거래완료로 바꿨습니다');
+    })
+    .catch(function(e){
+      state.busy = false;
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+
+function sendRev(row, btn){
+  var ta = $('revtxt' + row);
+  var text = (ta && ta.value || '').trim();
+  if (!text) { toast('수정 요청 내용을 적어 주세요'); if (ta) ta.focus(); return; }
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 수정요청할 수 있습니다'); return; }
+  var acct = getAcct();
+  state.busy = true;
+  btn.disabled = true; btn.textContent = '보내는 중…';
+  callApi('submitRevision', [row, text, acct.name, acct.cred])
+    .then(function(res){
+      state.busy = false;
+      btn.disabled = false; btn.textContent = '수정 요청 보내기';
+      if (!res || !res.ok) { toast((res && res.error) || '저장하지 못했습니다'); return; }
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].row === row) state.items[i].revision = text;
+      }
+      renderCards();
+      toast('수정 요청을 전달했습니다');
+    })
+    .catch(function(e){
+      state.busy = false;
+      btn.disabled = false; btn.textContent = '수정 요청 보내기';
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+
+/* ---------- 📷 사진 올리기 (갤러리 → 드라이브 매물 폴더) ----------
+ * 4MB 이하 사진은 읽은 그대로(원본 바이트 그대로) base64로 올려 화질 저하가 없고,
+ * 4MB를 넘는 큰 사진만 긴 변 2400px · JPEG 0.92로 줄여 올린다(요청 크기 제한 대비). */
+var MAX_ORIGINAL = 4 * 1024 * 1024;   /* 원본 그대로 올리는 최대 크기 */
+var RESIZE_MAX = 2400;                /* 초과분: 긴 변 최대 픽셀 */
+var RESIZE_Q = 0.92;
+var MAX_PICK = 30;
+var picked = [];        /* [{ file, url }] 신규 접수에서 고른 사진 */
+var uploadCtx = null;   /* 카드에서 사진 올리기를 누른 매물 */
+
+function fmtSize(n){
+  n = Number(n) || 0;
+  if (n >= 1024 * 1024) return (Math.round(n / 1024 / 1024 * 10) / 10) + 'MB';
+  return Math.max(1, Math.round(n / 1024)) + 'KB';
+}
+function pickedFiles(){
+  return picked.map(function(p){ return p.file; });
+}
+function renderThumbs(){
+  var box = $('photoThumbs');
+  if (box) {
+    box.innerHTML = picked.map(function(p, i){
+      return '<div class="thumb"><img src="' + p.url + '" alt="">' +
+        '<span class="sz">' + fmtSize(p.file.size) + '</span>' +
+        '<button class="del" type="button" aria-label="이 사진 빼기" onclick="removePhoto(' + i + ')">×</button></div>';
+    }).join('');
+  }
+  var cnt = $('photoCount');
+  if (cnt) cnt.textContent = picked.length ? picked.length + '장' : '';
+  var hint = $('photoHint');
+  if (hint) hint.textContent = picked.length
+    ? picked.length + '장 골랐어요. 4MB 이하는 원본 그대로, 큰 사진은 자동으로 고화질 축소해서 올립니다.'
+    : '고른 사진은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하는 원본 그대로, 그보다 큰 사진은 긴 변 2400px 고화질로 줄여 올립니다.';
+}
+function onPickPhotos(){
+  var el = $('fPhotos');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  if (!files.length) return;
+  var room = MAX_PICK - picked.length;
+  if (room <= 0) { toast('사진은 한 번에 ' + MAX_PICK + '장까지 고를 수 있어요'); return; }
+  var skipped = 0;
+  files.slice(0, room).forEach(function(f){
+    if (!/^image\//i.test(f.type || '') && f.type) { skipped++; return; }
+    picked.push({ file: f, url: URL.createObjectURL(f) });
+  });
+  if (files.length > room) toast('사진은 ' + MAX_PICK + '장까지라 앞의 ' + room + '장만 담았어요');
+  else if (skipped) toast('사진이 아닌 파일 ' + skipped + '개는 뺐어요');
+  renderThumbs();
+}
+function removePhoto(i){
+  var p = picked[i];
+  if (!p) return;
+  try { URL.revokeObjectURL(p.url); } catch (e) {}
+  picked.splice(i, 1);
+  renderThumbs();
+}
+function clearPicked(){
+  picked.forEach(function(p){ try { URL.revokeObjectURL(p.url); } catch (e) {} });
+  picked = [];
+  renderThumbs();
+}
+function setUplProgress(done, total){
+  var box = $('uplProg');
+  if (!box) return;
+  state.uploading = true;
+  box.classList.add('on');
+  var warn = $('uplWarn');
+  if (warn) warn.classList.add('on');
+  $('uplProgText').textContent = '사진 업로드 중 (' + done + '/' + total + ')…';
+  $('uplBar').style.width = Math.round(Math.min(1, total ? done / total : 0) * 100) + '%';
+}
+function hideUplProgress(){
+  state.uploading = false;
+  var box = $('uplProg');
+  if (!box) return;
+  box.classList.remove('on');
+  var warn = $('uplWarn');
+  if (warn) warn.classList.remove('on');
+  $('uplBar').style.width = '0';
+}
+
+function readAsDataURL(file){
+  return new Promise(function(resolve, reject){
+    var r = new FileReader();
+    r.onload = function(){ resolve(String(r.result || '')); };
+    r.onerror = function(){ reject(new Error('사진을 읽지 못했습니다')); };
+    r.readAsDataURL(file);
+  });
+}
+function b64Of(dataUrl){
+  var s = String(dataUrl || '');
+  var i = s.indexOf(',');
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+function loadImg(dataUrl){
+  return new Promise(function(resolve, reject){
+    var img = new Image();
+    img.onload = function(){ resolve(img); };
+    img.onerror = function(){ reject(new Error('사진을 열지 못했습니다')); };
+    img.src = dataUrl;
+  });
+}
+function jpegName(name){
+  name = String(name || 'photo');
+  return name.replace(/\.[A-Za-z0-9]{1,5}$/, '') + '.jpg';
+}
+/** 업로드할 형태로 만들기 — 4MB 이하는 원본 그대로, 초과분만 고화질 축소 */
+function preparePhoto(file){
+  if (file.size <= MAX_ORIGINAL) {
+    return readAsDataURL(file).then(function(d){
+      return { name: file.name || 'photo.jpg', mime: file.type || 'image/jpeg', b64: b64Of(d), resized: false };
+    });
+  }
+  return readAsDataURL(file).then(loadImg).then(function(img){
+    var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    var scale = Math.min(1, RESIZE_MAX / Math.max(w || 1, h || 1));
+    var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    ctx.drawImage(img, 0, 0, cw, ch);
+    var url = c.toDataURL('image/jpeg', RESIZE_Q);
+    if (!url || url.indexOf('data:image/jpeg') !== 0) throw new Error('축소 실패');
+    return { name: jpegName(file.name), mime: 'image/jpeg', b64: b64Of(url), resized: true };
+  }).catch(function(){
+    /* 브라우저가 못 줄이는 형식(일부 HEIC 등)은 원본 그대로 */
+    return readAsDataURL(file).then(function(d){
+      return { name: file.name || 'photo.jpg', mime: file.type || 'image/jpeg', b64: b64Of(d), resized: false };
+    });
+  });
+}
+/** 사진들을 1장씩 차례대로 업로드 — { total, done, failed:[{name,error}], names:[] } */
+function uploadPhotoList(folderId, files, onStep){
+  var acct = getAcct();
+  var sum = { total: files.length, done: 0, failed: [], names: [] };
+  var chain = Promise.resolve();
+  files.forEach(function(file, i){
+    chain = chain.then(function(){
+      if (onStep) onStep(i, files.length);
+      return preparePhoto(file).then(function(prep){
+        return callApi('uploadListingPhoto', [folderId, prep.name, prep.mime, prep.b64, acct.name, acct.cred]);
+      });
+    }).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '업로드하지 못했습니다');
+      sum.done++;
+      sum.names.push(res.fileName || '');
+    }).catch(function(e){
+      sum.failed.push({ name: file.name || ('사진 ' + (i + 1)), error: (e && e.message) ? e.message : '업로드하지 못했습니다' });
+    });
+  });
+  return chain.then(function(){ return sum; });
+}
+/* 카드의 📤 사진 올리기 */
+function openUpload(row){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 사진을 올릴 수 있습니다'); return; }
+  if (!it.folderId) { toast('이 매물에는 사진 폴더가 연결되어 있지 않습니다'); return; }
+  uploadCtx = it;
+  var el = $('pickUpload');
+  el.value = '';
+  el.click();
+}
+function onPickUpload(){
+  var el = $('pickUpload');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  var it = uploadCtx;
+  uploadCtx = null;
+  if (!it || !files.length) return;
+  var acct = getAcct();
+  if (!acct) { openLogin('이 작업은 직원 확인이 필요합니다.'); return; }
+  if (files.length > MAX_PICK) { files = files.slice(0, MAX_PICK); toast('사진은 한 번에 ' + MAX_PICK + '장까지예요'); }
+  var btn = $('upbtn' + it.row);
+  if (btn) { btn.disabled = true; btn.textContent = '사진 업로드 중 (1/' + files.length + ')…'; }
+  state.busy = true;
+  state.uploading = true;
+  var cardWarn = $('upwarn' + it.row);
+  if (cardWarn) cardWarn.classList.add('on');
+  toast('⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요');
+  uploadPhotoList(it.folderId, files, function(i, n){
+    if (btn) btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
+    toast('⚠️ 사진 업로드 중 (' + (i + 1) + '/' + n + ')… 완료될 때까지 앱을 닫지 마세요');
+  }).then(function(sum){
+    state.busy = false;
+    state.uploading = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    if (cardWarn) cardWarn.classList.remove('on');
+    if (sum.done && !sum.failed.length) {
+      toast(sum.done + '장 업로드 완료 · 사진 폴더에 저장했어요');
+    } else if (sum.done) {
+      toast(sum.done + '장 완료 · ' + sum.failed.length + '장 실패 (' + (sum.failed[0] ? sum.failed[0].error : '') + ')');
+    } else {
+      toast('사진을 올리지 못했습니다: ' + (sum.failed[0] ? sum.failed[0].error : '다시 시도해 주세요'));
+    }
+    loadListings();
+  }).catch(function(e){
+    state.busy = false;
+    state.uploading = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
+    if (cardWarn) cardWarn.classList.remove('on');
+    toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+  });
+}
+
+/* ---------- 신규 접수 ---------- */
+
+function renderFormChips(){
+  $('staffPick').innerHTML = STAFF.map(function(s){
+    return '<button class="chip' + (form.staff === s ? ' on' : '') + '" onclick="pickFormStaff(\'' + esc(s) + '\')">' + esc(s) + '</button>';
+  }).join('');
+  $('dealPick').innerHTML = ['매매','임대(임차)'].map(function(d){
+    return '<button class="chip' + (form.deal === d ? ' on' : '') + '" onclick="pickDeal(\'' + esc(d) + '\')">' + esc(d) + '</button>';
+  }).join('');
+}
+function pickFormStaff(s){
+  form.staff = s;
+  renderFormChips();
+}
+function pickDeal(d){
+  form.deal = d;
+  var isRent = d.indexOf('임대') >= 0;
+  $('rentWrap').classList.toggle('hide', !isRent);
+  $('priceLabel').textContent = isRent ? '보증금 (만원)' : '매매가 (만원)';
+  renderFormChips();
+}
+
+function submitListing(){
+  var btn = $('btnSubmit');
+  if (state.busy) return;
+  var payload = {
+    staff: form.staff,
+    deal: form.deal,
+    addr: ($('fAddr').value || '').trim(),
+    code: ($('fCode').value || '').trim(),
+    price: ($('fPrice').value || '').trim(),
+    rent: ($('fRent').value || '').trim(),
+    feature: ($('fFeature').value || '').trim(),
+    bathrooms: ($('fBath').value || '').trim(),
+    moveIn: ($('fMove').value || '').trim(),
+    adLawChecked: $('fLaw').checked
+  };
+  if (!payload.staff) { toast('담당자를 골라 주세요'); return; }
+  if (!payload.deal) { toast('거래 구분을 골라 주세요'); return; }
+  if (!payload.addr) { toast('지번(주소)을 입력해 주세요'); $('fAddr').focus(); return; }
+  if (!payload.bathrooms) { toast('화장실 개수를 입력해 주세요'); $('fBath').focus(); return; }
+  if (!payload.adLawChecked) { toast('광고법 준수 확인에 체크해 주세요'); return; }
+
+  state.busy = true;
+  btn.disabled = true; btn.textContent = '접수 중…';
+  var files = pickedFiles();
+  callApi('createListing', [payload])
+    .then(function(res){
+      if (!res || !res.ok) {
+        state.busy = false;
+        btn.disabled = false; btn.textContent = '접수 완료';
+        toast((res && res.error) || '접수하지 못했습니다');
+        return null;
+      }
+      if (!files.length) return { res: res, sum: null };
+      if (!res.folderId) {
+        return { res: res, sum: { total: files.length, done: 0, names: [],
+          failed: files.map(function(f){ return { name: f.name || '사진', error: '사진 폴더가 없습니다' }; }) } };
+      }
+      setUplProgress(1, files.length);
+      return uploadPhotoList(res.folderId, files, function(i, n){
+        btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
+        setUplProgress(i + 1, n);
+      }).then(function(sum){ return { res: res, sum: sum }; });
+    })
+    .then(function(out){
+      if (!out) return;
+      state.busy = false;
+      btn.disabled = false; btn.textContent = '접수 완료';
+      hideUplProgress();
+      resetForm();
+      if (out.res.folderUrl || out.res.folderError || out.sum) {
+        showDone(out.res, out.sum);
+      } else {
+        toast('접수했습니다 · ' + (out.res.code ? out.res.code + ' ' : '') + out.res.addr);
+        switchTab('board');
+        loadListings();
+      }
+    })
+    .catch(function(e){
+      state.busy = false;
+      btn.disabled = false; btn.textContent = '접수 완료';
+      hideUplProgress();
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+
+function resetForm(){
+  form = { staff: '', deal: '' };
+  ['fAddr','fCode','fPrice','fRent','fFeature','fBath','fMove'].forEach(function(id){
+    var el = $(id); if (el) el.value = '';
+  });
+  $('fLaw').checked = false;
+  $('rentWrap').classList.add('hide');
+  $('priceLabel').textContent = '매매가 (만원)';
+  clearPicked();
+  hideUplProgress();
+  renderFormChips();
+}
+
+/* ---------- 접수 완료 모달 ---------- */
+function showDone(res, sum){
+  var who = [];
+  if (res.staff) who.push(res.staff);
+  who.push((res.code ? res.code + ' ' : '') + (res.addr || ''));
+  $('doneWho').textContent = who.join(' · ').trim();
+
+  var ok = sum ? sum.done : 0;
+  var fail = sum ? sum.failed.length : 0;
+  var ph = $('donePhotos');
+  var desc = $('doneDesc');
+  if (sum) {
+    ph.classList.remove('hide');
+    ph.classList.toggle('part', fail > 0);
+    ph.innerHTML = (ok ? '📷 ' + ok + '장 업로드 완료' : '📷 사진 업로드 실패') +
+      (fail ? ' · ' + fail + '장 실패' : '') +
+      (fail ? '<span class="fails">' + esc(sum.failed[0].name + ' — ' + sum.failed[0].error) + (fail > 1 ? ' 외 ' + (fail - 1) + '장' : '') + '</span>' : '');
+    desc.innerHTML = ok
+      ? '매물 사진 ' + ok + '장을 사진 폴더에 올렸습니다.' + (fail ? '<br>일부 사진은 올리지 못했어요.' : '') + '<br>필요하면 아래에서 폴더를 열어 더 올릴 수 있습니다.'
+      : '사진을 올리지 못했습니다. 아래 폴더에서 직접 올려 주세요.';
+  } else {
+    ph.classList.add('hide');
+    desc.innerHTML = '매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.';
+  }
+
+  var a = $('doneFolder');
+  if (res.folderUrl) {
+    a.href = res.folderUrl;
+    $('doneFolderName').textContent = '📷 ' + (res.folderName || '매물 사진 폴더');
+    $('doneWarn').classList.add('hide');
+  } else {
+    a.href = res.photoFolderUrl || 'about:blank';
+    $('doneFolderName').textContent = '📷 매물 사진 폴더(공용)';
+    $('doneWarn').textContent = '폴더를 자동으로 만들지 못했습니다: ' + (res.folderError || '알 수 없는 오류') + ' — 공용 폴더에서 담당자 폴더를 직접 만들어 주세요.';
+    $('doneWarn').classList.remove('hide');
+  }
+  $('done').classList.add('show');
+}
+function closeDone(){
+  $('done').classList.remove('show');
+  switchTab('board');
+  loadListings();
+}
+
+function loadListings(){
+  var a = getAcct();
+  if (!a) { showGate(); return; }
+  $('cards').innerHTML = '<div class="loading">불러오는 중…</div>';
+  callApi('getListings', [a.name, a.cred])
+    .then(function(res){
+      if (res && res.authRequired) {
+        setAcct(null);
+        renderAcct();
+        showGate('다시 로그인해 주세요.');
+        return;
+      }
+      if (!res || !res.ok) {
+        $('cards').innerHTML = '<div class="empty">목록을 불러오지 못했습니다.</div>';
+        return;
+      }
+      state.items = res.items || [];
+      if (res.staff && res.staff.length) STAFF = res.staff.slice();
+      state.staffList = res.staff || STAFF;
+      renderStats(); renderStaffChips(); renderAcct(); renderFormChips(); renderCards();
+    })
+    .catch(function(e){
+      $('cards').innerHTML = '<div class="empty">목록을 불러오지 못했습니다.<br>' + esc(e && e.message) + '</div>';
+    });
+}
+
+/* ---------- 시작 ---------- */
+$('q').addEventListener('input', function(e){
+  state.q = e.target.value || '';
+  $('qClear').classList.toggle('on', !!state.q);
+  renderCards();
+});
+$('pinInput').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') { e.preventDefault(); doLogin(); }
+});
+$('gatePin').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') { e.preventDefault(); gateLogin(); }
+});
+$('gatePin').addEventListener('input', function(e){
+  e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+});
+$('pinInput').addEventListener('input', function(e){
+  e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+});
+/* v7: 이름 입력칸 — Enter로 다음 칸/로그인 */
+$('gateName').addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (pinDigits($('gatePin').value).length === 4) gateLogin();
+  else $('gatePin').focus();
+});
+$('loginName').addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  e.preventDefault();
+  if (pinDigits($('pinInput').value).length === 4) doLogin();
+  else $('pinInput').focus();
+});
+$('newStaffPin').addEventListener('input', function(e){
+  e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+  var m = $('staffMsg');
+  if (m && m.classList.contains('err')) setStaffMsg('', '');
+});
+['curPin', 'newPin', 'newPin2'].forEach(function(id){
+  var el = $(id);
+  if (!el) return;
+  el.addEventListener('input', function(e){
+    e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+    var m = $('pinMsg');
+    if (m && m.classList.contains('err')) setPinMsg('', '');
+  });
+  el.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); savePinChange(); }
+  });
+});
+
+renderFormChips();
+renderAcct();
+/* 옛 버전의 영구 자동 로그인(localStorage)은 지운다 — 세션은 sessionStorage만 쓴다 */
+try { localStorage.removeItem(LS_KEY); localStorage.removeItem('made_acct_v1'); } catch (e) {}
+renderGateBio();
+initBioSupport();
+initIdleWatch();
+(function(){
+  var a0 = getAcct();
+  if (a0) { hideGate(); loadListings(); } else { showGate(); }
+  renderBioSect();
+})();
+</script>
+</body>
+</html>
