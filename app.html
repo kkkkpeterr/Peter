@@ -138,7 +138,7 @@
   .meta{font-size:13px;color:var(--mute);margin-top:6px}
   .note{margin-top:10px;font-size:14px;background:#FFF7EC;color:#8A5A21;padding:10px 12px;border-radius:12px;word-break:break-word}
 
-  .acts{display:flex;gap:8px;margin-top:14px}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .acts .btn{flex:1}
   .btn{
     display:flex;align-items:center;justify-content:center;gap:6px;
@@ -265,6 +265,44 @@
   .mclose{flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#54616E;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
   .mclose.out{color:#B4483A;border-color:#F0D9D4;background:#FEF8F7}
   .mtip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
+
+  /* v11: 내 계정 모달 우상단 × (44×44 터치 영역) */
+  #login .loginbox{position:relative}
+  #login #loginTitle{padding-right:44px}
+  #login .login-close-x{position:absolute;top:4px;right:4px;z-index:2;display:flex;align-items:center;justify-content:center;
+    width:44px;height:44px;margin:0;padding:0;border:0;background:none;color:#64748B;font:400 26px/1 system-ui;cursor:pointer;touch-action:manipulation}
+  #login .login-close-x:hover{color:#0F172A}
+
+  /* v11: 관리자 전용 삭제 버튼 */
+  .btn.btn-admin-delete{color:#B91C1C;border-color:#FECACA;background:#FFF7F6}
+
+  /* v11: 앱 안 완성본 미리보기 — iOS 15.4 미만 호환을 위해 dialog 대신 오버레이 */
+  html.cp-lock, html.cp-lock body{overflow:hidden}
+  #cpModal{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,38,.62)}
+  #cpModal.show{display:flex}
+  .cpbox{width:100%;max-width:620px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;
+    background:#fff;border-radius:20px;padding:18px;box-shadow:0 22px 60px rgba(10,20,35,.35);color:#0F172A}
+  .cpbox h3{margin:0 0 4px;font-size:19px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
+  .cpbox .cpwho{margin:0 0 6px;font-size:12.5px;color:#7C8896;word-break:keep-all}
+  .cpbox .cp-msg{margin:8px 0;font-size:13.5px;color:#475569;line-height:1.45;word-break:keep-all}
+  .cpbox img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+  .cpbox pre{margin:8px 0 0;padding:12px;max-height:13rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+    font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:14px;background:#F8FAFC}
+  .cpbox section{margin-top:14px}
+  .cpbox .cp-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .cpbox .cp-row strong{font-size:14px}
+  .cpbox .cp-row button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#33445A;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .cpbox #cpFileList{margin:8px 0 0;padding-left:18px;font-size:13px;color:#5A6672;overflow-wrap:anywhere}
+  .cpbox #cpVideoName{font-size:13.5px;font-weight:700;color:#33445A;overflow-wrap:anywhere}
+  .cpbox a{color:#15803D}
+  .cpbox #cpVideo{font-weight:800}
+  .cpbox footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+  .cpbox #cpFolder{font-size:13px}
+  .cpbox #cpClose{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:#15803D;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  .cpwait{display:flex;align-items:center;gap:10px;padding:12px 0;font-size:13.5px;color:#5A6672}
+  .cpwait i{width:18px;height:18px;border:2px solid #CBD5E1;border-top-color:#15803D;border-radius:50%;animation:cpSpin .8s linear infinite}
+  @keyframes cpSpin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.cpwait i{animation:none}}
 
   /* 🔑 PIN 변경 (로그인 후) */
   .pinsect{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -584,6 +622,7 @@
 <!-- 직원 확인 (4자리 PIN) -->
 <div id="login" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="loginbox">
+    <button type="button" class="login-close-x" aria-label="닫기" onclick="closeLogin()">×</button>
     <h3 id="loginTitle">직원 확인</h3>
     <p id="loginMsg">본인 이름과 4자리 PIN을 입력해 주세요.</p>
     <div class="namefield">
@@ -659,6 +698,28 @@
       </div>
     </div>
     <div class="mtip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
+  </div>
+</div>
+
+<!-- v11: 앱 안 완성본 미리보기 -->
+<div id="cpModal" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+  <div class="cpbox">
+    <h3 id="cpTitle">완성본 미리보기</h3>
+    <p class="cpwho" id="cpWho"></p>
+    <div class="cpwait hide" id="cpWait" role="status"><i aria-hidden="true"></i>불러오는 중…</div>
+    <p id="cpMsg" class="cp-msg hide" role="status"></p>
+    <section id="cpImageBox" class="hide"><img id="cpImage" alt="매물 완성본 미리보기"></section>
+    <section id="cpCaptionBox" class="hide" aria-label="캡션">
+      <div class="cp-row"><strong>캡션</strong><button id="cpCopy" type="button">복사</button></div>
+      <pre id="cpCaption" tabindex="0"></pre>
+    </section>
+    <section id="cpVideoBox" class="hide" aria-label="영상">
+      <div class="cp-row"><span id="cpVideoName"></span><a id="cpVideo" target="_blank" rel="noopener noreferrer">영상 열기</a></div>
+      <p class="cp-msg">영상은 기존 Google Drive 열람 권한이 필요합니다.</p>
+    </section>
+    <details id="cpFiles" class="hide"><summary>파일 목록</summary><ul id="cpFileList"></ul></details>
+    <footer><a id="cpFolder" target="_blank" rel="noopener noreferrer" hidden>드라이브 폴더 열기</a>
+      <button id="cpClose" type="button">닫기</button></footer>
   </div>
 </div>
 
@@ -1561,11 +1622,22 @@ function renderCards(){
     var stage = stageOf(it);
     var allow = canAct(it);   /* true / false(잠금) / null(로그인 필요) */
     var locked = (allow === false);
-
-    /* 완성본: 있으면 선명한 버튼, 없으면 흐린 점선 비활성 */
+    var acct = getAcct();
+    var cardRow = Number(it.row);
+    var cardRowOK = Number.isSafeInteger(cardRow) && cardRow >= 3;
+    /* v11: 완성본은 담당자 본인·관리자만 — 앱 안 미리보기(또는 드라이브 링크) */
+    var canPreview = (allow === true) && !!it.link;
     var linkBtn = it.link
-      ? '<a class="btn btn-done-on" href="' + esc(it.link) + '" target="_blank" rel="noopener">' + ICO_FOLDER + '완성본 보기</a>'
+      ? (canPreview
+          ? '<button type="button" class="btn btn-done-on" onclick="openPreview(' + cardRow + ')">' + ICO_FOLDER + '완성본 보기</button>'
+          : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
       : '<button class="btn btn-done-off" disabled aria-disabled="true">⏳ 완성본 준비중</button>';
+
+    /* v11: 관리자 전용 삭제 — 아직 발행하지 않은 매물만 */
+    var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct) &&
+        stage !== 'published' && stage !== 'closed')
+      ? '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + cardRow + ',this)">🗑️ 삭제</button>'
+      : '';
 
     /* 단계별 액션: 미승인 → 발행승인 / 승인됨 → 승인취소 / 발행완료 → 거래완료 / 거래완료 → 잠금 */
     var mainBtn;
@@ -1625,7 +1697,7 @@ function renderCards(){
         upWarn +
         (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
         note +
-        '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>' +
+        '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
         lockNote +
         (locked ? '' :
           '<div class="revbox" id="rev' + it.row + '">' +
@@ -2070,12 +2142,17 @@ function showDone(res, sum){
       (fail ? ' · ' + fail + '장 실패' : '') +
       (fail ? '<span class="fails">' + esc(sum.failed[0].name + ' — ' + sum.failed[0].error) + (fail > 1 ? ' 외 ' + (fail - 1) + '장' : '') + '</span>' : '');
     desc.innerHTML = ok
-      ? '매물 사진 ' + ok + '장을 사진 폴더에 올렸습니다.' + (fail ? '<br>일부 사진은 올리지 못했어요.' : '') + '<br>필요하면 아래에서 폴더를 열어 더 올릴 수 있습니다.'
-      : '사진을 올리지 못했습니다. 아래 폴더에서 직접 올려 주세요.';
+      ? '매물 사진 ' + ok + '장을 사진 폴더에 올렸습니다.' +
+        (fail ? '<br>일부 사진은 올리지 못했어요. 매물 카드의 📷 사진 폴더에서 직접 올려 주세요.'
+              : '<br>더 올릴 사진이 있으면 매물 카드의 📷 사진 폴더에서 올릴 수 있습니다.')
+      : '사진을 올리지 못했습니다. 아래 버튼으로 사진 폴더에서 직접 올려 주세요.';
   } else {
     ph.classList.add('hide');
     desc.innerHTML = '매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.';
   }
+
+  /* v11: 사진을 이미 올렸으면 거대한 초록 '사진 올리기' 버튼은 숨긴다 */
+  $('doneFolder').classList.toggle('hide', !!sum && ok > 0);
 
   var a = $('doneFolder');
   if (res.folderUrl) {
@@ -2119,6 +2196,137 @@ function loadListings(){
     })
     .catch(function(e){
       $('cards').innerHTML = '<div class="empty">목록을 불러오지 못했습니다.<br>' + esc(e && e.message) + '</div>';
+    });
+}
+
+/* ---------- v11: 앱 안 완성본 미리보기 ---------- */
+var cpSeq = 0;
+function driveUrlOf(v){
+  try {
+    var u = new URL(String(v || ''));
+    return (u.protocol === 'https:' && !u.username && !u.password &&
+      (u.hostname === 'drive.google.com' || u.hostname === 'docs.google.com')) ? u.href : '';
+  } catch (e) { return ''; }
+}
+function cpShow(id, on){ var el = $(id); if (el) el.classList.toggle('hide', !on); }
+function cpHidden(id){ var el = $(id); return !el || el.classList.contains('hide'); }
+function cpMessage(text){ $('cpMsg').textContent = text || ''; cpShow('cpMsg', !!text); }
+function cpReset(){
+  ['cpImageBox','cpCaptionBox','cpVideoBox','cpFiles','cpWait'].forEach(function(id){ cpShow(id, false); });
+  $('cpImage').removeAttribute('src');
+  $('cpImage').alt = '매물 완성본 미리보기';
+  $('cpVideo').removeAttribute('href');
+  $('cpFolder').setAttribute('href', '');
+  $('cpFolder').hidden = true;
+  $('cpCaption').textContent = '';
+  $('cpVideoName').textContent = '';
+  $('cpFileList').textContent = '';
+  $('cpFiles').open = false;
+  $('cpWho').textContent = '';
+  cpMessage('');
+}
+function closePreview(){
+  cpSeq++;                                  /* 닫기 전에 시작한 응답은 무시 */
+  $('cpModal').classList.remove('show');
+  document.documentElement.classList.remove('cp-lock');
+  cpReset();
+}
+function openPreview(row){
+  var it = itemByRow(row), acct = getAcct();
+  if (!it) { toast('목록을 다시 불러와 주세요'); return; }
+  var folder = driveUrlOf(it.link);
+  if (!folder) { toast('완성본 링크를 확인할 수 없습니다'); return; }
+  if (!acct || !acct.name || !acct.cred) { toast('먼저 로그인해 주세요'); return; }
+  if (canAct(it) !== true) { toast('본인 담당 매물만 완성본을 볼 수 있습니다'); return; }
+
+  var requestId = ++cpSeq;
+  cpReset();
+  $('cpWho').textContent = (it.code ? it.code + ' · ' : '') + (it.addr || '');
+  $('cpFolder').setAttribute('href', folder);
+  $('cpFolder').hidden = false;
+  cpShow('cpWait', true);
+  $('cpModal').classList.add('show');
+  document.documentElement.classList.add('cp-lock');
+
+  callApi('getCompletedPreview', [acct.name, acct.cred, it.link])
+    .then(function(data){
+      if (requestId !== cpSeq || !$('cpModal').classList.contains('show')) return;
+      if (!data || !data.ok) {
+        cpMessage(data && data.authRequired ? '다시 로그인해 주세요.'
+          : (data && data.error) || '완성본을 불러오지 못했습니다.');
+        return;
+      }
+
+      var url = data.image && data.image.dataUrl;
+      if (typeof url === 'string' && url.length <= (4 * 1024 * 1024 + 64) &&
+          /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(url)) {
+        $('cpImage').alt = data.image.name || '매물 완성본 미리보기';
+        $('cpImage').src = url;
+        cpShow('cpImageBox', true);
+      }
+      cpMessage(data.imageNote || (cpHidden('cpImageBox') ? '표시할 미리보기 이미지가 없습니다.' : ''));
+
+      if (typeof data.caption === 'string' && data.caption) {
+        $('cpCaption').textContent = data.caption;
+        cpShow('cpCaptionBox', true);
+      }
+      var videoUrl = driveUrlOf(data.video && data.video.url);
+      if (videoUrl) {
+        var mb = Number(data.video.size) / (1024 * 1024);
+        $('cpVideoName').textContent = data.video.name + (isFinite(mb) ? ' · ' + mb.toFixed(1) + ' MB' : '');
+        $('cpVideo').setAttribute('href', videoUrl);
+        cpShow('cpVideoBox', true);
+      }
+      if (Object.prototype.toString.call(data.fileNames) === '[object Array]' && data.fileNames.length) {
+        data.fileNames.concat(data.moreFiles ? ['외 ' + data.moreFiles + '개'] : [])
+          .forEach(function(name){
+            var li = document.createElement('li');
+            li.textContent = name;
+            $('cpFileList').appendChild(li);
+          });
+        cpShow('cpFiles', true);
+      }
+    })
+    .catch(function(e){
+      if (requestId === cpSeq && $('cpModal').classList.contains('show')) {
+        cpMessage('완성본을 불러오지 못했습니다. 아래 드라이브 링크를 확인해 주세요.');
+      }
+    })
+    .then(function(){
+      if (requestId === cpSeq && $('cpModal').classList.contains('show')) cpShow('cpWait', false);
+    });
+}
+
+/* ---------- v11: 관리자 전용 매물 삭제 ---------- */
+var listingDeleteBusy = false;
+function deleteListingFromCard(row, btn){
+  var acct = getAcct(), it = itemByRow(row);
+  if (!acct || !acct.cred || !acctIsAdmin(acct)) { toast('관리자만 삭제할 수 있습니다'); return; }
+  if (listingDeleteBusy) return;
+  if (!it || !it.code || !it.addr) { toast('목록을 다시 불러와 주세요'); return; }
+  var stage = stageOf(it);
+  if (stage === 'published' || stage === 'closed') { toast('발행·거래완료 매물은 삭제할 수 없습니다'); return; }
+  var code = String(it.code), addr = String(it.addr);
+  if (!confirm('매물 ' + code + ' · ' + addr + '을(를) 삭제할까요? 되돌릴 수 없습니다.')) return;
+
+  listingDeleteBusy = true;
+  if (btn) btn.disabled = true;
+  callApi('deleteListing', [acct.name, acct.cred, row, code, addr])
+    .then(function(res){
+      if (!res || !res.ok) {
+        toast((res && res.error) || '삭제 결과를 확인하지 못했습니다');
+        return;
+      }
+      toast('매물 ' + ((res.deleted && res.deleted.code) || code) + '을(를) 삭제했습니다');
+    })
+    .catch(function(e){
+      /* 네트워크 오류면 실제 삭제 여부가 불명확할 수 있어 재전송하지 않는다 */
+      toast('삭제 결과를 확인하지 못했습니다. 목록을 다시 불러옵니다');
+    })
+    .then(function(){
+      listingDeleteBusy = false;
+      if (btn && btn.isConnected) btn.disabled = false;
+      loadListings();
     });
 }
 
@@ -2170,6 +2378,43 @@ $('newStaffPin').addEventListener('input', function(e){
     if (e.key === 'Enter') { e.preventDefault(); savePinChange(); }
   });
 });
+
+/* v11: 완성본 미리보기 — 닫기·배경 탭·Esc·이미지 오류·캐션 복사 */
+$('cpClose').addEventListener('click', closePreview);
+$('cpModal').addEventListener('click', function(e){ if (e.target === $('cpModal')) closePreview(); });
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && $('cpModal').classList.contains('show')) { e.preventDefault(); closePreview(); }
+});
+$('cpImage').addEventListener('error', function(){
+  if (!cpHidden('cpImageBox') && $('cpImage').hasAttribute('src')) {
+    cpShow('cpImageBox', false);
+    cpMessage('이미지를 표시하지 못했습니다. 드라이브 폴더에서 원본을 확인해 주세요.');
+  }
+});
+$('cpCopy').addEventListener('click', function(){
+  var value = $('cpCaption').textContent;
+  if (!value) return;
+  var done = function(ok){
+    toast(ok ? '캐션을 복사했습니다' : '자동 복사가 안 됩니다. 캐션을 직접 선택해 복사해 주세요');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(function(){ done(true); }, function(){ copyFallback(value, done); });
+  } else {
+    copyFallback(value, done);
+  }
+});
+function copyFallback(value, done){
+  var t = document.createElement('textarea');
+  t.value = value;
+  t.readOnly = true;
+  t.style.cssText = 'position:fixed;left:0;top:0;opacity:0';
+  $('cpModal').appendChild(t);
+  t.focus(); t.select();
+  var copied = false;
+  try { copied = document.execCommand('copy'); } catch (e) {}
+  t.remove();
+  done(!!copied);
+}
 
 renderFormChips();
 renderAcct();
