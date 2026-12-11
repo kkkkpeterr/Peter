@@ -259,6 +259,13 @@
   .mfoot{display:flex;gap:8px;margin-top:10px}
   .mclose{flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;background:#fff;color:#54616E;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
   .mclose.out{color:#B4483A;border-color:#F0D9D4;background:#FEF8F7}
+  /* v13.2: 로그인 후 '내 정보' 카드 */
+  #myInfoBox{margin-top:14px;padding:13px 15px;border:1px solid #DDE6EF;border-radius:16px;background:#F8FBFD}
+  #myInfoBox .mirow{display:flex;align-items:baseline;gap:10px;padding:6px 0}
+  #myInfoBox .mirow + .mirow{border-top:1px solid #E7EEF5}
+  #myInfoBox .mik{flex:0 0 40px;font-size:13px;font-weight:700;color:#7C8896}
+  #myInfoBox .miv{flex:1;min-width:0;font-size:15.5px;font-weight:800;color:var(--dark);line-height:1.45;overflow-wrap:anywhere}
+  #myInfoBox .miadmin{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#E8F5EC;color:#15803D;font-size:11.5px;font-weight:800;vertical-align:1px}
   .mtip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
 
   /* v11: 내 계정 모달 우상단 × (44×44 터치 영역) */
@@ -740,17 +747,27 @@
     <button type="button" class="login-close-x" aria-label="닫기" onclick="closeLogin()">×</button>
     <h3 id="loginTitle">직원 확인</h3>
     <p id="loginMsg">본인 이름과 4자리 PIN을 입력해 주세요.</p>
-    <div class="namefield">
+    <div class="namefield" id="loginNameField">
       <input id="loginName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="이름">
     </div>
-    <div class="pinwrap">
+    <div class="pinwrap" id="loginPinWrap">
       <input id="pinInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
              placeholder="• • • •" aria-label="4자리 PIN">
       <button class="eyebtn" type="button" data-eye="pinInput" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
     </div>
     <button class="btn-login" id="btnLogin" onclick="doLogin()">로그인</button>
+    <!-- v13.2: 로그인 상태에서는 로그인 입력 대신 내 정보만 -->
+    <div class="myinfo hide" id="myInfoBox">
+      <div class="mirow">
+        <span class="mik">이름</span>
+        <span class="miv"><span id="miName"></span><span class="miadmin hide" id="miAdmin">관리자</span></span>
+      </div>
+      <div class="mirow">
+        <span class="mik">메일</span>
+        <span class="miv" id="miEmail"></span>
+      </div>
+    </div>
     <div class="mfoot">
-      <button class="mclose" onclick="closeLogin()">닫기</button>
       <button class="mclose out hide" id="btnLogout" onclick="doLogout()">로그아웃</button>
     </div>
     <!-- 로그인 후: 본인 4자리 PIN 변경 -->
@@ -815,7 +832,7 @@
         <div class="loglist" id="logList"><div class="logempty">불러오는 중…</div></div>
       </div>
     </div>
-    <div class="mtip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
+    <div class="mtip" id="loginTip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
   </div>
 </div>
 
@@ -959,9 +976,11 @@ function setAcct(a){
   var previous = getAcct();
   if ($('cpModal').classList.contains('show') &&
       (!previous || !a || previous.name !== a.name || previous.cred !== a.cred)) closePreview();
+  /* 이름이 같으면 받지 못한 메일은 직전 값을 유지한다(PIN 변경 등) */
+  if (a && !a.email && previous && previous.name === a.name) a.email = previous.email || '';
   acctMem = a;
   try {
-    if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred }));
+    if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred, email: a.email || '' }));
     else sessionStorage.removeItem(SESS_KEY);
   } catch (e) {}
 }
@@ -1155,7 +1174,7 @@ function bioLogin(){
       setGateMsg((res && res.error) || '생체인증이 만료되었어요. 이름과 PIN으로 로그인해 주세요.', 'err');
       return;
     }
-    setAcct({ name: res.name, cred: b.bioToken });
+    setAcct({ name: res.name, cred: b.bioToken, email: res.email || '' });
     touchActive();
     $('gateName').value = res.name;
     $('gatePin').value = '';
@@ -1180,9 +1199,9 @@ function renderAcct(){
   if (a) {
     $('acctIco').textContent = '👤';
     $('acctName').textContent = a.name;
-    $('acctMini').textContent = acctIsAdmin(a) ? '관리자' : '변경';
+    $('acctMini').textContent = acctIsAdmin(a) ? '관리자' : '내 정보';
     btn.className = 'acct on';
-    btn.setAttribute('aria-label', a.name + (acctIsAdmin(a) ? ' (관리자) 계정 — 변경 또는 로그아웃' : ' 계정 — 변경 또는 로그아웃'));
+    btn.setAttribute('aria-label', a.name + (acctIsAdmin(a) ? ' (관리자) 내 정보' : ' 내 정보'));
   } else {
     $('acctName').textContent = '내 계정';
     $('acctMini').textContent = '로그인';
@@ -1319,7 +1338,7 @@ function gateLogin(){
         $('gatePin').value = ''; $('gatePin').focus();
         return;
       }
-      setAcct({ name: res.name, cred: pin });
+      setAcct({ name: res.name, cred: pin, email: res.email || '' });
       touchActive();
       $('gateName').value = res.name;
       $('gatePin').value = '';
@@ -1343,7 +1362,17 @@ function renderLoginStaff(){
   $('pinSect').classList.toggle('hide', !a);
   $('staffSect').classList.toggle('hide', !acctIsAdmin(a));
   $('logSect').classList.toggle('hide', !acctIsAdmin(a));
-  $('loginTitle').textContent = a ? '계정 변경' : '직원 확인';
+  $('loginTitle').textContent = a ? '내 정보' : '직원 확인';
+  /* 로그인 상태: 로그인 입력칸·안내 대신 내 정보 카드 + 로그아웃만 */
+  ['loginMsg', 'loginNameField', 'loginPinWrap', 'btnLogin', 'loginTip'].forEach(function(id){
+    var el = $(id); if (el) el.classList.toggle('hide', !!a);
+  });
+  $('myInfoBox').classList.toggle('hide', !a);
+  if (a) {
+    $('miName').textContent = a.name || '';
+    $('miAdmin').classList.toggle('hide', !acctIsAdmin(a));
+    $('miEmail').textContent = a.email || '등록된 메일 없음';
+  }
   renderBioSect();
 }
 function openLogin(msg){
@@ -1358,6 +1387,7 @@ function openLogin(msg){
   renderLoginStaff();
   $('login').classList.add('show');
   setTimeout(function(){
+    if (getAcct()) return;
     if (login.name) $('pinInput').focus();
     else $('loginName').focus();
   }, 60);
@@ -1377,7 +1407,7 @@ function doLogin(){
     .then(function(res){
       btn.disabled = false; btn.textContent = '로그인';
       if (!res || !res.ok) { toast((res && res.error) || 'PIN이 맞지 않습니다'); $('pinInput').select(); return; }
-      setAcct({ name: res.name, cred: pin });
+      setAcct({ name: res.name, cred: pin, email: res.email || '' });
       touchActive();
       login.name = res.name;
       closeLogin();
@@ -2612,7 +2642,11 @@ function loadListings(){
       state.items = res.items || [];
       if (res.staff && res.staff.length) STAFF = res.staff.slice();
       state.staffList = res.staff || STAFF;
-      renderStats(); renderStaffChips(); renderAcct(); renderFormChips(); renderCards();
+      var curAcct = getAcct();
+      if (curAcct && typeof res.myEmail === 'string' && curAcct.email !== res.myEmail) {
+        setAcct({ name: curAcct.name, cred: curAcct.cred, email: res.myEmail });
+      }
+      renderStats(); renderStaffChips(); renderAcct(); renderLoginStaff(); renderFormChips(); renderCards();
     })
     .catch(function(e){
       $('cards').innerHTML = '<div class="empty">목록을 불러오지 못했습니다.<br>' + esc(e && e.message) + '</div>';
