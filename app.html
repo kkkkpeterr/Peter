@@ -568,6 +568,83 @@
     .management-option{padding:8px;font-size:12px}
     .board-deal-filter .chip{padding:0 13px}
   }
+
+  /* ===== v14: 실시간 접속자 · 팀 채팅 (Firebase Realtime Database) ===== */
+  .shell{display:block}
+
+  /* 좁은 화면: 오른쪽에서 열리는 드로어 */
+  #collab{
+    position:fixed;top:0;right:0;bottom:0;z-index:96;display:flex;flex-direction:column;
+    width:min(100%,380px);padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    background:#fff;border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(15,23,42,.22);
+    transform:translateX(103%);visibility:hidden;overflow:hidden;
+    transition:transform .24s ease,visibility .24s;
+  }
+  #collab.open{transform:translateX(0);visibility:visible}
+  .cl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 10px;flex:0 0 auto}
+  .cl-title{display:flex;align-items:center;gap:7px;font-size:14.5px;font-weight:800;color:var(--dark);letter-spacing:-.2px}
+  .cl-title b{font-weight:800;color:var(--green-d)}
+  .cl-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16A34A;
+    box-shadow:0 0 0 3px rgba(22,163,74,.16);flex:0 0 auto}
+  .cl-x{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:#F1F5F9;
+    color:#64748B;font:inherit;font-size:20px;font-weight:700;line-height:1;cursor:pointer}
+  .cl-x:active{background:#E2E8F0}
+  .cl-users{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto;max-height:34%;overflow-y:auto;
+    padding:2px 2px 10px;border-bottom:1px solid var(--line)}
+  .cl-user{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:6px 9px;
+    border-radius:10px;background:#F4F8FB;border:1px solid #E3ECF4;
+    font-size:12.5px;font-weight:700;color:#33445A}
+  .cl-user.me{background:#EBF7EF;border-color:#BFE6CB;color:#15803D}
+  .cl-user .cl-dot{width:6px;height:6px;border-radius:50%;background:#16A34A;flex:0 0 auto}
+  .cl-user .cl-adm{font-size:10px;font-weight:800;color:#B45309;background:#FEF3C7;border-radius:5px;padding:1px 4px}
+  .cl-user .dev{font-size:10.5px;font-weight:700;color:#8B98A8}
+  .cl-chathead{flex:0 0 auto;padding:11px 2px 8px;font-size:14.5px;font-weight:800;color:var(--dark);letter-spacing:-.2px}
+  .cl-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:9px;padding:2px 2px 10px}
+  .cl-msg{display:flex;flex-direction:column;align-items:flex-start;max-width:88%}
+  .cl-msg.mine{align-self:flex-end;align-items:flex-end}
+  .cl-msg .who{font-size:11.5px;font-weight:700;color:#7A8794;margin:0 2px 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cl-msg .bubble{padding:9px 12px;border-radius:14px 14px 14px 5px;background:#F1F5F9;border:1px solid #E7EDF3;
+    color:#1E2937;font-size:14px;line-height:1.42;word-break:break-word;white-space:pre-wrap}
+  .cl-msg.mine .bubble{background:#16A34A;border-color:#16A34A;color:#fff;border-radius:14px 14px 5px 14px}
+  .cl-msg .time{font-size:10.5px;color:#98A5B3;margin:3px 2px 0}
+  .cl-empty{font-size:13px;color:#98A5B3;text-align:center;padding:26px 8px;line-height:1.5}
+  .cl-form{flex:0 0 auto;display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+  #clInput{flex:1 1 auto;min-width:0;height:44px;border:1px solid #DDE6EF;border-radius:12px;padding:0 12px;
+    font:inherit;font-size:14.5px;background:#FBFDFF;color:var(--ink)}
+  #clInput:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
+  #clInput::placeholder{color:#A6B2BF}
+  #clSend{flex:0 0 auto;height:44px;padding:0 15px;border:0;border-radius:12px;background:#16A34A;color:#fff;
+    font:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+  #clSend:active{background:#15803D}
+
+  /* 접속자·채팅 열기 버튼 (좁은 화면) */
+  #collabFab{position:fixed;right:16px;bottom:20px;z-index:60;display:inline-flex;align-items:center;gap:5px;
+    height:50px;padding:0 17px;border:0;border-radius:25px;background:#1F3A5F;color:#fff;
+    font:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+    box-shadow:0 8px 22px rgba(15,23,42,.28)}
+  #collabFab:active{transform:scale(.97)}
+  #collabFab .fab-ico{font-size:16px;line-height:1}
+  #fabBadge{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
+    background:#DC2626;border:2px solid #fff;color:#fff;font-size:11px;font-weight:800;font-style:normal;
+    line-height:16px;text-align:center}
+  #clBackdrop{position:fixed;inset:0;z-index:95;background:rgba(16,26,38,.45)}
+
+  /* 넓은 화면: 현황판 옆 고정 사이드 패널 */
+  @media (min-width:1024px){
+    .topbar .wrap{max-width:1440px}
+    .shell{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start;
+      max-width:1440px;margin:0 auto;padding:0 24px}
+    body.collab-on .shell{grid-template-columns:minmax(0,1fr) clamp(300px,25vw,340px)}
+    .shell > main.wrap{max-width:none;margin:0;padding:0;min-width:0}
+    .shell #cards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+    #collab{position:sticky;top:88px;right:auto;bottom:auto;width:auto;height:calc(100dvh - 112px);
+      transform:none;visibility:visible;padding:14px;border:1px solid var(--line);border-left:1px solid var(--line);
+      border-radius:20px;box-shadow:0 10px 28px rgba(15,23,42,.07)}
+    #clClose{display:none}
+    #clBackdrop{display:none !important}
+    #collabFab{display:none !important}
+  }
 </style>
 </head>
 <body>
@@ -585,6 +662,7 @@
 </div>
 
 <!-- ===== 현황 & 승인 ===== -->
+<div class="shell">
 <main id="viewBoard" class="wrap">
   <div class="kpi">
     <div><b id="kTotal">–</b><span>전체</span></div>
@@ -723,6 +801,26 @@
   <button class="submit" id="btnSubmit" onclick="submitListing()">접수 완료</button>
   </div>
 </main>
+
+<!-- ===== v14: 실시간 접속자 · 팀 채팅 ===== -->
+<aside id="collab" class="hide" aria-label="접속자 및 팀 채팅">
+  <div class="cl-head">
+    <div class="cl-title"><i class="cl-live" aria-hidden="true"></i>현재 접속자 <b id="clCount">0</b>명</div>
+    <button id="clClose" class="cl-x" type="button" onclick="collabOpenPanel(false)" aria-label="닫기">×</button>
+  </div>
+  <div id="clUsers" class="cl-users"></div>
+  <div class="cl-chathead">💬 팀 채팅</div>
+  <div id="clMsgs" class="cl-msgs" role="log" aria-live="polite" aria-label="팀 채팅 메시지"></div>
+  <form id="clForm" class="cl-form" onsubmit="return collabSubmit(event)">
+    <input id="clInput" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="메시지 입력" placeholder="팀에게 메시지 보내기">
+    <button id="clSend" type="submit">전송</button>
+  </form>
+</aside>
+</div><!-- /.shell -->
+<button id="collabFab" class="hide" type="button" onclick="collabOpenPanel(true)" aria-label="접속자·팀 채팅 열기">
+  <span class="fab-ico" aria-hidden="true">💬</span><span id="fabCount">0</span>명<i id="fabBadge" class="hide">0</i>
+</button>
+<div id="clBackdrop" class="hide" onclick="collabOpenPanel(false)"></div>
 
 <!-- 접수 완료: 방금 만든 사진 폴더로 바로 이동 -->
 <div id="done" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
@@ -904,6 +1002,10 @@
 <div id="toast"></div>
 <input class="fileinput" type="file" id="pickUpload" accept="image/*" multiple onchange="onPickUpload()" aria-label="매물 사진 올리기">
 
+<!-- v14: Firebase Realtime Database (compat SDK) — defer로 받아 앱 로딩을 막지 않는다 -->
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
 <script>
 var STAFF = [];
 var ADMIN = '김영운';   /* 서버 ADMIN_NAME과 같은 값 (화면의 관리자 표시용) */
@@ -983,6 +1085,7 @@ function setAcct(a){
     if (a) sessionStorage.setItem(SESS_KEY, JSON.stringify({ name: a.name, cred: a.cred, email: a.email || '' }));
     else sessionStorage.removeItem(SESS_KEY);
   } catch (e) {}
+  try { collabSync(); } catch (e) {}
 }
 
 /* ---------- 이 기기의 생체인증 등록 정보 (localStorage) ---------- */
@@ -3032,6 +3135,286 @@ window.addEventListener('pagehide', function(){
   if ($('cpModal').classList.contains('show')) closePreview();
 });
 
+/* ================= v14: 실시간 접속자 · 팀 채팅 (Firebase Realtime Database) =================
+ * 접속자: presence/{직원키}/{탭세션ID} — .info/connected 로 연결될 때마다 set + onDisconnect().remove()
+ * 채팅: chat/messages — limitToLast(50), push()로 전송, 모든 텍스트는 textContent로만 케어(XSS 방지)
+ * 직원 로그인 상태에서만 연결하고, 로그아웃·자동잠금 시 리스너 해제 + 내 presence 노드 삭제 */
+var FB_CONFIG = {
+  apiKey: "AIzaSyCPjao-q19XSH-WvEFvvUt-JHkNJxcmGTU",
+  authDomain: "made-listing.firebaseapp.com",
+  databaseURL: "https://made-listing-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "made-listing",
+  storageBucket: "made-listing.firebasestorage.app",
+  messagingSenderId: "304267336347",
+  appId: "1:304267336347:web:291c6868d362c9d15a443e"
+};
+var CHAT_MAX = 500;      /* 한 메시지 최대 글자 */
+var CHAT_KEEP = 50;      /* 화면·구독에 유지하는 최근 메시지 수 */
+var SID_KEY = 'mb.rt.sid.v1';
+var collab = {
+  inited: false, db: null, sid: '', name: '', admin: false, device: 'PC',
+  presRef: null, connRef: null, usersRef: null, chatRef: null, chatSendRef: null,
+  onConn: null, onUsers: null, onChatAdd: null, onChatRemove: null,
+  users: [], msgs: [], unread: 0, open: false
+};
+
+/* Firebase 키 금지문자(. # $ [ ] /) 치환 */
+function collabKey(name){
+  return String(name == null ? '' : name).replace(/[.#$\[\]\/]/g, function(c){
+    return '%' + c.charCodeAt(0).toString(16).toUpperCase();
+  });
+}
+/* 탭별 세션 ID (탭을 복제해도 각각 다르고, 새로고침에는 유지) */
+function collabSid(){
+  try {
+    var s = sessionStorage.getItem(SID_KEY);
+    if (!s) {
+      s = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem(SID_KEY, s);
+    }
+    return s;
+  } catch (e) {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+}
+function collabDevice(){
+  return /iPhone|iPad|iPod|Android|Mobi/i.test(navigator.userAgent || '') ? '모바일' : 'PC';
+}
+function collabWide(){
+  try { return window.matchMedia('(min-width:1024px)').matches; }
+  catch (e) { return window.innerWidth >= 1024; }
+}
+function collabReady(){ return !!(window.firebase && window.firebase.database && collab.db && collab.chatRef); }
+function collabInit(){
+  if (collab.inited) return !!(collab.db);
+  if (!(window.firebase && window.firebase.database)) return false;
+  try {
+    if (!window.firebase.apps.length) window.firebase.initializeApp(FB_CONFIG);
+    collab.db = window.firebase.database();
+    collab.sid = collabSid();
+    collab.inited = true;
+  } catch (e) {
+    return false;
+  }
+  return !!collab.db;
+}
+/* 계정 상태가 바뀔 때마다 호출 — 로그인 상태면 연결, 아니면 정리 */
+function collabSync(){
+  var a = getAcct();
+  if (!a) { collabStop(); return; }
+  if (!collabInit()) { collabShow(false); return; }
+  if (collab.name === a.name && collab.presRef) { collabShow(true); return; }
+  collabStop();
+  collabStart(a);
+}
+function collabShow(on){
+  var panel = $('collab'), fab = $('collabFab');
+  if (panel) panel.classList.toggle('hide', !on);
+  if (fab) fab.classList.toggle('hide', !on);
+  document.body.classList.toggle('collab-on', !!on);
+  if (!on) collabOpenPanel(false);
+}
+function collabStart(a){
+  var db = collab.db;
+  if (!db) return;
+  collab.name = a.name;
+  collab.admin = acctIsAdmin(a);
+  collab.device = collabDevice();
+  collab.msgs = []; collab.users = []; collab.unread = 0;
+
+  collab.presRef = db.ref('presence/' + collabKey(a.name) + '/' + collab.sid);
+  collab.connRef = db.ref('.info/connected');
+  collab.onConn = collab.connRef.on('value', function(snap){
+    if (snap.val() !== true) return;
+    var ref = collab.presRef;
+    if (!ref) return;
+    ref.onDisconnect().remove();
+    ref.set({
+      name: collab.name,
+      admin: !!collab.admin,
+      device: collab.device,
+      at: window.firebase.database.ServerValue.TIMESTAMP
+    });
+  });
+
+  collab.usersRef = db.ref('presence');
+  collab.onUsers = collab.usersRef.on('value', function(snap){ collabRenderUsers(snap.val() || {}); });
+
+  collab.chatRef = db.ref('chat/messages').limitToLast(CHAT_KEEP);
+  collab.chatSendRef = db.ref('chat/messages');
+  collab.onChatAdd = collab.chatRef.on('child_added', function(snap){ collabAddMsg(snap.key, snap.val()); });
+  collab.onChatRemove = collab.chatRef.on('child_removed', function(snap){ collabDelMsg(snap.key); });
+
+  collabShow(true);
+  collabRenderChat();
+}
+function collabStop(){
+  if (collab.presRef) {
+    try { collab.presRef.onDisconnect().cancel(); } catch (e) {}
+    try { collab.presRef.remove(); } catch (e) {}
+  }
+  try { if (collab.connRef && collab.onConn) collab.connRef.off('value', collab.onConn); } catch (e) {}
+  try { if (collab.usersRef && collab.onUsers) collab.usersRef.off('value', collab.onUsers); } catch (e) {}
+  try { if (collab.chatRef && collab.onChatAdd) collab.chatRef.off('child_added', collab.onChatAdd); } catch (e) {}
+  try { if (collab.chatRef && collab.onChatRemove) collab.chatRef.off('child_removed', collab.onChatRemove); } catch (e) {}
+  collab.presRef = collab.connRef = collab.usersRef = collab.chatRef = collab.chatSendRef = null;
+  collab.onConn = collab.onUsers = collab.onChatAdd = collab.onChatRemove = null;
+  collab.name = '';
+  collab.users = []; collab.msgs = []; collab.unread = 0;
+  if ($('clUsers')) $('clUsers').innerHTML = '';
+  if ($('clMsgs')) $('clMsgs').innerHTML = '';
+  if ($('clCount')) $('clCount').textContent = '0';
+  if ($('fabCount')) $('fabCount').textContent = '0';
+  collabBadge();
+  collabShow(false);
+}
+
+/* ---- 접속자 목록: 같은 이름의 탭이 여러 개면 1명으로 합친다 ---- */
+function collabRenderUsers(obj){
+  var byName = {}, order = [];
+  Object.keys(obj || {}).forEach(function(k){
+    var tabs = obj[k] || {};
+    Object.keys(tabs).forEach(function(sid){
+      var v = tabs[sid];
+      if (!v || !v.name) return;
+      var u = byName[v.name];
+      if (!u) { u = byName[v.name] = { name: v.name, admin: false, dev: {} }; order.push(v.name); }
+      if (v.admin) u.admin = true;
+      if (v.device) u.dev[v.device] = 1;
+    });
+  });
+  order.sort(function(x, y){
+    var ax = byName[x].admin ? 0 : 1, ay = byName[y].admin ? 0 : 1;
+    if (ax !== ay) return ax - ay;
+    return x.localeCompare(y, 'ko');
+  });
+  collab.users = order.map(function(n){ return byName[n]; });
+
+  var box = $('clUsers');
+  if (box) {
+    box.innerHTML = collab.users.length ? collab.users.map(function(u){
+      var devs = Object.keys(u.dev);
+      return '<span class="cl-user' + (u.name === collab.name ? ' me' : '') + '">' +
+        '<i class="cl-dot" aria-hidden="true"></i>' + esc(u.name) +
+        (u.admin ? '<b class="cl-adm">관리자</b>' : '') +
+        '<span class="dev">' + esc(devs.length ? devs.join('/') : '—') + '</span>' +
+        '</span>';
+    }).join('') : '<span class="cl-empty">아직 접속자가 없습니다</span>';
+  }
+  if ($('clCount')) $('clCount').textContent = String(collab.users.length);
+  if ($('fabCount')) $('fabCount').textContent = String(collab.users.length);
+}
+
+/* ---- 채팅 ---- */
+function collabTime(at){
+  var d = at ? new Date(at) : new Date();
+  if (isNaN(d.getTime())) d = new Date();
+  return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+}
+function collabMsgEl(m){
+  var row = document.createElement('div');
+  row.className = 'cl-msg' + (m.name === collab.name ? ' mine' : '');
+  row.setAttribute('data-key', m.key);
+  var who = document.createElement('div');
+  who.className = 'who';
+  who.textContent = (m.name === collab.name ? '나' : m.name) + (m.admin ? ' · 관리자' : '');
+  var bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.textContent = m.text;
+  var tm = document.createElement('div');
+  tm.className = 'time';
+  tm.textContent = collabTime(m.at);
+  row.appendChild(who); row.appendChild(bub); row.appendChild(tm);
+  return row;
+}
+function collabRenderChat(){
+  var box = $('clMsgs');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!collab.msgs.length) {
+    box.innerHTML = '<div class="cl-empty">아직 대화가 없습니다.<br>첫 메시지를 남겨 보세요.</div>';
+    return;
+  }
+  collab.msgs.forEach(function(m){ box.appendChild(collabMsgEl(m)); });
+  box.scrollTop = box.scrollHeight;
+}
+function collabAddMsg(key, m){
+  if (!m || typeof m !== 'object') return;
+  for (var i = 0; i < collab.msgs.length; i++) if (collab.msgs[i].key === key) return;
+  var msg = {
+    key: key,
+    name: String(m.name == null ? '직원' : m.name),
+    admin: !!m.admin,
+    text: String(m.text == null ? '' : m.text),
+    at: Number(m.at) || 0
+  };
+  collab.msgs.push(msg);
+  if (collab.msgs.length > CHAT_KEEP) collab.msgs = collab.msgs.slice(-CHAT_KEEP);
+  var box = $('clMsgs');
+  if (!box) return;
+  var hint = box.querySelector('.cl-empty');
+  if (hint) hint.remove();
+  var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  box.appendChild(collabMsgEl(msg));
+  var mine = msg.name === collab.name;
+  var visible = collabWide() || collab.open;
+  if (visible && (nearBottom || mine)) box.scrollTop = box.scrollHeight;
+  if (!mine && !visible) { collab.unread++; collabBadge(); }
+}
+function collabDelMsg(key){
+  collab.msgs = collab.msgs.filter(function(m){ return m.key !== key; });
+  var box = $('clMsgs');
+  if (!box) return;
+  var el = box.querySelector('[data-key="' + key + '"]');
+  if (el) el.remove();
+}
+function collabBadge(){
+  var b = $('fabBadge');
+  if (!b) return;
+  b.textContent = collab.unread > 99 ? '99+' : String(collab.unread);
+  b.classList.toggle('hide', collab.unread <= 0 || collab.open);
+}
+function collabSend(){
+  var a = getAcct();
+  var input = $('clInput');
+  if (!a || !input) return;
+  var text = String(input.value || '').replace(/^\s+|\s+$/g, '');
+  if (!text) { input.focus(); return; }
+  if (text.length > CHAT_MAX) text = text.slice(0, CHAT_MAX);
+  if (!collabReady()) { toast('채팅 연결 중입니다. 잠시 뒤 다시 보내 주세요.'); return; }
+  input.value = '';
+  collab.chatSendRef.push({
+    name: a.name,
+    admin: acctIsAdmin(a),
+    text: text,
+    at: window.firebase.database.ServerValue.TIMESTAMP
+  }).catch(function(){
+    toast('메시지를 보내지 못했습니다. 연결을 확인해 주세요.');
+    if (!input.value) input.value = text;
+  });
+  if (collab.unread) { collab.unread = 0; collabBadge(); }
+}
+function collabSubmit(e){
+  if (e && e.preventDefault) e.preventDefault();
+  collabSend();
+  return false;
+}
+/* 좁은 화면: 오른쪽 드로어 열기/닫기 (넓은 화면에서는 항상 보임) */
+function collabOpenPanel(open){
+  var panel = $('collab'), back = $('clBackdrop');
+  if (!panel) return;
+  if (open && panel.classList.contains('hide')) return;
+  collab.open = !!open;
+  panel.classList.toggle('open', collab.open);
+  if (back) back.classList.toggle('hide', !collab.open);
+  if (collab.open) {
+    collab.unread = 0;
+    collabBadge();
+    var box = $('clMsgs');
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+
 /* ---------- 시작 ---------- */
 $('q').addEventListener('input', function(e){
   state.q = e.target.value || '';
@@ -3129,6 +3512,40 @@ initIdleWatch();
   var a0 = getAcct();
   if (a0) { hideGate(); loadListings(); } else { showGate(); }
   renderBioSect();
+})();
+
+/* ---------- v14: 접속자·채팅 부트 ---------- */
+$('clInput').addEventListener('keydown', function(e){
+  if (e.key !== 'Enter') return;
+  if (e.isComposing || e.keyCode === 229) return;  /* 한글 입력기 조합 중 Enter는 무시 */
+  e.preventDefault();
+  collabSend();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && collab.open) collabOpenPanel(false);
+});
+try {
+  var mqWide = window.matchMedia('(min-width:1024px)');
+  var onWideChange = function(){ if (mqWide.matches && collab.open) collabOpenPanel(false); collabBadge(); };
+  if (mqWide.addEventListener) mqWide.addEventListener('change', onWideChange);
+  else if (mqWide.addListener) mqWide.addListener(onWideChange);
+} catch (e) {}
+(function collabBoot(){
+  var started = false;
+  function go(){
+    if (started) return;
+    if (!(window.firebase && window.firebase.database)) return;
+    started = true;
+    try { collabSync(); } catch (e) {}
+  }
+  go();
+  if (started) return;
+  window.addEventListener('load', go);
+  var n = 0;
+  var iv = setInterval(function(){
+    go();
+    if (started || ++n > 150) clearInterval(iv);
+  }, 100);
 })();
 </script>
 </body>
