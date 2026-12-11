@@ -558,6 +558,9 @@
     font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
   .btn-log-download:active{background:#F1F6FB}
   .btn-log-download[disabled]{opacity:.55;cursor:default}
+  /* v14: 채팅 내역 CSV 받기 (관리자 전용) */
+  .chat-csv-row{justify-content:stretch;margin:0}
+  .chat-csv-row .btn-log-download{flex:1 1 auto;min-height:44px;font-size:13.5px;border-radius:11px}
 
   /* ===== v13: 휴지통 액션(복원·완전삭제) ===== */
   #trashModal .trash-purge{color:#B91C1C;border-color:#FECACA;background:#FFF1F2}
@@ -931,6 +934,12 @@
           <button class="btn-log-download" id="btnAccessLogCsv" type="button" onclick="downloadAccessLogCsv()">📥 엑셀(CSV) 받기</button>
         </div>
         <div class="loglist" id="logList"><div class="logempty">불러오는 중…</div></div>
+      </div>
+    </div>
+    <!-- 관리자 전용: 팀 채팅 내역 CSV (v14) -->
+    <div class="pinsect hide" id="chatCsvSect">
+      <div class="log-download-row chat-csv-row">
+        <button class="btn-log-download" id="btnChatCsv" type="button" onclick="downloadChatCsv()">💬 채팅 내역 CSV 받기</button>
       </div>
     </div>
     <div class="mtip" id="loginTip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
@@ -1468,6 +1477,7 @@ function renderLoginStaff(){
   $('pinSect').classList.toggle('hide', !a);
   $('staffSect').classList.toggle('hide', !acctIsAdmin(a));
   $('logSect').classList.toggle('hide', !acctIsAdmin(a));
+  $('chatCsvSect').classList.toggle('hide', !acctIsAdmin(a));
   $('loginTitle').textContent = a ? '내 정보' : '직원 확인';
   /* 로그인 상태: 로그인 입력칸·안내 대신 내 정보 카드 + 로그아웃만 */
   ['loginMsg', 'loginNameField', 'loginPinWrap', 'btnLogin', 'loginTip'].forEach(function(id){
@@ -1828,6 +1838,75 @@ function downloadAccessLogCsv(){
       toast('다운로드 오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
     })
     .then(function(){ btn.disabled = false; btn.textContent = original; });
+}
+/* v14: 팀 채팅 내역 전체를 CSV로 받기 (관리자 전용 · UTF-8 BOM · KST) */
+function chatCsvCell(value){
+  var text = String(value == null ? '' : value);
+  return '"' + text.replace(/"/g, '""') + '"';   /* 쉼표·줄바꿈은 따옴표로 감싸고, 큰따옴표는 두 번 */
+}
+/* at(ms) → 'YYYY-MM-DD HH:mm:ss' KST — 기기 시간대와 무관하게 UTC+9로 계산 */
+function chatCsvKst(at){
+  var t = Number(at);
+  if (!isFinite(t) || t <= 0) return '';
+  var d = new Date(t + 9 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + chatCsvTwo(d.getUTCMonth() + 1) + '-' + chatCsvTwo(d.getUTCDate()) + ' ' +
+    chatCsvTwo(d.getUTCHours()) + ':' + chatCsvTwo(d.getUTCMinutes()) + ':' + chatCsvTwo(d.getUTCSeconds());
+}
+function chatCsvTwo(n){ return (n < 10 ? '0' : '') + n; }
+function chatCsvTodayKst(){
+  var d = new Date(Date.now() + 9 * 60 * 60 * 1000);
+  return d.getUTCFullYear() + '-' + chatCsvTwo(d.getUTCMonth() + 1) + '-' + chatCsvTwo(d.getUTCDate());
+}
+function downloadChatCsv(){
+  var acct = getAcct();
+  if (!acct || !acctIsAdmin(acct)) { toast('관리자만 다운로드할 수 있습니다.'); return; }
+  var btn = $('btnChatCsv');
+  if (btn && btn.disabled) return;
+  var original = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '다운로드 준비 중…'; }
+  function restore(){ if (btn) { btn.disabled = false; btn.textContent = original; } }
+  if (!collabInit() || !collab.db) { restore(); toast('채팅 DB에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); return; }
+  collab.db.ref('chat/messages').once('value')
+    .then(function(snap){
+      var current = getAcct();
+      if (!current || !acctIsAdmin(current) || current.name !== acct.name || current.cred !== acct.cred) { restore(); return; }
+      var val = snap.val() || {};
+      var list = [];
+      Object.keys(val).forEach(function(key, idx){
+        var m = val[key];
+        if (!m || typeof m !== 'object') return;
+        list.push({
+          idx: idx, name: String(m.name == null ? '직원' : m.name),
+          admin: m.admin === true, text: String(m.text == null ? '' : m.text), at: Number(m.at) || 0
+        });
+      });
+      list.sort(function(x, y){ return (x.at - y.at) || (x.idx - y.idx); });
+      if (!list.length) { restore(); toast('저장된 채팅 내역이 없습니다.'); return; }
+      var lines = [['시각', '이름', '구분', '내용'].map(chatCsvCell).join(',')];
+      list.forEach(function(m){
+        lines.push([chatCsvKst(m.at), m.name, m.admin ? '관리자' : '직원', m.text].map(chatCsvCell).join(','));
+      });
+      var csv = '\uFEFF' + lines.join('\r\n') + '\r\n';   /* BOM: 윈도우 엑셀 한글 깨짐 방지 */
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var objectUrl = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'made-team-chat-' + chatCsvTodayKst() + '.csv';
+      link.style.display = 'none';
+      try {
+        document.body.appendChild(link);
+        link.click();
+        toast('채팅 내역 ' + list.length.toLocaleString('ko-KR') + '건 다운로드를 요청했습니다');
+      } finally {
+        link.remove();
+        setTimeout(function(){ URL.revokeObjectURL(objectUrl); }, 30000);
+        restore();
+      }
+    })
+    .catch(function(e){
+      restore();
+      toast('다운로드 오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
 }
 /** 로그인한 직원이 이 매물에 손댈 수 있는지 */
 function canAct(it){
