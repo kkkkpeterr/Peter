@@ -629,6 +629,8 @@
     background:#DC2626;border:2px solid #fff;color:#fff;font-size:11px;font-weight:800;font-style:normal;
     line-height:16px;text-align:center}
   #clBackdrop{position:fixed;inset:0;z-index:95;background:rgba(16,26,38,.45)}
+  /* 좁은 화면에서 플로팅 버튼이 마지막 카드를 가리지 않게 */
+  body.collab-on{padding-bottom:96px}
 
   /* 넓은 화면: 현황판 옆 고정 사이드 패널 */
   @media (min-width:1024px){
@@ -3154,8 +3156,8 @@ var SID_KEY = 'mb.rt.sid.v1';
 var collab = {
   inited: false, db: null, sid: '', name: '', admin: false, device: 'PC',
   presRef: null, connRef: null, usersRef: null, chatRef: null, chatSendRef: null,
-  onConn: null, onUsers: null, onChatAdd: null, onChatRemove: null,
-  users: [], msgs: [], unread: 0, open: false
+  onConn: null, onUsers: null, onChatAdd: null, onChatRemove: null, onChatValue: null,
+  users: [], msgs: [], unread: 0, open: false, replaying: true
 };
 
 /* Firebase 키 금지문자(. # $ [ ] /) 치환 */
@@ -3244,6 +3246,9 @@ function collabStart(a){
   collab.chatSendRef = db.ref('chat/messages');
   collab.onChatAdd = collab.chatRef.on('child_added', function(snap){ collabAddMsg(snap.key, snap.val()); });
   collab.onChatRemove = collab.chatRef.on('child_removed', function(snap){ collabDelMsg(snap.key); });
+  /* 처음 받아온 지난 메시지는 '안 읽은 메시지'로 치지 않는다 — 첫 value 이벤트 뒤 해제 */
+  collab.replaying = true;
+  collab.onChatValue = collab.chatRef.on('value', function(){ collab.replaying = false; });
 
   collabShow(true);
   collabRenderChat();
@@ -3257,8 +3262,9 @@ function collabStop(){
   try { if (collab.usersRef && collab.onUsers) collab.usersRef.off('value', collab.onUsers); } catch (e) {}
   try { if (collab.chatRef && collab.onChatAdd) collab.chatRef.off('child_added', collab.onChatAdd); } catch (e) {}
   try { if (collab.chatRef && collab.onChatRemove) collab.chatRef.off('child_removed', collab.onChatRemove); } catch (e) {}
+  try { if (collab.chatRef && collab.onChatValue) collab.chatRef.off('value', collab.onChatValue); } catch (e) {}
   collab.presRef = collab.connRef = collab.usersRef = collab.chatRef = collab.chatSendRef = null;
-  collab.onConn = collab.onUsers = collab.onChatAdd = collab.onChatRemove = null;
+  collab.onConn = collab.onUsers = collab.onChatAdd = collab.onChatRemove = collab.onChatValue = null;
   collab.name = '';
   collab.users = []; collab.msgs = []; collab.unread = 0;
   if ($('clUsers')) $('clUsers').innerHTML = '';
@@ -3359,7 +3365,7 @@ function collabAddMsg(key, m){
   var mine = msg.name === collab.name;
   var visible = collabWide() || collab.open;
   if (visible && (nearBottom || mine)) box.scrollTop = box.scrollHeight;
-  if (!mine && !visible) { collab.unread++; collabBadge(); }
+  if (!mine && !visible && !collab.replaying) { collab.unread++; collabBadge(); }
 }
 function collabDelMsg(key){
   collab.msgs = collab.msgs.filter(function(m){ return m.key !== key; });
