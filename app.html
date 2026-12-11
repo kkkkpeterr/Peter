@@ -1379,7 +1379,7 @@ function initIdleWatch(){
   });
   setInterval(checkIdle, 15000);
   document.addEventListener('visibilitychange', function(){
-    if (document.visibilityState === 'visible') checkIdle();
+    if (document.visibilityState === 'visible') { checkIdle(); try { collabTouchPresence(); } catch (e) {} }
   });
   window.addEventListener('focus', function(){ checkIdle(); });
 }
@@ -3157,7 +3157,7 @@ var collab = {
   inited: false, db: null, sid: '', name: '', admin: false, device: 'PC',
   presRef: null, connRef: null, usersRef: null, chatRef: null, chatSendRef: null,
   onConn: null, onUsers: null, onChatAdd: null, onChatRemove: null, onChatValue: null,
-  users: [], msgs: [], unread: 0, open: false, replaying: true
+  users: [], msgs: [], unread: 0, open: false, replaying: true, presTimer: null
 };
 
 /* Firebase 키 금지문자(. # $ [ ] /) 치환 */
@@ -3231,12 +3231,7 @@ function collabStart(a){
     var ref = collab.presRef;
     if (!ref) return;
     ref.onDisconnect().remove();
-    ref.set({
-      name: collab.name,
-      admin: !!collab.admin,
-      device: collab.device,
-      at: window.firebase.database.ServerValue.TIMESTAMP
-    });
+    collabTouchPresence();
   });
 
   collab.usersRef = db.ref('presence');
@@ -3252,8 +3247,23 @@ function collabStart(a){
 
   collabShow(true);
   collabRenderChat();
+  /* 1분마다 내 접속 표시를 다시 쓴다 — 끊겼다 붙은 경우에도 목록이 바로 맞춰진다 (아주 가벼운 쓰기) */
+  if (collab.presTimer) clearInterval(collab.presTimer);
+  collab.presTimer = setInterval(collabTouchPresence, 60000);
+}
+function collabTouchPresence(){
+  if (!collab.presRef || !collab.name || !(window.firebase && window.firebase.database)) return;
+  try {
+    collab.presRef.set({
+      name: collab.name,
+      admin: !!collab.admin,
+      device: collab.device,
+      at: window.firebase.database.ServerValue.TIMESTAMP
+    });
+  } catch (e) {}
 }
 function collabStop(){
+  if (collab.presTimer) { clearInterval(collab.presTimer); collab.presTimer = null; }
   if (collab.presRef) {
     try { collab.presRef.onDisconnect().cancel(); } catch (e) {}
     try { collab.presRef.remove(); } catch (e) {}
