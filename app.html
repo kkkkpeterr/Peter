@@ -220,6 +220,23 @@
   .cardwarn{display:none;margin-top:10px;padding:11px 13px;border:1.5px solid #F2A33A;background:#FFF4E3;border-radius:12px;color:#8A4B00;font-size:13px;font-weight:800;line-height:1.45;word-break:keep-all}
   .cardwarn.on{display:block}
 
+  /* 📄 건축물대장 첨부 (새 매물 접수 · 카드) */
+  .uploadbtn.docbtn{border-color:#CBD9EA;background:#F7FAFE;color:#2F4A66}
+  .uploadbtn.docbtn.on{border-color:#A9DCC4;background:#F1FBF5;color:#15803D}
+  .doclist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .doclist:empty{display:none}
+  .docitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:13px;background:#F8FAFC;text-align:left}
+  .docitem .dico{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:#EAF1F9;font-size:18px;line-height:1}
+  .docitem .dthumb{flex:0 0 auto;display:block;width:36px;height:36px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+  .docitem .dinfo{flex:1;min-width:0}
+  .docitem .dname{display:block;font-size:13.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .docitem .dmeta{display:block;margin-top:1px;font-size:11.5px;font-weight:700;color:#6B7785}
+  .docitem .ddel{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:50%;background:#E9EEF4;color:#54616E;font-size:16px;font-weight:800;line-height:1;cursor:pointer}
+  .docitem .ddel:active{background:#DCE4EC}
+  .docline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+  .docline .doclink{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:30px;padding:0 10px;border-radius:9px;border:1px solid #D7E7DA;background:#F3FBF5;color:#15803D;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .docline .docmore{font-size:12px;font-weight:800;color:#6B7785}
+
   /* 접수 완료: 방금 만든 사진 폴더로 바로 이동 */
   #done{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(16,26,38,.55)}
   #done.show{display:flex}
@@ -792,7 +809,19 @@
       <div class="ptxt" id="uplProgText">사진 업로드 중…</div>
       <div class="bar"><i id="uplBar"></i></div>
     </div>
-    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 사진 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
+    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 파일 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
+  </div>
+
+  <div class="group">
+    <div class="label">📄 건축물대장 첨부 <span class="opt">(선택 · PDF/사진)</span></div>
+    <input class="fileinput" type="file" id="fDocs" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocs()" aria-label="건축물대장 첨부">
+    <label class="pickbox" for="fDocs">
+      <span class="pico">＋</span>
+      <span>건축물대장 고르기</span>
+      <span class="cnt" id="docCount"></span>
+    </label>
+    <div class="doclist" id="docList"></div>
+    <div class="hint" id="docHint">건축물대장 PDF나 사진을 고르면 접수와 함께 매물 폴더에 ‘건축물대장_원본파일명’으로 저장됩니다. (한 파일 8MB까지 · 최대 5개)</div>
   </div>
 
   <div class="group">
@@ -1013,6 +1042,7 @@
 
 <div id="toast"></div>
 <input class="fileinput" type="file" id="pickUpload" accept="image/*" multiple onchange="onPickUpload()" aria-label="매물 사진 올리기">
+<input class="fileinput" type="file" id="pickDoc" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocFiles()" aria-label="건축물대장 올리기">
 
 <!-- v14: Firebase Realtime Database (compat SDK) — defer로 받아 앱 로딩을 막지 않는다 -->
 <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1027,7 +1057,7 @@ var BIO_KEY = 'mb.bio.v1';           /* localStorage — 이 기기의 생체인
 var LAST_KEY = 'mb.lastActive.v1';
 var IDLE_MS = 10 * 60 * 1000;        /* 10분 미사용 자동 잠금 */
 var bioAvail = null;
-var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '', dealFilter: '전체' };
+var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '', dealFilter: '전체', docs: {} };
 var form = { staff: '', deal: '', rentType: '' };
 var login = { name: '' };
 
@@ -1069,7 +1099,7 @@ function norm(s){ return String(s == null ? '' : s).replace(/[\s\u00a0]/g, '').t
 /* 사진 업로드가 진행 중일 때만 앱(창) 닫기 경고를 띄운다 */
 window.addEventListener('beforeunload', function(e){
   if (!state.uploading) return undefined;
-  var msg = '사진 업로드가 끝나지 않았습니다. 지금 앱(창)을 닫으면 업로드가 중단됩니다.';
+  var msg = '업로드가 끝나지 않았습니다. 지금 앱(창)을 닫으면 업로드가 중단됩니다.';
   try { e.preventDefault(); } catch (err) {}
   e.returnValue = msg;
   return msg;
@@ -1542,6 +1572,7 @@ function doLogout(){
   resetAccessLog();
   closeLogin();
   state.items = [];
+  state.docs = {};
   $('cards').innerHTML = '';
   $('gateName').value = '';
   $('gatePin').value = '';
@@ -2165,6 +2196,17 @@ function renderCards(){
     var upWarn = (!locked && it.folderId)
       ? '<div class="cardwarn" id="upwarn' + it.row + '" role="alert">⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요</div>' : '';
 
+    /* 📄 건축물대장 — 카드에서 바로 첨부, 이미 있으면 '첨부됨' 표시와 파일 링크 */
+    var docInfo = docInfoOf(it);
+    var docBtn = (!locked && it.folderId)
+      ? '<button class="uploadbtn docbtn' + (docInfo ? ' on' : '') + '" id="docbtn' + it.row + '" onclick="openDocUpload(' + it.row + ')">' +
+        (docInfo ? '📄 건축물대장 첨부됨' : '📄 대장 첨부') + '</button>' : '';
+    var docLine = (docInfo && docInfo.files && docInfo.files.length)
+      ? '<div class="docline">' + docInfo.files.slice(0, 2).map(function(f){
+          return '<a class="doclink" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 ' + esc(f.name) + '</a>';
+        }).join('') + (docInfo.count > 2 ? '<span class="docmore">외 ' + (docInfo.count - 2) + '건</span>' : '') + '</div>'
+      : '';
+
     var note = it.revision
       ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
 
@@ -2189,6 +2231,8 @@ function renderCards(){
         '</div>' +
         upBtn +
         upWarn +
+        docBtn +
+        docLine +
         (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
         note +
         '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
@@ -2370,14 +2414,14 @@ function clearPicked(){
   picked = [];
   renderThumbs();
 }
-function setUplProgress(done, total){
+function setUplProgress(done, total, label){
   var box = $('uplProg');
   if (!box) return;
   state.uploading = true;
   box.classList.add('on');
   var warn = $('uplWarn');
   if (warn) warn.classList.add('on');
-  $('uplProgText').textContent = '사진 업로드 중 (' + done + '/' + total + ')…';
+  $('uplProgText').textContent = (label || '사진') + ' 업로드 중 (' + done + '/' + total + ')…';
   $('uplBar').style.width = Math.round(Math.min(1, total ? done / total : 0) * 100) + '%';
 }
 function hideUplProgress(){
@@ -2515,6 +2559,211 @@ function onPickUpload(){
     if (btn) { btn.disabled = false; btn.textContent = '📤 사진 올리기'; }
     if (cardWarn) cardWarn.classList.remove('on');
     toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+  });
+}
+
+/* ---------- 📄 건축물대장 첨부 (PDF·사진 → 드라이브 매물 폴더)
+ * 현장 사진(📷)과 섞이지 않게 서버가 파일명 앞에 '건축물대장_'을 붙여 저장한다.
+ * PDF는 그대로, 사진도 원본 그대로 올린다(대장 글씨가 흐려지지 않도록 축소하지 않음). */
+var MAX_DOC_PICK = 5;
+var MAX_DOC_FILE = 8 * 1024 * 1024;    /* 한 파일 8MB까지 */
+var DOC_HINT_DEFAULT = '건축물대장 PDF나 사진을 고르면 접수와 함께 매물 폴더에 ‘건축물대장_원본파일명’으로 저장됩니다. (한 파일 8MB까지 · 최대 5개)';
+var docPicked = [];      /* [{ file, url }] 신규 접수에서 고른 건축물대장 */
+var docCtx = null;       /* 카드에서 대장 첨부를 누른 매물 */
+
+function isPdfFile(f){
+  if (!f) return false;
+  return /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '');
+}
+function docKindOk(f){
+  return isPdfFile(f) || /^image\//i.test(f.type || '');
+}
+function fmtDocName(f){ return (f && f.name) || '건축물대장'; }
+function docInfoOf(it){
+  if (!it || !it.folderId || !state.docs) return null;
+  var d = state.docs[it.folderId];
+  return (d && d.count) ? d : null;
+}
+
+function renderDocList(){
+  var box = $('docList');
+  if (box) {
+    box.innerHTML = docPicked.map(function(p, i){
+      var pdf = isPdfFile(p.file);
+      var ico = pdf ? '<span class="dico">📄</span>' : '<img class="dthumb" src="' + p.url + '" alt="">';
+      return '<div class="docitem">' + ico +
+        '<span class="dinfo"><span class="dname">' + esc(fmtDocName(p.file)) + '</span>' +
+        '<span class="dmeta">' + (pdf ? 'PDF' : '사진') + ' · ' + fmtSize(p.file.size) + '</span></span>' +
+        '<button class="ddel" type="button" aria-label="이 파일 빼기" onclick="removeDoc(' + i + ')">×</button></div>';
+    }).join('');
+  }
+  var cnt = $('docCount');
+  if (cnt) cnt.textContent = docPicked.length ? docPicked.length + '개' : '';
+  var hint = $('docHint');
+  if (hint) hint.textContent = docPicked.length
+    ? docPicked.length + '개 골랐어요. 접수하면 매물 폴더에 ‘건축물대장_원본파일명’으로 저장됩니다.'
+    : DOC_HINT_DEFAULT;
+}
+function onPickDocs(){
+  var el = $('fDocs');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  if (!files.length) return;
+  var room = MAX_DOC_PICK - docPicked.length;
+  if (room <= 0) { toast('건축물대장은 ' + MAX_DOC_PICK + '개까지 올릴 수 있어요'); return; }
+  var bad = 0, big = 0;
+  files.slice(0, room).forEach(function(f){
+    if (!docKindOk(f)) { bad++; return; }
+    if (f.size > MAX_DOC_FILE) { big++; return; }
+    docPicked.push({ file: f, url: isPdfFile(f) ? '' : URL.createObjectURL(f) });
+  });
+  if (files.length > room) toast('건축물대장은 ' + MAX_DOC_PICK + '개까지라 앞의 ' + room + '개만 담았어요');
+  else if (bad) toast('PDF·사진이 아닌 파일 ' + bad + '개는 뺐어요');
+  else if (big) toast('8MB가 넘는 파일 ' + big + '개는 뺐어요');
+  renderDocList();
+}
+function removeDoc(i){
+  var p = docPicked[i];
+  if (!p) return;
+  if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) {} }
+  docPicked.splice(i, 1);
+  renderDocList();
+}
+function clearDocs(){
+  docPicked.forEach(function(p){ if (p.url) { try { URL.revokeObjectURL(p.url); } catch (e) {} } });
+  docPicked = [];
+  renderDocList();
+}
+function pickedDocFiles(){ return docPicked.map(function(p){ return p.file; }); }
+
+/** 대장 파일 1개를 올릴 형태로 읽기 — 축소·변환 없이 원본 바이트 그대로 */
+function prepareDoc(file){
+  return readAsDataURL(file).then(function(d){
+    var pdf = isPdfFile(file);
+    return {
+      name: file.name || (pdf ? 'building.pdf' : 'building.jpg'),
+      mime: pdf ? 'application/pdf' : (file.type || 'image/jpeg'),
+      b64: b64Of(d)
+    };
+  });
+}
+/** 대장 파일들을 1개씩 차례대로 업로드 — { total, done, failed:[{name,error}], names:[] } */
+function uploadDocList(folderId, files, onStep){
+  var acct = getAcct();
+  var sum = { total: files.length, done: 0, failed: [], names: [] };
+  var chain = Promise.resolve();
+  files.forEach(function(file, i){
+    chain = chain.then(function(){
+      if (onStep) onStep(i, files.length);
+      return prepareDoc(file).then(function(prep){
+        return callApi('uploadBuildingDoc', [folderId, prep.name, prep.mime, prep.b64, acct.name, acct.cred]);
+      });
+    }).then(function(res){
+      if (!res || !res.ok) throw new Error((res && res.error) || '업로드하지 못했습니다');
+      sum.done++;
+      sum.names.push(res.fileName || '');
+    }).catch(function(e){
+      sum.failed.push({ name: file.name || '건축물대장', error: (e && e.message) ? e.message : '업로드하지 못했습니다' });
+    });
+  });
+  return chain.then(function(){ return sum; });
+}
+/* 카드의 📄 대장 첨부 */
+function openDocUpload(row){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var it = itemByRow(row);
+  if (!it) return;
+  if (canAct(it) === false) { toast('본인 담당 매물만 건축물대장을 올릴 수 있습니다'); return; }
+  if (!it.folderId) { toast('이 매물에는 사진 폴더가 연결되어 있지 않습니다'); return; }
+  docCtx = it;
+  var el = $('pickDoc');
+  el.value = '';
+  el.click();
+}
+function onPickDocFiles(){
+  var el = $('pickDoc');
+  var files = Array.prototype.slice.call((el && el.files) || []);
+  if (el) el.value = '';
+  var it = docCtx;
+  docCtx = null;
+  if (!it || !files.length) return;
+  var acct = getAcct();
+  if (!acct) { openLogin('이 작업은 직원 확인이 필요합니다.'); return; }
+  var bad = 0, big = 0;
+  var ok = [];
+  files.forEach(function(f){
+    if (!docKindOk(f)) { bad++; return; }
+    if (f.size > MAX_DOC_FILE) { big++; return; }
+    ok.push(f);
+  });
+  if (!ok.length) {
+    toast(bad ? 'PDF·사진 파일만 올릴 수 있어요' : '8MB가 넘는 파일은 올릴 수 없어요');
+    return;
+  }
+  if (bad) toast('PDF·사진이 아닌 파일 ' + bad + '개는 뺐어요');
+  else if (big) toast('8MB가 넘는 파일 ' + big + '개는 뺐어요');
+  if (ok.length > MAX_DOC_PICK) { ok = ok.slice(0, MAX_DOC_PICK); toast('대장은 한 번에 ' + MAX_DOC_PICK + '개까지예요'); }
+  var btn = $('docbtn' + it.row);
+  if (btn) { btn.disabled = true; btn.textContent = '📄 올리는 중 (1/' + ok.length + ')…'; }
+  state.busy = true;
+  state.uploading = true;
+  var cardWarn = $('upwarn' + it.row);
+  if (cardWarn) { cardWarn.textContent = '⚠️ 건축물대장 업로드 중… 완료될 때까지 앱을 닫지 마세요'; cardWarn.classList.add('on'); }
+  toast('⚠️ 건축물대장 업로드 중… 완료될 때까지 앱을 닫지 마세요');
+  uploadDocList(it.folderId, ok, function(i, n){
+    if (btn) btn.textContent = '📄 올리는 중 (' + (i + 1) + '/' + n + ')…';
+    toast('⚠️ 건축물대장 업로드 중 (' + (i + 1) + '/' + n + ')…');
+  }).then(function(sum){
+    state.busy = false;
+    state.uploading = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📄 대장 첨부'; }
+    if (cardWarn) { cardWarn.classList.remove('on'); cardWarn.textContent = '⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요'; }
+    if (sum.done && !sum.failed.length) {
+      toast('📄 건축물대장 ' + sum.done + '건 첨부 완료 · 매물 폴더에 저장했어요');
+    } else if (sum.done) {
+      toast('📄 ' + sum.done + '건 완료 · ' + sum.failed.length + '건 실패 (' + (sum.failed[0] ? sum.failed[0].error : '') + ')');
+    } else {
+      toast('건축물대장을 올리지 못했습니다: ' + (sum.failed[0] ? sum.failed[0].error : '다시 시도해 주세요'));
+    }
+    loadListings();
+  }).catch(function(e){
+    state.busy = false;
+    state.uploading = false;
+    if (btn) { btn.disabled = false; btn.textContent = '📄 대장 첨부'; }
+    if (cardWarn) { cardWarn.classList.remove('on'); cardWarn.textContent = '⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요'; }
+    toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+  });
+}
+
+/* 카드에 이미 올린 대장이 있는지 서버에 한 번에 묻는다 (없거나 실패하면 조용히 넘어감) */
+function loadDocs(){
+  var a = getAcct();
+  if (!a) { state.docs = {}; return; }
+  var ids = [], seen = {};
+  (state.items || []).forEach(function(it){
+    if (it && it.folderId && !seen[it.folderId]) { seen[it.folderId] = 1; ids.push(it.folderId); }
+  });
+  if (!ids.length) { state.docs = {}; return; }
+  var acctName = a.name, acctCred = a.cred;
+  callApi('getListingDocs', [acctName, acctCred, ids]).then(function(res){
+    var cur = getAcct();
+    if (!cur || cur.name !== acctName) return;   /* 그 사이 로그아웃·계정 변경 */
+    if (res && res.ok) {
+      state.docs = res.docs || {};
+      if (!$('viewBoard').classList.contains('hide') && !document.querySelector('.revbox.open')) renderCards();
+      else applyDocState();
+    }
+  }).catch(function(){ /* 서버가 아직 getListingDocs를 모르면 표시만 생략 */ });
+}
+/* 카드의 대장 버튼 상태만 갱신 (화면 전체를 다시 그리지 않는다) */
+function applyDocState(){
+  (state.items || []).forEach(function(it){
+    var btn = $('docbtn' + it.row);
+    if (!btn) return;
+    var info = docInfoOf(it);
+    btn.classList.toggle('on', !!info);
+    btn.textContent = info ? '📄 건축물대장 첨부됨' : '📄 대장 첨부';
   });
 }
 
@@ -2701,6 +2950,7 @@ function submitListing(){
   state.busy = true;
   btn.disabled = true; btn.textContent = '접수 중…';
   var files = pickedFiles();
+  var docs = pickedDocFiles();
   callApi('createListing', [payload])
     .then(function(res){
       if (!res || !res.ok) {
@@ -2709,16 +2959,38 @@ function submitListing(){
         toast((res && res.error) || '접수하지 못했습니다');
         return null;
       }
-      if (!files.length) return { res: res, sum: null };
+      if (!files.length && !docs.length) return { res: res, sum: null, docSum: null };
       if (!res.folderId) {
-        return { res: res, sum: { total: files.length, done: 0, names: [],
-          failed: files.map(function(f){ return { name: f.name || '사진', error: '사진 폴더가 없습니다' }; }) } };
+        return {
+          res: res,
+          sum: files.length ? { total: files.length, done: 0, names: [],
+            failed: files.map(function(f){ return { name: f.name || '사진', error: '사진 폴더가 없습니다' }; }) } : null,
+          docSum: docs.length ? { total: docs.length, done: 0, names: [],
+            failed: docs.map(function(f){ return { name: f.name || '건축물대장', error: '사진 폴더가 없습니다' }; }) } : null
+        };
       }
-      setUplProgress(1, files.length);
-      return uploadPhotoList(res.folderId, files, function(i, n){
-        btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
-        setUplProgress(i + 1, n);
-      }).then(function(sum){ return { res: res, sum: sum }; });
+      /* 사진 → 건축물대장 순서로 하나씩 올린다 (중간에 앱을 닫으면 beforeunload가 알린다) */
+      var photoSum = null, docSum = null;
+      var chain = Promise.resolve();
+      if (files.length) {
+        chain = chain.then(function(){
+          setUplProgress(1, files.length, '사진');
+          return uploadPhotoList(res.folderId, files, function(i, n){
+            btn.textContent = '사진 업로드 중 (' + (i + 1) + '/' + n + ')…';
+            setUplProgress(i + 1, n, '사진');
+          }).then(function(sum){ photoSum = sum; });
+        });
+      }
+      if (docs.length) {
+        chain = chain.then(function(){
+          if (!files.length) setUplProgress(1, docs.length, '건축물대장');
+          return uploadDocList(res.folderId, docs, function(i, n){
+            btn.textContent = '건축물대장 업로드 중 (' + (i + 1) + '/' + n + ')…';
+            setUplProgress(i + 1, n, '건축물대장');
+          }).then(function(sum){ docSum = sum; });
+        });
+      }
+      return chain.then(function(){ return { res: res, sum: photoSum, docSum: docSum }; });
     })
     .then(function(out){
       if (!out) return;
@@ -2726,8 +2998,8 @@ function submitListing(){
       btn.disabled = false; btn.textContent = '접수 완료';
       hideUplProgress();
       resetForm();
-      if (out.res.folderUrl || out.res.folderError || out.sum) {
-        showDone(out.res, out.sum);
+      if (out.res.folderUrl || out.res.folderError || out.sum || out.docSum) {
+        showDone(out.res, out.sum, out.docSum);
       } else {
         toast('접수했습니다 · ' + (out.res.code ? out.res.code + ' ' : '') + out.res.addr);
         switchTab('board');
@@ -2756,12 +3028,13 @@ function resetForm(){
   }
   $('fLaw').checked = false;
   clearPicked();
+  clearDocs();
   hideUplProgress();
   renderFormChips();
 }
 
 /* ---------- 접수 완료 모달 ---------- */
-function showDone(res, sum){
+function showDone(res, sum, docSum){
   var who = [];
   if (res.staff) who.push(res.staff);
   who.push((res.code ? res.code + ' ' : '') + (res.addr || ''));
@@ -2769,19 +3042,40 @@ function showDone(res, sum){
 
   var ok = sum ? sum.done : 0;
   var fail = sum ? sum.failed.length : 0;
+  var docOk = docSum ? docSum.done : 0;
+  var docFail = docSum ? docSum.failed.length : 0;
   var ph = $('donePhotos');
   var desc = $('doneDesc');
-  if (sum) {
+  if (sum || docSum) {
+    var lines = [];
+    var firstFail = '';
+    if (sum) {
+      lines.push((ok ? '📷 ' + ok + '장 업로드 완료' : '📷 사진 업로드 실패') + (fail ? ' · ' + fail + '장 실패' : ''));
+      if (fail && sum.failed[0]) {
+        firstFail = sum.failed[0].name + ' — ' + sum.failed[0].error + (fail > 1 ? ' 외 ' + (fail - 1) + '장' : '');
+      }
+    }
+    if (docSum) {
+      lines.push((docOk ? '📄 건축물대장 ' + docOk + '건 첨부 완료' : '📄 건축물대장 첨부 실패') + (docFail ? ' · ' + docFail + '건 실패' : ''));
+      if (docFail && docSum.failed[0] && !firstFail) {
+        firstFail = docSum.failed[0].name + ' — ' + docSum.failed[0].error + (docFail > 1 ? ' 외 ' + (docFail - 1) + '건' : '');
+      }
+    }
     ph.classList.remove('hide');
-    ph.classList.toggle('part', fail > 0);
-    ph.innerHTML = (ok ? '📷 ' + ok + '장 업로드 완료' : '📷 사진 업로드 실패') +
-      (fail ? ' · ' + fail + '장 실패' : '') +
-      (fail ? '<span class="fails">' + esc(sum.failed[0].name + ' — ' + sum.failed[0].error) + (fail > 1 ? ' 외 ' + (fail - 1) + '장' : '') + '</span>' : '');
-    desc.innerHTML = ok
-      ? '매물 사진 ' + ok + '장을 사진 폴더에 올렸습니다.' +
-        (fail ? '<br>일부 사진은 올리지 못했어요. 매물 카드의 📷 사진 폴더에서 직접 올려 주세요.'
-              : '<br>더 올릴 사진이 있으면 매물 카드의 📷 사진 폴더에서 올릴 수 있습니다.')
-      : '사진을 올리지 못했습니다. 아래 버튼으로 사진 폴더에서 직접 올려 주세요.';
+    ph.classList.toggle('part', (fail + docFail) > 0);
+    ph.innerHTML = lines.join('<br>') +
+      (firstFail ? '<span class="fails">' + esc(firstFail) + '</span>' : '');
+    if (ok || docOk) {
+      var bits = [];
+      if (ok) bits.push('매물 사진 ' + ok + '장');
+      if (docOk) bits.push('건축물대장 ' + docOk + '건');
+      desc.innerHTML = bits.join(', ') + '을 사진 폴더에 올렸습니다.' +
+        ((fail + docFail)
+          ? '<br>일부 파일은 올리지 못했어요. 현황판 카드에서 다시 올려 주세요.'
+          : '<br>더 올릴 사진은 현황판 카드의 📷 사진 폴더, 건축물대장은 📄 대장 첨부에서 올릴 수 있습니다.');
+    } else {
+      desc.innerHTML = '파일을 올리지 못했습니다. 아래 버튼으로 사진 폴더에서 직접 올려 주세요.';
+    }
   } else {
     ph.classList.add('hide');
     desc.innerHTML = '매물 사진 폴더를 만들어 두었습니다.<br>아래 버튼으로 바로 사진을 올려 주세요.';
@@ -2833,6 +3127,7 @@ function loadListings(){
         setAcct({ name: curAcct.name, cred: curAcct.cred, email: res.myEmail });
       }
       renderStats(); renderStaffChips(); renderAcct(); renderLoginStaff(); renderFormChips(); renderCards();
+      loadDocs();
     })
     .catch(function(e){
       $('cards').innerHTML = '<div class="empty">목록을 불러오지 못했습니다.<br>' + esc(e && e.message) + '</div>';
