@@ -2094,7 +2094,16 @@ function pickStaff(s){
 function clearSearch(){
   $('q').value = ''; state.q = '';
   $('qClear').classList.remove('on');
+  clearTimeout(searchT); searchT = null;
   renderCards();
+}
+
+/* v16: 검색은 150ms 디바운스 — 한 글자마다 카드 전체를 다시 만들지 않는다.
+ * 한글 조합 중(compositionend)에도 마지막 입력 뒤 한 번만 그린다. */
+var searchT = null;
+function scheduleSearchRender(delay){
+  clearTimeout(searchT);
+  searchT = setTimeout(function(){ searchT = null; renderCards(); }, delay == null ? 150 : delay);
 }
 
 /* ---------- v13: 현황판 거래구분 필터 ---------- */
@@ -2142,108 +2151,116 @@ function renderCards(){
     box.innerHTML = '<div class="empty">' + esc(message) + '</div>';
     return;
   }
-  box.innerHTML = items.map(function(it){
-    var isRent = (it.deal || '').indexOf('임대') >= 0;
-    var dealCls = isRent ? 'badge deal-rent' : 'badge deal-sale';
-    var stage = stageOf(it);
-    var allow = canAct(it);   /* true / false(잠금) / null(로그인 필요) */
-    var locked = (allow === false);
-    var acct = getAcct();
-    var cardRow = Number(it.row);
-    var cardRowOK = Number.isSafeInteger(cardRow) && cardRow >= 3;
-    /* v11: 완성본은 담당자 본인·관리자만 — 앱 안 미리보기(또는 드라이브 링크) */
-    var canPreview = (allow === true) && !!it.link;
-    var linkBtn = it.link
-      ? (canPreview
-          ? '<button type="button" class="btn btn-done-on" onclick="openPreview(' + cardRow + ')">' + ICO_FOLDER + '완성본</button>'
-          : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
-      : '<button type="button" class="btn btn-done-off" disabled aria-disabled="true">' + ICO_FOLDER + '완성본</button>';
+  box.innerHTML = items.map(cardHtml).join('');
+}
 
-    /* v12: 관리자 전용 삭제 — 발행완료·거래완료도 휴지통으로 옮길 수 있다 */
-    var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct))
-      ? '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + cardRow + ',this)">🗑️ 삭제</button>'
-      : '';
+/* 카드 1장의 HTML — 목록 전체를 다시 그리지 않고 그 카드만 갱신할 때도 같은 함수를 쓴다 */
+function cardHtml(it){
+  var isRent = (it.deal || '').indexOf('임대') >= 0;
+  var dealCls = isRent ? 'badge deal-rent' : 'badge deal-sale';
+  var stage = stageOf(it);
+  var allow = canAct(it);   /* true / false(잠금) / null(로그인 필요) */
+  var locked = (allow === false);
+  var acct = getAcct();
+  var cardRow = Number(it.row);
+  var cardRowOK = Number.isSafeInteger(cardRow) && cardRow >= 3;
+  /* v11: 완성본은 담당자 본인·관리자만 — 앱 안 미리보기(또는 드라이브 링크) */
+  var canPreview = (allow === true) && !!it.link;
+  var linkBtn = it.link
+    ? (canPreview
+        ? '<button type="button" class="btn btn-done-on" onclick="openPreview(' + cardRow + ')">' + ICO_FOLDER + '완성본</button>'
+        : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
+    : '<button type="button" class="btn btn-done-off" disabled aria-disabled="true">' + ICO_FOLDER + '완성본</button>';
 
-    /* 단계별 액션: 미승인 → 발행승인 / 승인됨 → 승인취소 / 발행완료 → 거래완료 / 거래완료 → 잠금 */
-    var mainBtn;
-    if (stage === 'closed') {
-      mainBtn = '<button class="btn btn-deal-off" disabled>🤝 거래완료됨</button>';
-    } else if (stage === 'published') {
-      mainBtn = locked
-        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '거래완료</button>'
-        : '<button class="btn btn-deal" onclick="markDealClosed(' + it.row + ')">🤝 거래완료</button>';
-    } else if (it.approved) {
-      mainBtn = locked
-        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '승인취소</button>'
-        : '<button class="btn btn-cancel" onclick="toggleApproval(' + it.row + ', false)">↩️ 승인취소</button>';
-    } else {
-      mainBtn = locked
-        ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '발행승인</button>'
-        : '<button class="btn btn-approve" onclick="toggleApproval(' + it.row + ', true)">' + ICO_CHECK + '발행승인</button>';
-    }
+  /* v12: 관리자 전용 삭제 — 발행완료·거래완료도 휴지통으로 옮길 수 있다 */
+  var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct))
+    ? '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + cardRow + ',this)">🗑️ 삭제</button>'
+    : '';
 
-    var reviseBtn = locked
-      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '수정요청</button>'
-      : '<button class="btn btn-revise" onclick="openRev(' + it.row + ')">✏️ 수정요청</button>';
+  /* 단계별 액션: 미승인 → 발행승인 / 승인됨 → 승인취소 / 발행완료 → 거래완료 / 거래완료 → 잠금 */
+  var mainBtn;
+  if (stage === 'closed') {
+    mainBtn = '<button class="btn btn-deal-off" disabled>🤝 거래완료됨</button>';
+  } else if (stage === 'published') {
+    mainBtn = locked
+      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '거래완료</button>'
+      : '<button class="btn btn-deal" onclick="markDealClosed(' + it.row + ')">🤝 거래완료</button>';
+  } else if (it.approved) {
+    mainBtn = locked
+      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '승인취소</button>'
+      : '<button class="btn btn-cancel" onclick="toggleApproval(' + it.row + ', false)">↩️ 승인취소</button>';
+  } else {
+    mainBtn = locked
+      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '발행승인</button>'
+      : '<button class="btn btn-approve" onclick="toggleApproval(' + it.row + ', true)">' + ICO_CHECK + '발행승인</button>';
+  }
 
-    var lockNote = locked
-      ? '<div class="locknote">🔒 본인 매물만 가능' + (it.staff ? ' · 담당자 ' + esc(it.staff) : '') + '</div>'
-      : '';
+  var reviseBtn = locked
+    ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '수정요청</button>'
+    : '<button class="btn btn-revise" onclick="openRev(' + it.row + ')">✏️ 수정요청</button>';
 
-    /* 📤 사진 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
-    var upBtn = (!locked && it.folderId)
-      ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>' : '';
-    var upWarn = (!locked && it.folderId)
-      ? '<div class="cardwarn" id="upwarn' + it.row + '" role="alert">⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요</div>' : '';
+  var lockNote = locked
+    ? '<div class="locknote">🔒 본인 매물만 가능' + (it.staff ? ' · 담당자 ' + esc(it.staff) : '') + '</div>'
+    : '';
 
-    /* 📄 건축물대장 — 카드에서 바로 첨부, 이미 있으면 '첨부됨' 표시와 파일 링크 */
-    var docInfo = docInfoOf(it);
-    var docBtn = (!locked && it.folderId)
-      ? '<button class="uploadbtn docbtn' + (docInfo ? ' on' : '') + '" id="docbtn' + it.row + '" onclick="openDocUpload(' + it.row + ')">' +
-        (docInfo ? '📄 건축물대장 첨부됨' : '📄 대장 첨부') + '</button>' : '';
-    var docLine = (docInfo && docInfo.files && docInfo.files.length)
-      ? '<div class="docline">' + docInfo.files.slice(0, 2).map(function(f){
-          return '<a class="doclink" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 ' + esc(f.name) + '</a>';
-        }).join('') + (docInfo.count > 2 ? '<span class="docmore">외 ' + (docInfo.count - 2) + '건</span>' : '') + '</div>'
-      : '';
+  /* 📤 사진 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
+  var upBtn = (!locked && it.folderId)
+    ? '<button class="uploadbtn" id="upbtn' + it.row + '" onclick="openUpload(' + it.row + ')">📤 사진 올리기</button>' : '';
+  var upWarn = (!locked && it.folderId)
+    ? '<div class="cardwarn" id="upwarn' + it.row + '" role="alert">⚠️ 사진 업로드 중… 완료될 때까지 앱을 닫지 마세요</div>' : '';
 
-    var note = it.revision
-      ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
+  /* 📄 건축물대장 — 카드에서 바로 첨부, 이미 있으면 '첨부됨' 표시와 파일 링크 */
+  var docInfo = docInfoOf(it);
+  var docBtn = (!locked && it.folderId)
+    ? '<button class="uploadbtn docbtn' + (docInfo ? ' on' : '') + '" id="docbtn' + it.row + '" onclick="openDocUpload(' + it.row + ')">' +
+      (docInfo ? '📄 건축물대장 첨부됨' : '📄 대장 첨부') + '</button>' : '';
+  var docLine = docLineHtml(it);
 
-    var warn = warnInfo(it);
-    var warnBox = warn
-      ? '<div class="warnbox"><span class="wi">⚠️</span><div><b>' + esc(warn.title) + '</b>' + esc(warn.text) + '</div></div>'
-      : '';
+  var note = it.revision
+    ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
 
-    return '' +
-      '<article class="card">' +
-        '<div class="row1">' +
-          '<span class="code">' + esc(it.code || '번호없음') + '</span>' +
-          '<span class="' + dealCls + '">' + esc(it.deal || '구분없음') + '</span>' +
-          '<span class="' + statusClass(it) + '">' + esc(statusText(it)) + '</span>' +
-        '</div>' +
-        '<div class="addr">' + esc(it.addr) + '</div>' +
-        '<div class="price">' + esc(priceText(it)) + '</div>' +
-        warnBox +
-        '<div class="metaline">' +
-          '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
-          (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
-        '</div>' +
-        upBtn +
-        upWarn +
-        docBtn +
-        docLine +
-        (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
-        note +
-        '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
-        lockNote +
-        (locked ? '' :
-          '<div class="revbox" id="rev' + it.row + '">' +
-            '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
-            '<button class="btn" onclick="sendRev(' + it.row + ', this)">수정 요청 보내기</button>' +
-          '</div>') +
-      '</article>';
-  }).join('');
+  var warn = warnInfo(it);
+  var warnBox = warn
+    ? '<div class="warnbox"><span class="wi">⚠️</span><div><b>' + esc(warn.title) + '</b>' + esc(warn.text) + '</div></div>'
+    : '';
+
+  return '' +
+    '<article class="card" data-row="' + esc(String(it.row)) + '">' +
+      '<div class="row1">' +
+        '<span class="code">' + esc(it.code || '번호없음') + '</span>' +
+        '<span class="' + dealCls + '">' + esc(it.deal || '구분없음') + '</span>' +
+        '<span class="' + statusClass(it) + '">' + esc(statusText(it)) + '</span>' +
+      '</div>' +
+      '<div class="addr">' + esc(it.addr) + '</div>' +
+      '<div class="price">' + esc(priceText(it)) + '</div>' +
+      warnBox +
+      '<div class="metaline">' +
+        '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
+        (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
+      '</div>' +
+      upBtn +
+      upWarn +
+      docBtn +
+      docLine +
+      (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
+      note +
+      '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
+      lockNote +
+      (locked ? '' :
+        '<div class="revbox" id="rev' + it.row + '">' +
+          '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
+          '<button class="btn" onclick="sendRev(' + it.row + ', this)">수정 요청 보내기</button>' +
+        '</div>') +
+    '</article>';
+}
+
+/* 카드 1장만 다시 그린다 — 승인·거래완료·수정요청·첨부 완료 때 목록 전체를 갈아엎지 않는다 */
+function updateCard(row){
+  var it = itemByRow(row);
+  if (!it) { renderCards(); return; }
+  var el = document.querySelector('.card[data-row="' + esc(String(row)) + '"]');
+  if (!el) return;            /* 지금 필터에 없는 카드 — 화면에 그릴 것이 없다 */
+  el.outerHTML = cardHtml(it);
 }
 
 function openRev(row){
@@ -2284,7 +2301,7 @@ function toggleApproval(row, approved){
       for (var i = 0; i < state.items.length; i++) {
         if (state.items[i].row === row) state.items[i].approved = approved;
       }
-      renderStats(); renderCards();
+      renderStats(); updateCard(row);
       toast(approved ? '발행 승인했습니다' : '승인을 취소했습니다');
     })
     .catch(function(e){
@@ -2313,7 +2330,7 @@ function markDealClosed(row){
       state.busy = false;
       if (!res || !res.ok) { toast((res && res.error) || '변경하지 못했습니다'); return; }
       it.status = '거래완료';
-      renderStats(); renderCards();
+      renderStats(); updateCard(row);
       toast('거래완료로 바꿨습니다');
     })
     .catch(function(e){
@@ -2342,7 +2359,7 @@ function sendRev(row, btn){
       for (var i = 0; i < state.items.length; i++) {
         if (state.items[i].row === row) state.items[i].revision = text;
       }
-      renderCards();
+      updateCard(row);
       toast('수정 요청을 전달했습니다');
     })
     .catch(function(e){
@@ -2552,7 +2569,7 @@ function onPickUpload(){
     } else {
       toast('사진을 올리지 못했습니다: ' + (sum.failed[0] ? sum.failed[0].error : '다시 시도해 주세요'));
     }
-    loadListings();
+    /* 사진은 배지·승인 같은 시트 값을 바꾸지 않으므로 목록을 통째로 다시 받지 않는다 */
   }).catch(function(e){
     state.busy = false;
     state.uploading = false;
@@ -2583,6 +2600,14 @@ function docInfoOf(it){
   if (!it || !it.folderId || !state.docs) return null;
   var d = state.docs[it.folderId];
   return (d && d.count) ? d : null;
+}
+/* 카드에 붙는 대장 파일 링크 줄 — 카드 전체를 다시 그리지 않고 이 줄만 교체할 수 있게 id를 둔다 */
+function docLineHtml(it){
+  var info = docInfoOf(it);
+  if (!info || !info.files || !info.files.length) return '';
+  return '<div class="docline" id="docline' + it.row + '">' + info.files.slice(0, 2).map(function(f){
+    return '<a class="doclink" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 ' + esc(f.name) + '</a>';
+  }).join('') + (info.count > 2 ? '<span class="docmore">외 ' + (info.count - 2) + '건</span>' : '') + '</div>';
 }
 
 function renderDocList(){
@@ -2726,7 +2751,8 @@ function onPickDocFiles(){
     } else {
       toast('건축물대장을 올리지 못했습니다: ' + (sum.failed[0] ? sum.failed[0].error : '다시 시도해 주세요'));
     }
-    loadListings();
+    /* 이 매물 폴더 하나만 다시 확인해 해당 카드의 대장 버튼·파일 링크만 갱신 */
+    loadDocs([it.folderId]);
   }).catch(function(e){
     state.busy = false;
     state.uploading = false;
@@ -2736,27 +2762,43 @@ function onPickDocFiles(){
   });
 }
 
-/* 카드에 이미 올린 대장이 있는지 서버에 한 번에 묻는다 (없거나 실패하면 조용히 넘어감) */
-function loadDocs(){
+/* 카드에 이미 올린 대장이 있는지 서버에 묻는다 (없거나 실패하면 조용히 넘어감)
+ * folderIds를 넘기면 그 폴더들만 확인하고 해당 카드만 갱신한다(첨부 직후 1장만 갱신용). */
+function loadDocs(folderIds){
   var a = getAcct();
-  if (!a) { state.docs = {}; return; }
+  var only = !!(folderIds && folderIds.length);
+  if (!a) { if (!only) state.docs = {}; return; }
   var ids = [], seen = {};
-  (state.items || []).forEach(function(it){
-    if (it && it.folderId && !seen[it.folderId]) { seen[it.folderId] = 1; ids.push(it.folderId); }
-  });
-  if (!ids.length) { state.docs = {}; return; }
+  if (only) {
+    folderIds.forEach(function(id){ if (id && !seen[id]) { seen[id] = 1; ids.push(id); } });
+  } else {
+    (state.items || []).forEach(function(it){
+      if (it && it.folderId && !seen[it.folderId]) { seen[it.folderId] = 1; ids.push(it.folderId); }
+    });
+  }
+  if (!ids.length) { if (!only) state.docs = {}; return; }
   var acctName = a.name, acctCred = a.cred;
   callApi('getListingDocs', [acctName, acctCred, ids]).then(function(res){
     var cur = getAcct();
     if (!cur || cur.name !== acctName) return;   /* 그 사이 로그아웃·계정 변경 */
     if (res && res.ok) {
-      state.docs = res.docs || {};
-      if (!$('viewBoard').classList.contains('hide') && !document.querySelector('.revbox.open')) renderCards();
-      else applyDocState();
+      var docs = res.docs || {};
+      if (only) {
+        state.docs = state.docs || {};
+        ids.forEach(function(id){
+          var d = docs[id];
+          if (d && d.count) state.docs[id] = d;
+          else delete state.docs[id];
+        });
+      } else {
+        state.docs = docs;
+      }
+      /* 목록을 통째로 다시 그리지 않고 대장 버튼·파일 링크만 갱신 */
+      applyDocState();
     }
   }).catch(function(){ /* 서버가 아직 getListingDocs를 모르면 표시만 생략 */ });
 }
-/* 카드의 대장 버튼 상태만 갱신 (화면 전체를 다시 그리지 않는다) */
+/* 카드의 대장 버튼·파일 링크만 갱신 (화면 전체를 다시 그리지 않는다) */
 function applyDocState(){
   (state.items || []).forEach(function(it){
     var btn = $('docbtn' + it.row);
@@ -2764,6 +2806,11 @@ function applyDocState(){
     var info = docInfoOf(it);
     btn.classList.toggle('on', !!info);
     btn.textContent = info ? '📄 건축물대장 첨부됨' : '📄 대장 첨부';
+    var line = $('docline' + it.row);
+    var html = docLineHtml(it);
+    if (html && line) line.outerHTML = html;
+    else if (html) btn.insertAdjacentHTML('afterend', html);
+    else if (line && line.parentNode) line.parentNode.removeChild(line);
   });
 }
 
@@ -3810,8 +3857,10 @@ function collabOpenPanel(open){
 $('q').addEventListener('input', function(e){
   state.q = e.target.value || '';
   $('qClear').classList.toggle('on', !!state.q);
-  renderCards();
+  scheduleSearchRender();
 });
+/* 한글 조합이 끝나면 바로 한 번 그린다 */
+$('q').addEventListener('compositionend', function(){ scheduleSearchRender(0); });
 $('pinInput').addEventListener('keydown', function(e){
   if (e.key === 'Enter') { e.preventDefault(); doLogin(); }
 });
