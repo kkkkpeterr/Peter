@@ -2074,7 +2074,10 @@ function switchTab(which){
 function renderStats(){
   var items = state.items;
   $('kTotal').textContent = items.length;
-  var done = items.filter(function(i){ return i.approved; }).length;
+  var done = items.filter(function(i){
+    var st = stageOf(i);
+    return i.approved || st === 'published' || st === 'closed';
+  }).length;
   $('kWait').textContent = items.length - done;
   $('kDone').textContent = done;
 }
