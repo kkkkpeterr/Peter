@@ -549,19 +549,15 @@
   .rent-type-tabs{background:#F8FAFC}
   .rent-type-tabs .deal-tab.on{background:#fff;color:#2563EB;border-color:#93C5FD;box-shadow:0 1px 4px rgba(15,23,42,.07)}
 
-  /* ===== v13.1: 관리비 포함 비목 — 네이티브 체크박스 대신 role=checkbox 버튼(한 번 누르면 정확히 한 번 토글) ===== */
-  .management-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 10px}
-  .management-option{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 10px;
-    background:#FBFDFF;border:1px solid var(--line,#E2E8F0);border-radius:9px;color:#334155;
-    font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;
-    -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
-  .management-option .mbox{position:relative;flex:0 0 17px;width:17px;height:17px;border:1.5px solid #C6D2DE;border-radius:4px;background:#fff}
-  .management-option[aria-checked="true"]{background:#EFF6FF;border-color:#93C5FD;color:#1D4ED8}
-  .management-option[aria-checked="true"] .mbox{background:#2563EB;border-color:#2563EB}
-  .management-option[aria-checked="true"] .mbox::after{content:"";position:absolute;left:4.5px;top:1.5px;width:5px;height:9px;
-    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
-  .management-option:disabled{opacity:.55;cursor:default}
-  .management-option:focus-visible{outline:2px solid #93C5FD;outline-offset:1px}
+  /* ===== v17: 주출입구 방향(8방위 1탭 칩) · 관리비 실비 자동 표기 ===== */
+  .dirchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .dirchips .chip{height:44px;padding:0 4px;font-size:14px;font-weight:700;border-radius:13px}
+  .dirchips .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  #fDirectionOther{margin-top:10px}
+  .fixnote{display:flex;align-items:baseline;gap:7px;min-height:48px;padding:12px 14px;
+    border:1px solid #CFE9DF;border-radius:13px;background:var(--mint-soft);color:#0B6B54;
+    font-size:15px;font-weight:800;letter-spacing:-.2px}
+  .fixnote span{font-size:13px;font-weight:700;color:#4B8F7B}
 
   /* ===== v13: 현황판 거래구분 필터 ===== */
   .board-deal-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
@@ -584,8 +580,8 @@
   #trashModal .trash-purge:active{background:#FEE2E2;border-color:#FCA5A5}
   .trash-actions .btn{flex:1 1 110px}
   @media (max-width:380px){
-    .management-options{gap:6px}
-    .management-option{padding:8px;font-size:12px}
+    .dirchips{gap:6px}
+    .dirchips .chip{font-size:13px}
     .board-deal-filter .chip{padding:0 13px}
   }
 
@@ -742,7 +738,7 @@
       <div class="label">매매가 (만원)</div>
       <input type="number" id="fPrice" inputmode="decimal" min="0" step="any" placeholder="예: 1300000 (130억)">
     </div>
-    <!-- v13: 임대 조건 (전세·월세 / 보증금 / 월세 / 관리비 / 포함 비목) -->
+    <!-- v13: 임대 조건 (전세·월세 / 보증금 / 월세) — v17: 관리비는 항상 실비(입력란 제거) -->
     <div class="rent-panel hide" id="rentWrap">
       <div class="field">
         <div class="label">임대 형태 <span class="req">*</span></div>
@@ -756,26 +752,6 @@
         <div class="label">월세 (만원) <span class="req">*</span></div>
         <input type="number" id="fRent" inputmode="decimal" min="0" step="any" placeholder="예: 350">
         <div class="hint">전세는 월세가 0원으로 저장됩니다.</div>
-      </div>
-      <div class="field">
-        <div class="label">월 관리비 (만원)</div>
-        <input type="number" id="fManagementFee" inputmode="decimal" min="0" step="any" placeholder="예: 20">
-        <div class="hint">관리비 없음은 0, 아직 미정이면 비워 두세요.</div>
-      </div>
-      <div class="field">
-        <div class="label">관리비 포함 비목</div>
-        <div class="management-options" id="managementPick" role="group" aria-label="관리비 포함 비목">
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="일반관리비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>일반관리비</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="전기료" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>전기료</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="수도료" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>수도료</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="가스비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>가스비</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="인터넷" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>인터넷</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="청소비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>청소비</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="경비비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>경비비</span></button>
-          <button type="button" class="management-option" role="checkbox" aria-checked="false" data-value="주차비" onclick="toggleManagementOption(this)"><span class="mbox" aria-hidden="true"></span><span>주차비</span></button>
-        </div>
-        <input type="text" id="fManagementOther" maxlength="100" placeholder="기타 포함 항목 직접 입력">
-        <div class="hint">월 관리비에 실제로 포함되는 항목만 선택해 주세요.</div>
       </div>
     </div>
   </div>
@@ -792,6 +768,17 @@
     <div class="field">
       <div class="label">입주 가능일</div>
       <input type="text" id="fMove" placeholder="예: 즉시">
+    </div>
+    <div class="field">
+      <div class="label">주출입구 방향 <span class="opt">(주출입구 기준 · 1탭 선택)</span></div>
+      <div class="chips-wrap dirchips" id="directionPick" role="group" aria-label="주출입구 방향"></div>
+      <input type="text" id="fDirectionOther" maxlength="30" placeholder="직접 입력 (예: 사거리 코너 남측)" oninput="onDirectionOtherInput()">
+      <div class="hint">방향을 고르거나 직접 적어 주세요. 고른 방향을 다시 누르면 선택이 풀립니다.</div>
+    </div>
+    <div class="field">
+      <div class="label">관리비</div>
+      <div class="fixnote"><b>관리비: 실비</b><span>(자동 표기)</span></div>
+      <div class="hint">관리비는 항상 실비로 접수됩니다. 별도 금액·포함 비목 입력은 받지 않아요.</div>
     </div>
   </div>
 
@@ -1058,7 +1045,7 @@ var LAST_KEY = 'mb.lastActive.v1';
 var IDLE_MS = 10 * 60 * 1000;        /* 10분 미사용 자동 잠금 */
 var bioAvail = null;
 var state = { staff: '전체', items: [], staffList: [], busy: false, uploading: false, q: '', dealFilter: '전체', docs: {} };
-var form = { staff: '', deal: '', rentType: '' };
+var form = { staff: '', deal: '', rentType: '', direction: '' };
 var login = { name: '' };
 
 /* ---------- 서버 API (Google Apps Script JSON API) ----------
@@ -1960,8 +1947,13 @@ function money(v){
   return v.toLocaleString('ko-KR',{maximumFractionDigits:4}) + '만';
 }
 /* v13: M열 비고의 '[임대세부] 형태: 월세 | 보증금: 5000만원 | 월세: 350만원 | 관리비: 20만원(일반관리비, 수도료)'를 읽는다 */
+/* v17: M열 비고에서 '주출입구: 남향'과 '관리비: 실비'도 읽는다 */
+function parseEntrance(note){
+  var m = String(note == null ? '' : note).match(/(?:^|\/\s*|\n)\s*주출입구:\s*([^\/\n|]+)/);
+  return m ? m[1].trim() : '';
+}
 function parseRentDetails(note){
-  var result = { rentType: '', managementFee: null, managementItems: '', hasDetails: false };
+  var result = { rentType: '', managementFee: null, managementActual: false, managementItems: '', hasDetails: false };
   var text = String(note == null ? '' : note);
   var marker = '[임대세부]';
   var start = text.lastIndexOf(marker);
@@ -1971,9 +1963,11 @@ function parseRentDetails(note){
   if (!typeMatch) return result;
   result.hasDetails = true;
   result.rentType = typeMatch[1];
-  var feeMatch = detail.match(/(?:^|\|)\s*관리비:\s*(미정|\d+(?:\.\d+)?만원)\s*(?:\(([^)]*)\))?/);
+  var feeMatch = detail.match(/(?:^|\|)\s*관리비:\s*(실비|미정|\d+(?:\.\d+)?만원)\s*(?:\(([^)]*)\))?/);
   if (feeMatch) {
-    if (feeMatch[1] !== '미정') {
+    if (feeMatch[1] === '실비') {
+      result.managementActual = true;
+    } else if (feeMatch[1] !== '미정') {
       var fee = Number(feeMatch[1].replace('만원',''));
       if (isFinite(fee) && fee >= 0) result.managementFee = fee;
     }
@@ -1986,7 +1980,12 @@ function priceText(it){
   it = it || {};
   var isRent = (String(it.deal || '')).indexOf('임대') >= 0;
   var p = money(it.price), r = money(it.rent);
-  if (!isRent) return (p && p !== '0') ? p + '원' : '가격 미정';
+  if (!isRent) {
+    var saleText = (p && p !== '0') ? p + '원' : '가격 미정';
+    /* v17: 매매도 관리비는 항상 실비 — 비고에 기록된 실비만 표시 */
+    if (/(?:^|\/\s*|\n)\s*관리비:\s*실비/.test(String(it.note || ''))) saleText += ' · 관리비 실비';
+    return saleText;
+  }
   var detail = parseRentDetails(it.note);
   var result = '';
   if (detail.rentType === '전세') {
@@ -1999,7 +1998,8 @@ function priceText(it){
     result = '보증금 ' + (p || '–') + (r ? ' / 월 ' + r : '');
   }
   if (detail.hasDetails) {
-    if (detail.managementFee === null) result += ' · 관리비 미정';
+    if (detail.managementActual) result += ' · 관리비 실비';
+    else if (detail.managementFee === null) result += ' · 관리비 미정';
     else if (detail.managementFee === 0) result += ' · 관리비 없음';
     else result += ' · 관리비 ' + money(detail.managementFee) + '원';
     if (detail.managementItems) result += ' (' + detail.managementItems + ')';
@@ -2243,6 +2243,7 @@ function cardHtml(it){
       docBtn +
       docLine +
       (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
+      ((it.entrance || parseEntrance(it.note)) ? '<div class="meta">주출입구: ' + esc(it.entrance || parseEntrance(it.note)) + '</div>' : '') +
       note +
       '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
       lockNote +
@@ -2862,6 +2863,7 @@ function renderFormChips(){
     });
   }
 
+  renderDirectionChips();
   syncDealForm();
 }
 function pickFormStaff(s){
@@ -2896,37 +2898,29 @@ function syncDealForm(){
   if ($('fPrice')) $('fPrice').disabled = !isSale;
   if ($('fDeposit')) $('fDeposit').disabled = !isRent;
   if ($('fRent')) $('fRent').disabled = !isMonthly;
-  if ($('fManagementFee')) $('fManagementFee').disabled = !isRent;
-  if ($('fManagementOther')) $('fManagementOther').disabled = !isRent;
-  var wrap = $('managementPick');
-  if (wrap) {
-    var opts = wrap.querySelectorAll('.management-option');
-    Array.prototype.forEach.call(opts, function(btn){ btn.disabled = !isRent; });
-  }
 }
-/* v13.1: 관리비 포함 비목 — 버튼 하나가 한 번 누를 때 정확히 한 번만 토글된다(라벨·체크박스 중첩 없음) */
-function toggleManagementOption(btn){
-  if (!btn || btn.disabled) return;
-  var on = btn.getAttribute('aria-checked') === 'true';
-  btn.setAttribute('aria-checked', on ? 'false' : 'true');
+/* v17: 주출입구 방향 — 8방위 칩 하나 선택 또는 직접 입력(둘 중 하나만) */
+var DIRECTIONS = ['동향', '서향', '남향', '북향', '남동향', '남서향', '북동향', '북서향'];
+function renderDirectionChips(){
+  var wrap = $('directionPick');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  DIRECTIONS.forEach(function(d){
+    appendFormChoice(wrap, d, form.direction === d, 'chip', function(){ pickDirection(d); });
+  });
 }
-function getManagementItems(){
-  var wrap = $('managementPick'), items = [];
-  if (wrap) {
-    var picked = wrap.querySelectorAll('.management-option[aria-checked="true"]');
-    Array.prototype.forEach.call(picked, function(el){
-      var value = String(el.getAttribute('data-value') || '').trim();
-      if (value) items.push(value);
-    });
+function pickDirection(d){
+  form.direction = (form.direction === d) ? '' : d;
+  var other = $('fDirectionOther');
+  if (other && other.value) other.value = '';
+  renderDirectionChips();
+}
+function onDirectionOtherInput(){
+  var other = $('fDirectionOther');
+  if (other && other.value.trim() && form.direction) {
+    form.direction = '';
+    renderDirectionChips();
   }
-  var other = String(($('fManagementOther') && $('fManagementOther').value) || '').trim();
-  if (other) {
-    other.split(/[,，\n]+/).forEach(function(value){
-      value = value.trim();
-      if (value) items.push(value);
-    });
-  }
-  return items.filter(function(value, i, all){ return all.indexOf(value) === i; }).join(', ');
 }
 function validateListingPayload(p){
   function fail(message, id){
@@ -2954,14 +2948,9 @@ function validateListingPayload(p){
     if (p.rentType === '월세' && (!validAmount(p.rent) || Number(p.rent) <= 0)) {
       return fail('월세를 입력해 주세요.', 'fRent');
     }
-    if (p.managementFee !== '' && !validAmount(p.managementFee)) {
-      return fail('월 관리비를 확인해 주세요.', 'fManagementFee');
-    }
-    if (p.managementItems.length > 200) {
-      return fail('관리비 포함 비목은 200자 이내로 입력해 주세요.', 'fManagementOther');
-    }
   }
   if (!p.bathrooms) return fail('화장실 개수를 입력해 주세요.', 'fBath');
+  if (p.entranceDirection.length > 30) return fail('주출입구 방향은 30자 이내로 입력해 주세요.', 'fDirectionOther');
   if (!p.adLawChecked) return fail('광고법 준수 확인에 체크해 주세요.');
   return true;
 }
@@ -2974,6 +2963,8 @@ function submitListing(){
   var isRent = String(form.deal || '').indexOf('임대') >= 0;
   var deal = isRent ? '임대(임차)' : (form.deal === '매매' ? '매매' : '');
   var rentType = isRent ? String(form.rentType || '') : '';
+  /* v17: 주출입구 방향 — 직접 입력이 있으면 그 값을, 없으면 고른 칩을 쓴다. 관리비는 서버가 항상 '실비'로 기록 */
+  var entranceDirection = (($('fDirectionOther') && $('fDirectionOther').value) || '').trim() || (form.direction || '');
   var payload = {
     authName: acct.name,
     authSecret: acct.cred,
@@ -2984,8 +2975,7 @@ function submitListing(){
     price: isRent ? ($('fDeposit').value || '').trim() : ($('fPrice').value || '').trim(),
     rent: isRent ? (rentType === '전세' ? '0' : ($('fRent').value || '').trim()) : '',
     rentType: rentType,
-    managementFee: isRent ? ($('fManagementFee').value || '').trim() : '',
-    managementItems: isRent ? getManagementItems() : '',
+    entranceDirection: entranceDirection,
     feature: ($('fFeature').value || '').trim(),
     bathrooms: ($('fBath').value || '').trim(),
     moveIn: ($('fMove').value || '').trim(),
@@ -3062,17 +3052,12 @@ function submitListing(){
 }
 
 function resetForm(){
-  form = { staff: '', deal: '', rentType: '' };
+  form = { staff: '', deal: '', rentType: '', direction: '' };
   var acct = getAcct();
   if (acct && !acctIsAdmin(acct) && STAFF.indexOf(acct.name) >= 0) form.staff = acct.name;
-  ['fAddr','fCode','fPrice','fDeposit','fRent','fManagementFee','fManagementOther','fFeature','fBath','fMove'].forEach(function(id){
+  ['fAddr','fCode','fPrice','fDeposit','fRent','fDirectionOther','fFeature','fBath','fMove'].forEach(function(id){
     var el = $(id); if (el) el.value = '';
   });
-  var wrap = $('managementPick');
-  if (wrap) {
-    var opts = wrap.querySelectorAll('.management-option');
-    Array.prototype.forEach.call(opts, function(el){ el.setAttribute('aria-checked', 'false'); });
-  }
   $('fLaw').checked = false;
   clearPicked();
   clearDocs();
