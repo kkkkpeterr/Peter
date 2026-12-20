@@ -66,6 +66,25 @@
   .refreshbtn.spin svg{animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
+  /* v20: 모바일 아래로 당겨서 새로고침 (Pull-to-Refresh) 인디케이터 */
+  #ptr{
+    position:fixed;left:50%;top:64px;z-index:19;
+    display:flex;align-items:center;gap:7px;
+    height:36px;padding:0 14px 0 11px;border-radius:999px;
+    background:#fff;border:1px solid #DCE5EF;color:#33445A;
+    font-size:13px;font-weight:800;letter-spacing:-.1px;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(15,23,42,.12);
+    pointer-events:none;opacity:0;transform:translate(-50%,-12px);
+    transition:opacity .2s ease,transform .2s ease;
+  }
+  #ptr.show{opacity:1;transform:translate(-50%,8px)}
+  #ptr.drag{transition:opacity .12s ease}
+  #ptr svg{display:block;width:16px;height:16px;flex:0 0 auto;color:#2B5B84}
+  #ptr.ready{border-color:#BFE6CB;background:#F3FBF5;color:#15803D}
+  #ptr.ready svg{color:#15803D}
+  #ptr.busy svg{animation:spin .7s linear infinite}
+  @media (min-width:768px){ #ptr{top:70px} }
+
   /* 상단 강조 버튼 */
   .cta{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -696,6 +715,12 @@
       </button>
     </div>
   </div>
+</div>
+
+<!-- v20: 모바일 아래로 당겨서 새로고침 인디케이터 -->
+<div id="ptr" role="status" aria-live="polite" aria-atomic="true">
+  <svg viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+  <span id="ptrText">당겨서 새로고침</span>
 </div>
 
 <!-- ===== 현황 & 승인 ===== -->
@@ -3217,6 +3242,125 @@ function refreshListings(){
     finish(true);
   }
 }
+
+/* ---------- v20: 모바일 아래로 당겨서 새로고침 (Pull-to-Refresh) ----------
+ * 새 API 로직 없이 기존 refreshListings()를 그대로 호출한다.
+ * 순수 터치 이벤트만 사용하므로 PC 마우스 휠·일반 스크롤에는 관여하지 않는다.
+ * touchmove의 preventDefault는 "로그인 후 현황판 최상단에서 아래로 당기는" 제스처일 때만
+ * 호출해 iOS Safari·홈 화면 PWA에서도 평소 스크롤을 막지 않는다. */
+(function(){
+  var el = $('ptr'), txt = $('ptrText'), btn = $('refreshBtn');
+  if (!el || !txt) return;
+  var START = 8, MAX = 86, THRESHOLD = 68;
+  var tracking = false, active = false, refreshing = false;
+  var startX = 0, startY = 0, pull = 0, curText = '';
+
+  function overlayOpen(){
+    var ids = ['login', 'done', 'cpModal', 'trashModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var m = $(ids[i]);
+      if (m && m.classList.contains('show')) return true;
+    }
+    var collab = $('collab'), back = $('clBackdrop');
+    if ((collab && collab.classList.contains('open')) ||
+        (back && !back.classList.contains('hide'))) return true;
+    var de = document.documentElement;
+    if (de.classList.contains('cp-lock') || de.classList.contains('trash-lock')) return true;
+    return false;
+  }
+  function canStart(){
+    if (refreshing) return false;
+    if (!getAcct()) return false;
+    var gate = $('gate');
+    if (gate && !gate.classList.contains('hide')) return false;    /* 게이트(로그인 전) */
+    var board = $('viewBoard');
+    if (board && board.classList.contains('hide')) return false;   /* 접수 폼 등 다른 화면 */
+    if (overlayOpen()) return false;                                /* 모달·드로어·팀 채팅·뷰어 */
+    if (btn && btn.disabled) return false;                          /* 이미 새로고침 진행 중 */
+    return true;
+  }
+  function atTop(){
+    if ((window.pageYOffset || window.scrollY || 0) > 0) return false;
+    var sc = document.scrollingElement || document.documentElement;
+    if (sc && sc.scrollTop > 0) return false;
+    if (document.documentElement.scrollTop > 0 || document.body.scrollTop > 0) return false;
+    var board = $('viewBoard');
+    if (board && board.scrollTop > 0) return false;
+    return true;
+  }
+  function setText(t){ if (t !== curText) { curText = t; txt.textContent = t; } }
+
+  function resetPtr(){
+    tracking = false; active = false; pull = 0;
+    el.classList.remove('show', 'drag', 'ready', 'busy');
+    el.style.transform = '';
+    setText('당겨서 새로고침');
+  }
+
+  function onStart(e){
+    if (refreshing) return;
+    if (!e.touches || e.touches.length !== 1) return;
+    if (!canStart() || !atTop()) return;
+    tracking = true; active = false; pull = 0;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }
+  function onMove(e){
+    if (!tracking) return;
+    if (!e.touches || e.touches.length !== 1) { if (active) resetPtr(); else tracking = false; return; }
+    var dx = e.touches[0].clientX - startX;
+    var dy = e.touches[0].clientY - startY;
+    if (!active) {
+      if (Math.abs(dx) > Math.abs(dy)) { tracking = false; return; }  /* 가로 스와이프 무시 */
+      if (dy <= 0) { if (dy < -START) tracking = false; return; }      /* 위로 미는 제스처 = 일반 스크롤 */
+      if (dy < START) return;
+      if (!canStart() || !atTop()) { tracking = false; return; }
+      active = true;
+      el.classList.add('show', 'drag');
+      el.classList.remove('ready', 'busy');
+      setText('당겨서 새로고침');
+    }
+    if (e.cancelable) e.preventDefault();
+    pull = Math.min(dy * 0.5, MAX);
+    el.style.transform = 'translate(-50%,' + Math.round(pull) + 'px)';
+    var ready = pull > THRESHOLD;
+    el.classList.toggle('ready', ready);
+    setText(ready ? '놓으면 새로고침' : '당겨서 새로고침');
+  }
+  function finishRefresh(){
+    var startedAt = Date.now();
+    var watch = function(){
+      var still = (btn && btn.disabled) || (Date.now() - startedAt < 450);
+      if (still && Date.now() - startedAt < 15000) { setTimeout(watch, 100); return; }
+      refreshing = false;
+      el.classList.remove('busy', 'ready', 'show');
+      el.style.transform = '';
+      setText('당겨서 새로고침');
+    };
+    setTimeout(watch, 100);
+  }
+  function onEnd(e){
+    if (!tracking) return;
+    var wasActive = active, p = pull;
+    tracking = false; active = false; pull = 0;
+    if (!wasActive) return;
+    if (e && e.type === 'touchcancel') { resetPtr(); return; }
+    if (p > THRESHOLD) {
+      /* 임계치 통과: 기존 refreshListings() 그대로 실행, 인디케이터는 제자리에서 회전 */
+      el.classList.remove('drag', 'ready');
+      el.classList.add('busy');
+      setText('불러오는 중...');
+      refreshing = true;
+      refreshListings();
+      finishRefresh();
+    } else {
+      resetPtr();
+    }
+  }
+  document.addEventListener('touchstart', onStart, { passive: true });
+  document.addEventListener('touchmove', onMove, { passive: false });
+  document.addEventListener('touchend', onEnd, { passive: true });
+  document.addEventListener('touchcancel', onEnd, { passive: true });
+})();
 
 /* ---------- v11: 앱 안 완성본 미리보기 ---------- */
 var cpSeq = 0;
