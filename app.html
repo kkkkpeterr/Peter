@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MADE v21 build 2 -->
+<!-- MADE v22 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -59,17 +59,8 @@
   .acct.on .mini{color:#4E9C68;border-left-color:#CDEBD6}
   .acct:active{transform:scale(.97)}
 
-  /* v19: 상단 새로고침 버튼 */
+  /* v22: 상단바 우측(계정 칩 영역) */
   .topright{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-  .refreshbtn{
-    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-    width:38px;height:38px;padding:0;border-radius:50%;border:1px solid #DCE5EF;background:#F7FAFD;
-    color:#33445A;cursor:pointer;
-  }
-  .refreshbtn svg{display:block;width:18px;height:18px}
-  .refreshbtn:active{transform:scale(.94)}
-  .refreshbtn[disabled]{opacity:.6;cursor:default}
-  .refreshbtn.spin svg{animation:spin .7s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* v20: 모바일 아래로 당겨서 새로고침 (Pull-to-Refresh) 인디케이터 */
@@ -711,12 +702,9 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAR/klEQVR42u1da3BcZ3l+nu+c1eqyF112bTykJLYjCcKlLdMkLSaY0lIIvUwTEFA6xKWBZFLCJemQBhogoWTAkIGSTiFMkkLSUAjOQFMmLQk0jUuhkAYmDcWgi+2YSxJ7dyVrj1bS7p7zPf1xzq5WsiTrZksy+854JO36XL73eb/nvXznew/QlHUVZxPfu4n+sQnj6RUCA84ZZkybb8am02efk8r2357M9L17zvdmk1nTpqEbARDOOqstVWm/DjJXgNwGKAD0PUgfLuaGvh7+990usD+IjmkCsAY87wNAovvc19Fx3kOaCwQVKUyToIA0BCsE91TKdm+5eHCkYUYETQBWJAMOsC8AgLbu7Re0OC03C9wNsApoAqAjiNEgAoAGRBdk8wJv92xuLwoFLxojAdgmAEvn+QAAWrt2PKfFda8V+GaSSQjHAVLQvDxviMACMRJpWP1Q1r/FKxy8J6IiJ/ppmwAsTDeIFOSmenovpzHXgWYHoFEJgRaJdAiKtLQgKPgkkgJaJH0HQfk93uiT32sA2G4U/8ANcg+mZvWJLc+9xEh/BZoLARUhTAFyRRpoUaURhCgq1K9RpOMEgEDQF6Hqx7z8oeGN5B/WOXYecIADFoA6una8oDWR/QTBDxBmC6AxgFaAC5AzWpaiv2kAP9Q7RdTcAVj7HuEv0wADQ+4SncvirV1+JRV7AqVSuSGR0y/bDKhbXyp1VjfiHTeAfAuAJMQxAFiE5yHBknAEdEKYBjCxmG+IBuqTiElIA/iRDfwPTYyO3HdCmHuGzwDTEJG4iS29b6PTegfJiwWUKZQinucCSgwAiERa0qSge0AVST4fhCVQ4Yz1nzBWUhbgJICtxjGvi7f1vDjeljlYnir8YiZ/OKIzEQBGgwsAKJHpfVm8I/slQ3MliFYI46Qo0CxwsI2UnwDQAeghH+W3lHIH76yUCvc48a4jxphdJLeBqDDMG0zDrCEJ2DBqdQhUAFZBvgjEZS3t3dtidH5QrR7wGvSiM4WC6nSTTO7oRat7I8k/gugA8AAw5Pn5B0zAFxEnkIDso7LBR73CwX+Zm/G2t5/9LKcj/g7CXEGyR0IBkAVAEY4RaOdcg4AvwCXRKegwLG5td+J3Hj36RAn4oAFuwqkOW3mKFS8AtqtrR7rqulcZ8J00Zpus8iRhJWdhxTOIossuADkr+7cTufKngCPT8yRXMyBntveRLXsBXgwSlMYVhkSL+gcYtFNMCHpc1cr7vLFD/3Y6wlaeonPWlZPM7ryMcG8ATS+g4xCqJI2VaAhYzY5CCNaUmiTlWNk7/MDePDU68vOThI+zwtlU185Xw3XeSzovEzQBYbIxe56dP8gAsgKrEJIAXNB+DQreW8zNKmusORBcY553gP1h3Sbb91IDvg/kKyGUo0jFnauAmhLC32RBtAOIy+LfrezHSoWhh5epgMaEzklm+q8m+W6S5yg0gEoNiMgAEIartII4YwDqlJSHdKd1/VtLRw8dOxX5A9ea51u7dv5Ki+vcCDh/CsoQOC4tEiISoFQFGSeQBjTsW//9pfzBL68yRKzfU0fH9q2mzb0GxvkLAh0QRqNoyrFaUDGBwJghOq3sYdjgA15h5AvRfTSCvK5RkAE+SGC/7erakXaT2Xe7xv0syJeK8ChMCVokrGRAECB6JOWtgk+wPHXlxNiRx6JjnFUMUrXoq1p93KtMjn6zrS39EMBtAJ8HoAXAFMPIi/OnHLSAJkimacxAvL1nd7yj81h5cmw4PP/qw1au4riZ8kF376XGcW4EzQsFe5xChYRbm944Ifqgwjo+04AE6D7Hr/712Nihn56iMsGs++3I9L3BIW8AeZ6ACQrTgBzAYD4fUZ+BVAqAC9m7WMGHx8eHDs+t3J5qAGYPpGvHCxw3thfA74Zl4jrPm4hfIwgEiLUyQgCqHTAJWfuQVXVvqXBouTy/mhkL4CaLrVs7kkHnW0G+i8Q5EsYMEUg08/mpej4SDqILQF6yd8ixt048M5JbadmbK+HUtu5nn+Uwca3jYI/AFISxRcvEkBRxKokUoEO09uPj+eHb54asp7sU0tl5ztm+23IjaQYM0aKTlrwFib6AGMkuyP5fIH24lB+6t2E2LHkszjKAsgBiiUzvW10Tv5uGv0dwGsIEKVcL87wNwwx2gwggfUbT3p7i8SP/1cDzK1k+jBbnD5gVHFv3D9PT/ztWmSzcH2/tfBjENhrz65BEoLxAWUO1khSACZBZh+aNLW3du5zW1JA/9e2fNzhqrXYG1Pk7saX3EmN5HYxzvqQJAuXZq1KSGqqWUdHMB5gCJMF+1RJ7S8eGnmjIYv3VWvAaFNNm0Woy27uHMNeS5kVWOk6gIsBt9GS1sJmUkRhEGXdaRBk2+ILjV/ceP/7kkaVUWpcAwHmxZKb6CeO4b5fVVFg+ODGhqfM86xzeCqBD0uOwuNErDH5tjSqPJpqNrR2Z3itg9ePS6Mg31sB51/1PT09Psmy6rjJwrgPZCWAsLNDKNBrZCYVC0gDohlSwtvq2icLB+0/mF5yTWX8i4XY5sdbbrFAmOB3VbTj/egh8Eg7ADKGfIQhu8PLD76hMFQ5EdLEWa7Pq6Nn58taOLZ9zjHslydfHEz29jhLfrVbHvVVEdjWDcKampqYrk6PfbmlL3k+aBIAXAyYOsNyw7jBf2CoQ4yC3Gmi0PDn6ADBggAM6Wda4sFk4sUBgkaw/oXDC7CEYViuJLitR1v/7SjC5u1gYuQ1AOQR6X7AM5XOeaxlks4lkpv/TjhN7iDS/IdmjDBfo3+wmWh9NZnb8/pxEqWHhZ8nABDX/4BWeHCzmhi6X7ABgHwXVCaqVgB/RECO9oL6GIbmQgiAsey9pOi9uFrIE5ehEDGVIEbCA2khkJH01gH2Flx++eqrws6dCngeXSQvzRUQGgE0zc6FxnKvCqEsTAmI2pISjgDkLpuWmOdYcyb6ak3eWPhv210raxssPP1DMDe5WUL0c0FMktwgyBK00j1GRBpJZEwAWBwcQERP0I9nqG73c4Bsmc8OPo76ost9fBtebujPcurUjkdl+0QIGUY08zowyRRfCNIHJOVaPZLbvb6Kn59zIEMwyxm1rNSUA9AoH/9HX9G5Yu5dUWYAzU8dauUNbYWpJC6qF0tNeuXRxMazdOA0RhZZONwM1B2hTXTtflVL398n4hxbwU2bB89hGmjkW/e7sME7sk+ls/7dS2Z2vblCqWSYtCYAzmTvyzHh+8Hpb9d9PqH21Pm21z1FS0CTaquWGKGIZPL87WojZF6R6tp+fzPZ/GU7sPpL9JLw1qUFQ01BQFfkCIPaVZLb/S6me7ec3ZNzL0UEQzSQHtGPRObhuACic/gbV6krCPwH7/Xi6b3tqy3M/Byf+MGleC2JSVmWu3XIpAbpRmaRE8LUw8UdSPf2f7OjYvnUFShSAQJK7FtXk1T9JTAmOY5enEJh0+oVdyS39fxlv4SMA9kAsQxoNv5dZ82KQYKLywqiAaTi82rS3PJbK9r8qVOqAsxL7WzcACBlqJRaw2wFgFZt+lTGxW6JHDnOhckSAs0K7tccBMRP6zWeMcc4S+fzZPuP0iln5QGhFhItI1i775kkTwPqBFKX6QFTKkCTYNdOGBTT7iTpZERBaJCksRa+frNtmhrDexeUkSKdCuM7X31y7Sc5EaQLQBKAJQFOaADQBaEoTgCYATWkC0ASgKU0AmgA0pQlAE4CmNAFoAtCUJgBNAJrSBKAJQFOaADQBaEoTgCYATWkC0ASgKRsQAEL6ZexgznUFQLDh09FUFbFYgF+e7uUEBhySy9l+tfYAEEYwtAQ6cHS6Bcvff7UZxQHgR5v+OrHE3fCnBgDKwKoMOs9OZp/1YDrbe2kEQn1T2xmmeAII2jPP3Zbe0v8R48RvEjG5WoMzS592cyhItAr7u1QJ80LR2ZfM9n2xM9v7q6hvatvtbnIgTLRzJgCgZPfOy1zqEcBcL6CDor9QZ5Wljtuc3NKNIAbk7C36tQtHPycA5A3NQADzcDLTd2t75jnbGrapbjb/UNtAaIF9QTLT+5pUtv8/6cb+QTTbJB0lGCzcKFYBQh+xegCs9Q3CXp0L7oAUZKJNa6MAQWOudtm2P53pvQI4L/IPA5vl7RbRRvH9fjKzvS+V7buTdL4C8kIIBQplAbH5LV8A4RN0CSVWC4AA0PO2FaVgH8BOAO0N2/TnmowkGUMQUB40z5JxPpPaEvx3sqf/D2daFbRtUP/wizrPhy0R+q6lafkO6Pw5yQkI4wLcmtWH42xs14AgamGzVdbmJPtg+PE+rdIHfL/q5YffblUdEPQjED2gXDIMQmvnEEiBtAIU7lwvQ8hB5nk0/FIi03t3ovvc84Cvl0NwjbOG4fRyCaaxjUzUs2ikHPJ872VJdX/LGOcWgS6kY1bi3Nb5VhAIRYoPAKQBtsnaO41fPj/qlAKcZN/0yQCo3+REbuQ+L2cugvx3Rv2Xe6K798MuXrOOkcKtpjEAJQCTxrhvMsZ5OJU59/0A2gR7XOvTLxuNjeEYttQMktmdL0ll++6n695Fw3Ml5U3YGctdAENRqAJoB9EF4LuALvXyQ1dGvYKWFKKaJd8y4AAHKsXcyKcr1cqFssHfQRKJLsBooZ4JgowoB9KoyBaY2IdSmf6HQe6BUFovvxD2eVDVEmenMn23EO5/kOY1hPKAygJcu4CTDVtayoDcCugIAn9PMfeT3cXc4IMNvs6u1gfMlaCWBU6PHfyZlx96p/WrL7cW3wDUBaiVQHX+0RKkHEIW0jGRLyJ4CYBJrVuERFrBA3E1jXONwAmJY1YwEqOmQLRzrN6GPTLQRaEiaz9qp4KXFwsj/zRDZctqy7Ns61N0AQJwSmOHfujlf3KxDYLXAzpMcisJE3Y7l2rURNCGm4pJAS7BSYDjizXtPm0sJASSCtFnzqxUJ+quS0gm7PaYAJWGtV8A/V1efvC9ExMjucjqhRV06zIrn8EzpYeJ0eGvOH71pZL/PoQtYzoBI5IK20iJJ9AS5GCDvMdlsVkY9b1rFdUt6X9kgz8u5of+rJgbOTiTIe9bcY/T1fJvvZ/O2Nih8WJu+COVyvRLAHs3gKTEhASfG/QVUotlrWF0Q5HIAMjJD97q5QZ3e/nhf0Vjb6P1qgXN7x92u9PHnzxSzA1dbuW/UrKPRO3n2whUV9vc6JQ4AsKQcGr9KUL6pEX4ToGYtfp4wPJveqPDn2/I6pfTlue0AADMtPkiADORH/6Wlx+8WLJvI/U0iGzY5gv+BgJAUR8JC8EnVAXQFrYo1tdo9TtefvD60rHDRxsLcmtcbDoVlFqriIpebvjzKE9dYG3wAdJOgczWo4kNwT20ECoiWkCzFdSQbHBp8djga4uFwcfmKH7NZ/CpjMGDsLUbnPHxn45N5IdvVlB5hWTvFWwbgI6orGHXT/mRNRM9RsiL9l1FHr/Iyw8/EL7CZG14fr0AOME/eIUnB73c4J9Y6/+BgAMgtyB8P4zP6GUDp8HRMiofWBCdoOKywW3V0tQu7+jgrTh6tBRa/U1rxvPrDUCjfzAATKlw8BEv9+PfQlC9CtJTJLOiGIZ8p+jytfIBUAWYCKM0PYCg8ttefvjqyckjz6ywzeamAOCEsBVAtVgYuU3TxV2S/RQFAzITfr+GtMRa739UwvIBegB7KFB1j5cbvKRYOPQY6h0U9/s4zbnJetXnIwsbcDzvqUIxN3hNUC3vloJ7AaRIxhexQi7b/ElDMEPAVxBcX3SLF5TyB+9tiOfX7eWe67xAsq9eXyodP/yElxt6k7X2TaJ+KCi1QNRCzg8CYeZLqNhBgFbBXbLTF3mF4Vvw9NOTax3Pr1TcjVEJ2Fcra2CiMPTPwLaHOrpbdzXQVkN/5gVr2IJt/Hy/orLHE4Ef3FkaHf5m9EVN8RviTdsbAYBG/xAp6OnJ0ii+McuDhvGLIBssQjXBXJor5n7ykTmzfUO94nwjrtHWq60naNj6LaSJgfQJWcNobYvyATmg0gv4jA1BN5sFgJrVB3P+pmI8LAU/ALBNpJHgU/AhdIIygh5cwrk2lGyWx0UEgBWvkC9nEne3VBmQ/DXAZEDFATwK4CovN/hZrPMLms90qUc56fRztiez/XckM33XNHzefNr79IAwb59nZ1Nb1CYUM4eimrTTlOXL/wPbXX/rOxE3ZAAAAABJRU5ErkJggg==" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v21</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v22</span></div>
     </div>
     <div class="topright">
-      <button id="refreshBtn" class="refreshbtn hide" type="button" aria-label="새로고침" title="새로고침" onclick="refreshListings()">
-        <svg viewBox="-1 -1 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-      </button>
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
         <span id="acctIco">👤</span><span class="who" id="acctName">내 계정</span><span class="mini" id="acctMini">로그인</span>
       </button>
@@ -1074,7 +1062,7 @@
     <button class="btn-login" id="btnGateLogin" onclick="gateLogin()">로그인</button>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>Face ID·지문을 등록하면 1초 만에 열 수 있어요.</div>
-    <div class="gatever" id="gateVer">MADE v21</div>
+    <div class="gatever" id="gateVer">MADE v22</div>
   </div>
 </div>
 
@@ -1377,7 +1365,6 @@ function renderAcct(){
   var a = getAcct();
   var btn = $('acctBtn');
   btn.classList.toggle('hide', !a);
-  $('refreshBtn').classList.toggle('hide', !a);
   $('trashOpen').hidden = !(a && acctIsAdmin(a));
   if ($('trashOpen').hidden) closeTrash();
   if (a) {
@@ -3223,22 +3210,20 @@ function loadListings(){
     });
 }
 
-/* ---------- v19: 상단 새로고침 버튼 ----------
+/* ---------- v22: 새로고침 실행(당겨서 새로고침 전용, 상단 버튼 제거) ----------
  * 기존 loadListings()를 그대로 다시 불러 시트 최신 목록·통계를 갱신한다.
- * 회전 중에는 disabled로 중복 클릭을 막고, 최소 0.45초는 돌려 짧은 피드백을 준다. */
+ * 진행 중 중복 호출은 내부 상태 변수 refreshBusy로 막고, 최소 0.45초는 유지해 짧은 피드백을 준다. */
+var refreshBusy = false;
 function refreshListings(){
-  var btn = $('refreshBtn');
-  if (!btn || btn.disabled) return;
+  if (refreshBusy) return;
   var a = getAcct();
   if (!a) { showGate(); return; }
-  btn.disabled = true;
-  btn.classList.add('spin');
+  refreshBusy = true;
   var startedAt = Date.now();
   var finish = function(result){
     var wait = Math.max(0, 450 - (Date.now() - startedAt));
     setTimeout(function(){
-      btn.classList.remove('spin');
-      btn.disabled = false;
+      refreshBusy = false;
       if (result === true) toast('최신 상태로 갱신했어요');
       else if (result === false) toast('목록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요');
     }, wait);
@@ -3260,7 +3245,7 @@ function refreshListings(){
  * ★ 최상단 판정은 모든 스크롤 좌표를 <= 2px로 완화(iOS 바운스 음수·소수점 좌표 대비).
  * ★ touchmove는 window 캡처 + passive:false로 등록해 iOS에서도 취소 가능하게 한다. */
 (function(){
-  var el = $('ptr'), txt = $('ptrText'), btn = $('refreshBtn');
+  var el = $('ptr'), txt = $('ptrText');
   if (!el || !txt) return;
   var TOP_SLOP = 2;     /* 최상단 허용 오차(px) */
   var SHOW_AT = 4;      /* 인디케이터 표시 시작(px) */
@@ -3284,14 +3269,13 @@ function refreshListings(){
     return false;
   }
   function canStart(){
-    if (refreshing) return false;
+    if (refreshing || refreshBusy) return false;
     if (!getAcct()) return false;
     var gate = $('gate');
     if (gate && !gate.classList.contains('hide')) return false;    /* 게이트(로그인 전) */
     var board = $('viewBoard');
     if (board && board.classList.contains('hide')) return false;   /* 접수 폼 등 다른 화면 */
     if (overlayOpen()) return false;                                /* 모달·드로어·팀 채팅·뷰어 */
-    if (btn && btn.disabled) return false;                          /* 이미 새로고침 진행 중 */
     return true;
   }
   function scrollTopNow(){
@@ -3370,7 +3354,7 @@ function refreshListings(){
   function finishRefresh(){
     var startedAt = Date.now();
     var watch = function(){
-      var still = (btn && btn.disabled) || (Date.now() - startedAt < 450);
+      var still = refreshBusy || (Date.now() - startedAt < 450);
       if (still && Date.now() - startedAt < 15000) { setTimeout(watch, 100); return; }
       refreshing = false;
       el.classList.remove('busy', 'ready', 'show');
@@ -4219,7 +4203,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 21;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 22;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
