@@ -8,7 +8,7 @@
      설치 안내가 단 0.1초도 깜빡이지 않는다. 일반 Safari/Chrome에서는 아무 일도 없다. -->
 <script>
 (function () {
-  var APP_URL = "./app.html";
+  var APP_URL = "./app.html?v=21";
   try {
     var standalone = false;
     if (typeof window.matchMedia === "function") {
@@ -252,7 +252,7 @@
     <p class="tagline">홈 화면에 추가하면 아이콘 한 번으로 바로 열려요.</p>
   </header>
 
-  <a class="open" id="openApp" href="./app.html">
+  <a class="open" id="openApp" href="./app.html?v=21">
     🚀 매물 관리 앱 열기
   </a>
 
@@ -310,6 +310,23 @@
   });
   window.addEventListener("appinstalled", function () {
     btn.classList.remove("show");
+  });
+})();
+</script>
+<script>
+/* v21: 서비스워커 등록 — 배포한 새 버전(app.html)이 캐시에 막히지 않고 바로 열리게 한다 */
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  var had = !!navigator.serviceWorker.controller;
+  var reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!had) { had = true; return; }
+    if (reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).catch(function () {});
   });
 })();
 </script>

@@ -26,6 +26,8 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  /* v21: iOS·Android 브라우저의 네이티브 당겨서 새로고침/오버스크롤 체인을 막아 앱 PTR이 제스처를 갖게 한다 */
+  html,body{overscroll-behavior-y:contain}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",Roboto,sans-serif;
     background:var(--bg); color:var(--ink); font-size:16px; line-height:1.45;
@@ -40,6 +42,9 @@
   .logo{display:block;flex:0 0 auto;width:30px;height:30px;object-fit:contain}
   .brand{font-size:18px;font-weight:800;color:var(--dark);letter-spacing:-.4px;white-space:nowrap;line-height:1.1}
   .brand .sub{font-weight:500;color:#41506B;letter-spacing:-.2px}
+  /* v21: 불러온 앱 버전 표시(캐시 구분용) */
+  .brand .ver{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:6px;background:#EEF3F8;color:#7A8794;font-size:10px;font-weight:800;letter-spacing:0;line-height:1.25;vertical-align:2px}
+  @media (max-width:359px){ .brand .ver{display:none} }
 
   /* 내 계정 (직원) */
   .acct{
@@ -68,7 +73,7 @@
 
   /* v20: 모바일 아래로 당겨서 새로고침 (Pull-to-Refresh) 인디케이터 */
   #ptr{
-    position:fixed;left:50%;top:64px;z-index:19;
+    position:fixed;left:50%;top:64px;z-index:30;
     display:flex;align-items:center;gap:7px;
     height:36px;padding:0 14px 0 11px;border-radius:999px;
     background:#fff;border:1px solid #DCE5EF;color:#33445A;
@@ -442,6 +447,7 @@
   #gatePin{width:100%;min-height:56px;border:1.5px solid #DDE6EF;border-radius:14px;padding:0 44px;font:inherit;font-size:22px;font-weight:800;letter-spacing:9px;text-align:center;color:var(--dark);background:#FBFDFF}
   #gatePin:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
   .gatetip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
+  .gatever{margin-top:7px;font-size:10.5px;font-weight:800;color:#B6C0CA;text-align:center;letter-spacing:.2px}
   .biologin{width:100%;margin-top:16px;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#12304F 0%,#0F172A 100%);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.20)}
   .biologin:active{transform:scale(.99)}
   .biologin[disabled]{opacity:.7;cursor:default}
@@ -704,7 +710,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v21</span></div>
     </div>
     <div class="topright">
       <button id="refreshBtn" class="refreshbtn hide" type="button" aria-label="새로고침" title="새로고침" onclick="refreshListings()">
@@ -1067,6 +1073,7 @@
     <button class="btn-login" id="btnGateLogin" onclick="gateLogin()">로그인</button>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>Face ID·지문을 등록하면 1초 만에 열 수 있어요.</div>
+    <div class="gatever" id="gateVer">MADE v21</div>
   </div>
 </div>
 
@@ -3243,16 +3250,23 @@ function refreshListings(){
   }
 }
 
-/* ---------- v20: 모바일 아래로 당겨서 새로고침 (Pull-to-Refresh) ----------
+/* ---------- v21: 모바일·iOS(홈 화면 앱 포함) 아래로 당겨서 새로고침 (Pull-to-Refresh) ----------
  * 새 API 로직 없이 기존 refreshListings()를 그대로 호출한다.
- * 순수 터치 이벤트만 사용하므로 PC 마우스 휠·일반 스크롤에는 관여하지 않는다.
- * touchmove의 preventDefault는 "로그인 후 현황판 최상단에서 아래로 당기는" 제스처일 때만
- * 호출해 iOS Safari·홈 화면 PWA에서도 평소 스크롤을 막지 않는다. */
+ * ★ iOS Safari/홈 화면 앱은 "그 제스처의 첫 touchmove"에서 preventDefault()를 호출하지 않으면
+ *   이후 같은 제스처의 preventDefault()를 무시하고 네이티브 스크롤·바운스로 넘겨버린다.
+ *   그래서 최상단에서 아래로 당기는 의도가 보인 첫 touchmove에서 곧바로 preventDefault()를 호출하고,
+ *   손가락이 4px 넘게 내려오면 인디케이터를 표시한다. (v20의 dy>=8 대기 구간 제거)
+ * ★ 최상단 판정은 모든 스크롤 좌표를 <= 2px로 완화(iOS 바운스 음수·소수점 좌표 대비).
+ * ★ touchmove는 window 캡처 + passive:false로 등록해 iOS에서도 취소 가능하게 한다. */
 (function(){
   var el = $('ptr'), txt = $('ptrText'), btn = $('refreshBtn');
   if (!el || !txt) return;
-  var START = 8, MAX = 86, THRESHOLD = 68;
-  var tracking = false, active = false, refreshing = false;
+  var TOP_SLOP = 2;     /* 최상단 허용 오차(px) */
+  var SHOW_AT = 4;      /* 인디케이터 표시 시작(px) */
+  var DAMP = 0.55;      /* 손가락 이동 대비 당김 비율 */
+  var MAX = 92;         /* 최대 당김(px) */
+  var THRESHOLD = 56;   /* 새로고침 실행 임계(px) — 손가락 약 102px */
+  var tracking = false, active = false, refreshing = false, shown = false;
   var startX = 0, startY = 0, pull = 0, curText = '';
 
   function overlayOpen(){
@@ -3279,52 +3293,78 @@ function refreshListings(){
     if (btn && btn.disabled) return false;                          /* 이미 새로고침 진행 중 */
     return true;
   }
+  function scrollTopNow(){
+    var y = 0;
+    try {
+      y = Math.max(
+        window.pageYOffset || 0,
+        window.scrollY || 0,
+        (document.scrollingElement && document.scrollingElement.scrollTop) || 0,
+        document.documentElement.scrollTop || 0,
+        document.body.scrollTop || 0
+      );
+    } catch (e) {}
+    return y;
+  }
   function atTop(){
-    if ((window.pageYOffset || window.scrollY || 0) > 0) return false;
-    var sc = document.scrollingElement || document.documentElement;
-    if (sc && sc.scrollTop > 0) return false;
-    if (document.documentElement.scrollTop > 0 || document.body.scrollTop > 0) return false;
+    if (scrollTopNow() > TOP_SLOP) return false;
     var board = $('viewBoard');
-    if (board && board.scrollTop > 0) return false;
+    if (board && board.scrollTop > TOP_SLOP) return false;
     return true;
+  }
+  function isEditable(t){
+    if (!t || t.nodeType !== 1 || !t.closest) return false;
+    return !!t.closest('input, textarea, select, [contenteditable="true"]');
   }
   function setText(t){ if (t !== curText) { curText = t; txt.textContent = t; } }
 
   function resetPtr(){
-    tracking = false; active = false; pull = 0;
+    tracking = false; active = false; shown = false; pull = 0;
     el.classList.remove('show', 'drag', 'ready', 'busy');
     el.style.transform = '';
     setText('당겨서 새로고침');
+  }
+  function paint(){
+    el.style.transform = 'translate(-50%,' + Math.round(pull) + 'px)';
+    var ready = pull > THRESHOLD;
+    el.classList.toggle('ready', ready);
+    setText(ready ? '놓으면 새로고침' : '당겨서 새로고침');
   }
 
   function onStart(e){
     if (refreshing) return;
     if (!e.touches || e.touches.length !== 1) return;
+    if (isEditable(e.target)) return;                               /* 입력칸에서 드래그는 텍스트 선택에 맡김 */
     if (!canStart() || !atTop()) return;
-    tracking = true; active = false; pull = 0;
+    tracking = true; active = false; shown = false; pull = 0;
     startX = e.touches[0].clientX; startY = e.touches[0].clientY;
   }
   function onMove(e){
     if (!tracking) return;
-    if (!e.touches || e.touches.length !== 1) { if (active) resetPtr(); else tracking = false; return; }
-    var dx = e.touches[0].clientX - startX;
-    var dy = e.touches[0].clientY - startY;
+    if (!e.touches || e.touches.length !== 1) { resetPtr(); return; }
+    var t = e.touches[0];
+    var dx = t.clientX - startX;
+    var dy = t.clientY - startY;
     if (!active) {
-      if (Math.abs(dx) > Math.abs(dy)) { tracking = false; return; }  /* 가로 스와이프 무시 */
-      if (dy <= 0) { if (dy < -START) tracking = false; return; }      /* 위로 미는 제스처 = 일반 스크롤 */
-      if (dy < START) return;
+      if (Math.abs(dx) > Math.abs(dy) + 1) { tracking = false; return; } /* 가로 스와이프 무시 */
+      if (dy < -2) { tracking = false; return; }                        /* 위로 미는 제스처 = 일반 스크롤 */
+      if (dy <= 0) return;                                              /* 아직 아래로 내려오지 않음 */
       if (!canStart() || !atTop()) { tracking = false; return; }
+      if (!e.cancelable) { tracking = false; return; }                  /* 이미 네이티브 스크롤에 넘어간 제스처 */
       active = true;
+      /* ★ iOS 핵심: 이 제스처의 첫 아래 방향 touchmove에서 즉시 preventDefault() */
+      e.preventDefault();
+    }
+    if (e.cancelable) e.preventDefault();
+    if (!shown) {
+      if (dy < SHOW_AT) return;
+      shown = true;
       el.classList.add('show', 'drag');
       el.classList.remove('ready', 'busy');
       setText('당겨서 새로고침');
     }
-    if (e.cancelable) e.preventDefault();
-    pull = Math.min(dy * 0.5, MAX);
-    el.style.transform = 'translate(-50%,' + Math.round(pull) + 'px)';
-    var ready = pull > THRESHOLD;
-    el.classList.toggle('ready', ready);
-    setText(ready ? '놓으면 새로고침' : '당겨서 새로고침');
+    pull = Math.max(0, Math.min(dy * DAMP, MAX));
+    paint();
   }
   function finishRefresh(){
     var startedAt = Date.now();
@@ -3341,7 +3381,7 @@ function refreshListings(){
   function onEnd(e){
     if (!tracking) return;
     var wasActive = active, p = pull;
-    tracking = false; active = false; pull = 0;
+    tracking = false; active = false; shown = false; pull = 0;
     if (!wasActive) return;
     if (e && e.type === 'touchcancel') { resetPtr(); return; }
     if (p > THRESHOLD) {
@@ -3356,10 +3396,11 @@ function refreshListings(){
       resetPtr();
     }
   }
-  document.addEventListener('touchstart', onStart, { passive: true });
-  document.addEventListener('touchmove', onMove, { passive: false });
-  document.addEventListener('touchend', onEnd, { passive: true });
-  document.addEventListener('touchcancel', onEnd, { passive: true });
+  /* window 캡처 + passive:false — iOS에서도 첫 touchmove를 취소할 수 있게 */
+  window.addEventListener('touchstart', onStart, { passive: true, capture: true });
+  window.addEventListener('touchmove', onMove, { passive: false, capture: true });
+  window.addEventListener('touchend', onEnd, { passive: true, capture: true });
+  window.addEventListener('touchcancel', onEnd, { passive: true, capture: true });
 })();
 
 /* ---------- v11: 앱 안 완성본 미리보기 ---------- */
@@ -4167,6 +4208,99 @@ try {
     go();
     if (started || ++n > 150) clearInterval(iv);
   }, 100);
+})();
+
+/* ---------- v21: 앱 버전 표시 · 자동 갱신(서비스워커 + version.json) ----------
+ * 배포 즉시 새 버전이 열리도록:
+ *  1) sw.js가 HTML을 네트워크 우선(network-first, 캐시 무시)으로 내려준다.
+ *  2) 서비스워커가 새로 활성화되면(controllerchange) 안전한 화면에서 바로 새로고침한다.
+ *  3) 앱이 다시 앞으로 나올 때(visibilitychange)·잠금 화면 전환 시 version.json을 확인해
+ *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
+ *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
+(function(){
+  var APP_VERSION = 21;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
+  var hadController = !!(SW && SW.controller);
+  var reloading = false;
+
+  function overlayOpenForReload(){
+    var ids = ['login', 'done', 'cpModal', 'trashModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var m = $(ids[i]);
+      if (m && m.classList.contains('show')) return true;
+    }
+    var collab = $('collab'), back = $('clBackdrop');
+    if ((collab && collab.classList.contains('open')) ||
+        (back && !back.classList.contains('hide'))) return true;
+    var de = document.documentElement;
+    if (de.classList.contains('cp-lock') || de.classList.contains('trash-lock')) return true;
+    return false;
+  }
+  function safeToAutoReload(){
+    try {
+      if (state && state.uploading) return false;
+      var nv = $('viewNew');
+      if (nv && !nv.classList.contains('hide')) return false;       /* 접수 폼 작성 중 */
+      if (overlayOpenForReload()) return false;                     /* 모달·채팅·뷰어 */
+    } catch (e) { return false; }
+    return true;
+  }
+  function doReload(){
+    if (reloading) return false;
+    reloading = true;
+    location.reload();
+    return true;
+  }
+  function checkVersion(){
+    if (!window.fetch || reloading) return;
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var sv = d && Number(d.version);
+        if (!sv || sv <= APP_VERSION) return;
+        if (!safeToAutoReload()) return;       /* 작업 중이면 다음 복귀·화면 전환 때 다시 확인 */
+        /* 같은 버전으로 짧은 시간에 반복 새로고침하지 않게 기록 */
+        var key = 'mb.verReload.v1', prev = '', now = Date.now();
+        try { prev = sessionStorage.getItem(key) || ''; } catch (e) {}
+        var p = prev.split('|');
+        if (p[0] === String(sv) && now - (Number(p[1]) || 0) < 30000) return;
+        try { sessionStorage.setItem(key, String(sv) + '|' + String(now)); } catch (e) {}
+        doReload();
+      })
+      .catch(function(){});
+  }
+  if (SW) {
+    SW.addEventListener('controllerchange', function(){
+      if (!hadController) { hadController = true; return; }   /* 첫 설치에는 새로고침하지 않음 */
+      if (safeToAutoReload()) { doReload(); return; }
+      try { toast('새 버전이 준비됐어요. 잠시 뒤 앱을 다시 열면 적용됩니다'); } catch (e) {}
+    });
+    window.addEventListener('load', function(){
+      SW.register('./sw.js', { updateViaCache: 'none' }).then(function(reg){
+        try { reg.update(); } catch (e) {}
+        setInterval(function(){
+          if (document.visibilityState === 'visible') { try { reg.update(); } catch (e) {} }
+        }, 10 * 60 * 1000);
+      }).catch(function(){});
+    });
+  }
+  var lastVerCheck = 0;
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'visible') return;
+    var now = Date.now();
+    if (now - lastVerCheck < 15000) return;
+    lastVerCheck = now;
+    checkVersion();
+  });
+  /* 자동 잠금으로 게이트가 열릴 때도 한 번 확인 — 오래 켜 둔 앱이 잠금 전환 시 최신 버전을 받는다 */
+  var gateEl = $('gate');
+  if (gateEl && window.MutationObserver) {
+    try {
+      new MutationObserver(function(){
+        if (!gateEl.classList.contains('hide')) checkVersion();
+      }).observe(gateEl, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+  }
 })();
 </script>
 </body>
