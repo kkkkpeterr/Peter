@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MADE v28 build 1 -->
+<!-- MADE v29 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=28">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=28">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=28">
+<link rel="manifest" href="./manifest.webmanifest?v=29">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=29">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=29">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -427,26 +427,159 @@
   .logdev{grid-column:1/-1;color:#98A5B3}
   .logempty{padding:10px 0;font-size:12.5px;color:#98A5B3;text-align:center}
 
-  /* 첫 화면 직원 잠금 (보안 게이트) */
-  #gate{position:fixed;inset:64px 0 0;z-index:75;display:flex;align-items:center;justify-content:center;padding:18px;background:var(--bg);overflow-y:auto}
+  /* v29: 첫 화면 직원 잠금 — 뉴모피즘 라이트(단일)·고명암 대비 로그인 */
+  #gate{
+    position:fixed; inset:0; z-index:75; display:flex;
+    padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 22px);
+    background:linear-gradient(160deg,#ECEAE4 0%,#E9E6DF 48%,#E7E4DC 100%);
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+  }
   #gate.hide{display:none}
-  .gatebox{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 20px 18px;box-shadow:0 12px 36px rgba(15,23,42,.10)}
-  .gatebox h2{margin:0;font-size:20px;font-weight:800;color:var(--dark);letter-spacing:-.4px}
-  .gatebox p{margin:6px 0 0;font-size:13.5px;color:#5A6672;word-break:keep-all}
-  .gatebox .chips-wrap{margin-top:14px}
-  .gatebox .chip{height:42px;padding:0 15px;font-size:14.5px}
-  .gatebox .pinwrap{margin-top:14px}
-  #gatePin{width:100%;min-height:56px;border:1.5px solid #DDE6EF;border-radius:14px;padding:0 44px;font:inherit;font-size:22px;font-weight:800;letter-spacing:9px;text-align:center;color:var(--dark);background:#FBFDFF}
-  #gatePin:focus{outline:none;border-color:#9DC8AE;box-shadow:0 0 0 3px rgba(22,163,74,.13)}
-  .gatetip{margin-top:12px;font-size:12.5px;color:#98A5B3;text-align:center;line-height:1.4}
-  .gatever{margin-top:7px;font-size:10.5px;font-weight:800;color:#B6C0CA;text-align:center;letter-spacing:.2px}
-  .biologin{width:100%;margin-top:16px;display:flex;align-items:center;gap:12px;padding:15px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#12304F 0%,#0F172A 100%);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 8px 22px rgba(15,23,42,.20)}
-  .biologin:active{transform:scale(.99)}
-  .biologin[disabled]{opacity:.7;cursor:default}
-  .biologin .bioic{font-size:22px;line-height:1}
-  .biologin .biotx{font-size:15px;font-weight:800;letter-spacing:-.2px}
-  .biologin .biotx small{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#B9C7D6;letter-spacing:0}
-  .orline{margin:13px 0 -3px;font-size:11.5px;color:#98A5B3;text-align:center}
+  #gate .gatebox{
+    position:relative; margin:auto; flex:0 0 auto; width:100%; max-width:372px;
+    padding:26px 24px 20px; text-align:center;
+    border-radius:32px; border:1px solid rgba(19,42,69,.08);
+    background:linear-gradient(155deg,#F8F6F1 0%,#F4F2EC 100%);
+    box-shadow:-12px -12px 28px #FFFFFF, 12px 14px 30px rgba(19,42,69,.16), 4px 6px 14px rgba(19,42,69,.10), inset 1px 1px 0 rgba(255,255,255,.9);
+  }
+  #gate .g-brand{margin:0; font-size:10.5px; font-weight:800; letter-spacing:2.4px; color:#3C4A5A; line-height:1.2}
+  #gate .g-brand span{font-weight:600; letter-spacing:1.3px; color:#65717F}
+  #gate .g-emblem-wrap{position:relative; width:140px; height:140px; margin:14px auto 0; display:flex; align-items:center; justify-content:center}
+  #gate .g-dish{position:absolute; inset:3px; border-radius:50%; background:linear-gradient(145deg,#E9E6DE,#F7F5F0);
+    box-shadow:inset 7px 7px 14px rgba(19,42,69,.13), inset -7px -7px 14px rgba(255,255,255,.95), 0 1px 0 rgba(255,255,255,.8)}
+  #gate .g-ring{position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); pointer-events:none; display:block}
+  #gate .g-ring-track{fill:none; stroke:rgba(19,42,69,.12); stroke-width:5}
+  #gate .g-ring-prog{fill:none; stroke:#132A45; stroke-width:5; stroke-linecap:round;
+    stroke-dasharray:389.56; stroke-dashoffset:292.17;
+    transition:stroke-dashoffset .45s cubic-bezier(.22,.8,.3,1), stroke .25s ease}
+  #gate .g-emblem{
+    position:relative; z-index:1; width:104px; height:104px; padding:0; border-radius:50%;
+    border:1px solid rgba(19,42,69,.10); background:linear-gradient(145deg,#FBFAF6,#EFECE5);
+    box-shadow:-8px -8px 18px #FFFFFF, 8px 10px 22px rgba(19,42,69,.18), 3px 4px 8px rgba(19,42,69,.10), inset 1px 1px 0 rgba(255,255,255,.9);
+    display:flex; align-items:center; justify-content:center; cursor:default;
+    -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent;
+    transition:box-shadow .2s ease, transform .14s ease;
+  }
+  #gate .g-emblem:active{transform:scale(.965); box-shadow:inset 6px 6px 13px rgba(19,42,69,.16), inset -5px -5px 11px #FFFFFF}
+  #gate .g-emblem:focus-visible{outline:2px solid #132A45; outline-offset:4px}
+  #gateBox.has-bio .g-emblem{cursor:pointer}
+  #gateBox.has-bio .g-emblem::after{content:''; position:absolute; inset:-9px; border-radius:50%; border:1.5px solid rgba(19,42,69,.28); pointer-events:none; animation:gateBioPulse 2.6s ease-out infinite}
+  @keyframes gateBioPulse{0%{transform:scale(.94); opacity:.75} 70%{transform:scale(1.1); opacity:0} 100%{transform:scale(1.1); opacity:0}}
+  #gate .g-ico{position:absolute; display:block; transition:opacity .22s ease, transform .28s ease}
+  #gate .g-ico-logo{width:54px; height:54px; border-radius:13px; opacity:1; transform:scale(1)}
+  #gate .g-ico-check{width:46px; height:46px; opacity:0; transform:scale(.72); color:#132A45}
+  #gate .g-ico-check path{stroke-dasharray:38; stroke-dashoffset:38; transition:stroke-dashoffset .34s ease .08s}
+  #gateBox.is-success .g-ico-logo{opacity:0; transform:scale(.62)}
+  #gateBox.is-success .g-ico-check{opacity:1; transform:scale(1)}
+  #gateBox.is-success .g-ico-check path{stroke-dashoffset:0}
+  #gateBox.is-success .g-emblem{animation:gatePop .5s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes gatePop{0%{transform:scale(1)} 45%{transform:scale(1.07)} 100%{transform:scale(1)}}
+  #gate .g-title{margin:14px 0 0; font-size:27px; line-height:1.25; font-weight:800; color:#132A45; letter-spacing:-.8px; word-break:keep-all}
+  #gate .g-sub{margin:5px 0 0; font-size:14.5px; line-height:1.4; font-weight:600; color:#4E5B6A; letter-spacing:-.1px; word-break:keep-all}
+  #gate .g-backrow{height:28px; display:flex; align-items:center; justify-content:center; margin-top:2px}
+  #gate #gateBack{display:inline-flex; align-items:center; justify-content:center; min-height:28px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:#132A45; font:inherit; font-size:13px; font-weight:800; letter-spacing:-.1px; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+  #gate #gateBack:active{opacity:.65}
+  #gateBox[data-step="1"] #gateBack, #gateBox[data-step="3"] #gateBack{visibility:hidden; pointer-events:none}
+  #gate .g-field{
+    position:relative; display:flex; align-items:center; width:100%; height:58px; margin-top:14px;
+    border-radius:999px; border:1px solid rgba(19,42,69,.14);
+    background:linear-gradient(145deg,#EAE7E0,#F2F0EA);
+    box-shadow:inset 5px 5px 12px rgba(19,42,69,.14), inset -5px -5px 12px rgba(255,255,255,.95);
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  #gate .g-field:focus-within{border-color:rgba(19,42,69,.5); box-shadow:inset 5px 5px 12px rgba(19,42,69,.14), inset -5px -5px 12px rgba(255,255,255,.95), 0 0 0 3px rgba(19,42,69,.14)}
+  #gateBox[data-step="1"] .g-pin{display:none}
+  #gateBox[data-step="2"] .g-select, #gateBox[data-step="3"] .g-select{display:none}
+  #gateBox[data-step="3"] .g-pin{pointer-events:none}
+  #gateBox[data-step="3"] .g-pin .eyebtn{visibility:hidden}
+  #gate #gateName{
+    flex:1 1 auto; width:100%; height:100%; min-height:0; margin:0; padding:0 22px 0 48px;
+    border:0; border-radius:999px; background:transparent; box-shadow:none;
+    font:inherit; font-size:16.5px; font-weight:800; color:#132A45; letter-spacing:-.2px; text-align:left;
+    text-overflow:ellipsis;
+  }
+  #gate #gateName::placeholder{color:#5E6B7B; font-weight:700}
+  #gate #gateName:focus{outline:none; border:0; box-shadow:none}
+  #gate #gateNameSel{
+    -webkit-appearance:none; appearance:none; display:none; flex:1 1 auto; width:100%; height:100%; min-height:0; margin:0; padding:0 48px 0 24px;
+    border:0; border-radius:999px; background:transparent; box-shadow:none;
+    font:inherit; font-size:16.5px; font-weight:800; color:#132A45; letter-spacing:-.2px; text-align:left;
+    text-overflow:ellipsis; cursor:pointer;
+  }
+  #gate #gateNameSel:focus{outline:none; border:0; box-shadow:none}
+  #gate #gateNameSel.is-empty{color:#5E6B7B; font-weight:700}
+  #gate #gateNameSel option{color:#132A45; font-weight:700; background:#F7F5F0}
+  #gate #gateNameSel option[value=""]{color:#5E6B7B}
+  #gate .g-select.has-list #gateName, #gate .g-select.has-list .g-user{display:none}
+  #gate .g-select.has-list #gateNameSel{display:block}
+  #gate .g-select.has-list .g-chev{display:block}
+  #gate .g-chev{display:none; position:absolute; right:19px; top:50%; width:20px; height:20px; margin-top:-10px; color:#132A45; pointer-events:none}
+  #gate .g-lead{position:absolute; left:19px; top:50%; width:20px; height:20px; margin-top:-10px; color:#132A45; pointer-events:none; display:flex; align-items:center; justify-content:center}
+  #gate .g-lead svg{display:block; width:20px; height:20px}
+  #gate .g-lock{position:absolute; left:19px; top:50%; width:20px; height:20px; margin-top:-10px; color:#132A45; pointer-events:none; display:flex; align-items:center; justify-content:center}
+  #gate .g-lock svg{display:block; width:20px; height:20px}
+  #gate #gatePin{
+    flex:1 1 auto; width:100%; height:100%; min-height:0; margin:0; padding:0 52px 0 48px;
+    border:0; border-radius:999px; background:transparent; box-shadow:none;
+    font:inherit; font-size:22px; font-weight:800; letter-spacing:8px; text-align:center; text-indent:8px;
+    color:#132A45;
+  }
+  #gate #gatePin::placeholder{color:#758191; font-size:15px; letter-spacing:6px; text-indent:6px; font-weight:800}
+  #gate #gatePin:focus{outline:none; border:0; box-shadow:none}
+  #gate .g-pin .eyebtn{right:9px; width:40px; height:40px; color:#26384E}
+  #gate .g-pin .eyebtn:hover, #gate .g-pin .eyebtn.on{color:#132A45}
+  #gate .g-steps{display:flex; align-items:center; justify-content:center; gap:8px; margin-top:14px; height:6px}
+  #gate .g-steps i{display:block; width:7px; height:6px; border-radius:999px; background:rgba(19,42,69,.22); transition:width .3s ease, background .3s ease}
+  #gateBox[data-step="1"] .g-steps i:nth-child(1),
+  #gateBox[data-step="2"] .g-steps i:nth-child(2){width:26px; background:#132A45}
+  #gateBox[data-step="3"] .g-steps i{width:26px; background:#132A45}
+  #gate .pinmsg{display:block; min-height:18px; margin-top:9px; font-size:13px; font-weight:800; text-align:center; color:#C93B3B; word-break:keep-all; line-height:1.4}
+  #gate .pinmsg.err{display:block; color:#C93B3B}
+  #gate .pinmsg.ok{display:block; color:#132A45}
+  #gate .g-arrow{
+    position:relative; display:flex; align-items:center; justify-content:center; width:62px; height:62px;
+    margin:12px auto 0; padding:0; border-radius:50%; border:1px solid rgba(19,42,69,.10);
+    background:linear-gradient(145deg,#FBFAF6,#EFECE5); color:#132A45; cursor:pointer;
+    box-shadow:-7px -7px 16px #FFFFFF, 7px 9px 18px rgba(19,42,69,.20), 2px 3px 6px rgba(19,42,69,.10), inset 1px 1px 0 rgba(255,255,255,.9);
+    -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent;
+    transition:box-shadow .16s ease, transform .12s ease, opacity .2s ease;
+  }
+  #gate .g-arrow svg{display:block; width:24px; height:24px; transition:opacity .15s ease, transform .18s ease}
+  #gate .g-arrow:active{transform:scale(.97); box-shadow:inset 5px 5px 11px rgba(19,42,69,.16), inset -4px -4px 10px #FFFFFF}
+  #gate .g-arrow:focus-visible{outline:2px solid #132A45; outline-offset:3px}
+  #gate .g-arrow:disabled{opacity:.75; cursor:default}
+  #gate .g-arrow.busy svg{opacity:0}
+  #gate .g-arrow.busy::after{content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2.5px solid rgba(19,42,69,.22); border-top-color:#132A45; animation:spin .75s linear infinite}
+  #gateBox.is-success .g-arrow{box-shadow:inset 5px 5px 11px rgba(19,42,69,.14), inset -4px -4px 10px #FFFFFF; opacity:.85}
+  #gate button.biologin{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; max-width:100%;
+    min-height:44px; margin:8px auto 0; padding:8px 16px; border-radius:999px;
+    border:1px solid rgba(19,42,69,.14); background:linear-gradient(145deg,#EFECE5,#F7F5F0); color:#132A45;
+    box-shadow:2px 3px 7px rgba(19,42,69,.10), -2px -2px 6px #FFFFFF, inset 1px 1px 0 rgba(255,255,255,.8);
+    font:inherit; font-size:13px; font-weight:800; letter-spacing:-.1px; text-align:left; cursor:pointer;
+  }
+  #gate button.biologin:active{transform:scale(.98); box-shadow:inset 3px 3px 7px rgba(19,42,69,.13), inset -2px -2px 6px #FFFFFF}
+  #gate button.biologin[disabled]{opacity:.65; cursor:default}
+  #gate button.biologin .bioic{display:flex; align-items:center; justify-content:center; width:18px; height:18px; flex:0 0 auto; color:#132A45}
+  #gate button.biologin .bioic svg{display:block; width:18px; height:18px}
+  #gate button.biologin .biotx{font-size:13px; font-weight:800; color:#132A45}
+  #gate button.biologin .biotx b{font-weight:800}
+  #gate .gatetip{margin-top:14px; font-size:12px; line-height:1.5; color:#4E5B6A; text-align:center; word-break:keep-all}
+  #gate .gatever{margin-top:9px; font-size:10.5px; font-weight:800; color:#6A7685; text-align:center; letter-spacing:.4px}
+  #gateBox.shake{animation:gateShake .34s ease}
+  @keyframes gateShake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}}
+  @media (max-width:359px){
+    #gate .gatebox{padding:22px 16px 18px; border-radius:28px}
+    #gate .g-emblem-wrap{width:126px; height:126px; margin-top:10px}
+    #gate .g-emblem{width:94px; height:94px}
+    #gate .g-ico-logo{width:48px; height:48px}
+    #gate .g-title{font-size:24px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #gate *{transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important}
+    #gateBox.has-bio .g-emblem::after{animation:none; opacity:0}
+  }
+  /* 내 계정 모달의 생체인증 섹션(공용) */
   .biohead{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:#15803D}
   .biorow{margin-top:8px;font-size:13px;color:#2C3742;font-weight:700;line-height:1.45;word-break:keep-all}
   .biorow .biook{color:#15803D}
@@ -454,7 +587,6 @@
   .biobtns{display:flex;gap:8px;margin-top:10px}
   .biobtns .pinsave{margin-top:0;flex:1}
   .pinsave.gray{background:#fff;color:#5A6672;border:1px solid #DDE6EF;box-shadow:none}
-  @media (min-width:768px){ #gate{inset:70px 0 0} }
 
   .revbox{display:none;margin-top:10px}
   .revbox.open{display:block}
@@ -711,7 +843,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v28</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v29</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1068,30 +1200,50 @@
   </section>
 </div>
 
-<div id="gate">
-  <div class="gatebox">
-    <h2>직원 로그인</h2>
-    <p>메이드빌딩 매물 관리 — 직원만 볼 수 있습니다.</p>
-    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()">
-      <span class="bioic">🔐</span>
-      <span class="biotx"><b id="bioWho">내 계정</b> · Face ID / 지문으로 열기<small>등록한 기기에서는 PIN 없이 바로 열립니다</small></span>
-    </button>
-    <div id="bioDiv" class="orline hide">또는 이름과 PIN으로 로그인</div>
-    <div class="namefield">
-      <input id="gateName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="이름">
+<!-- v29: 첫 화면 직원 잠금 — 뉴모피즘 라이트 로그인 (담당자 → PIN → 체크 애니메이션)
+     새 기기에서는 이름 직접 입력, 이 기기에 이전 로그인으로 저장된 직원 목록이 있을 때만 선택 드롭다운 -->
+<div id="gate" role="dialog" aria-modal="true" aria-label="직원 로그인">
+  <div class="gatebox" id="gateBox" data-step="1">
+    <div class="g-brand">MADE <span>· real estate</span></div>
+    <div class="g-emblem-wrap">
+      <div class="g-dish" aria-hidden="true"></div>
+      <svg class="g-ring" viewBox="0 0 140 140" aria-hidden="true">
+        <circle class="g-ring-track" cx="70" cy="70" r="62"></circle>
+        <circle class="g-ring-prog" id="gateRing" cx="70" cy="70" r="62" stroke-dasharray="389.56" stroke-dashoffset="292.17"></circle>
+      </svg>
+      <button class="g-emblem" id="gateEmblem" type="button" onclick="gateEmblemTap()" aria-label="MADE">
+        <img id="gateLogo" class="g-ico g-ico-logo" alt="" width="54" height="54">
+        <svg class="g-ico g-ico-check" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 25.2 20.6 33.3 35.5 17.2"/></svg>
+      </button>
     </div>
-    <div class="pinwrap">
-      <input id="gatePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
-             placeholder="• • • •" aria-label="4자리 PIN">
+    <h1 class="g-title" id="gateTitle">반갑습니다</h1>
+    <p class="g-sub" id="gateSub">본인 이름을 입력해 주세요</p>
+    <div class="g-backrow"><button id="gateBack" type="button" onclick="gateBack()">← 변경</button></div>
+    <div class="g-field g-select" id="gateNameWrap">
+      <span class="g-lead g-user" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M5 19.2c1.2-3.1 3.8-4.8 7-4.8s5.8 1.7 7 4.8"/></svg></span>
+      <input id="gateName" type="text" autocomplete="off" placeholder="본인 이름 입력" aria-label="담당자 이름">
+      <select id="gateNameSel" autocomplete="off" aria-label="담당자 선택">
+        <option value="">담당자를 선택해 주세요</option>
+      </select>
+      <svg class="g-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"/></svg>
+    </div>
+    <div class="g-field g-pin">
+      <span class="g-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.6"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/></svg></span>
+      <input id="gatePin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •" aria-label="4자리 PIN">
       <button class="eyebtn" type="button" data-eye="gatePin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
     </div>
-    <button class="btn-login" id="btnGateLogin" onclick="gateLogin()">로그인</button>
+    <div class="g-steps" aria-hidden="true"><i></i><i></i></div>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
-    <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>Face ID·지문을 등록하면 1초 만에 열 수 있어요.</div>
-    <div class="gatever" id="gateVer">MADE v28</div>
+    <button class="g-arrow" id="btnGateLogin" type="button" onclick="gateArrowTap()" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14.5"/><path d="M13 5.5 19.5 12 13 18.5"/></svg></button>
+    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()">
+      <span class="bioic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11.5a2.2 2.2 0 0 1 2.2 2.2c0 2.1-.5 4.1-1.4 5.8"/><path d="M8.6 12.4a3.5 3.5 0 0 1 6.9 1.3c0 1.7-.3 3.3-.9 4.8"/><path d="M5.4 13.2a6.7 6.7 0 0 1 12.9 1.8c0 1.1-.1 2.2-.4 3.2"/><path d="M12 4.6a9.9 9.9 0 0 1 9.8 8.3"/><path d="M2.4 10.3A9.9 9.9 0 0 1 10 4.7"/></svg></span>
+      <span class="biotx"><b id="bioWho">내 계정</b> · 터치해 Face ID / 지문 로그인</span>
+    </button>
+    <div id="bioDiv" class="hide"></div>
+    <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
+    <div class="gatever" id="gateVer">MADE v29</div>
   </div>
 </div>
-
 <div id="toast"></div>
 <input class="fileinput" type="file" id="pickUpload" accept="image/*" multiple onchange="onPickUpload()" aria-label="매물 사진 올리기">
 <input class="fileinput" type="file" id="pickDoc" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocFiles()" aria-label="건축물대장 올리기">
@@ -1244,13 +1396,15 @@ function initBioSupport(){
 /** 잠금 화면의 'Face ID / 지문으로 열기' 버튼 */
 function renderGateBio(){
   var b = getBio();
-  var btn = $('btnBio'), line = $('bioDiv'), who = $('bioWho');
+  var btn = $('btnBio'), who = $('bioWho');
   if (!btn) return;
   var show = !!(b && b.name && b.bioToken);
   btn.classList.toggle('hide', !show);
-  if (line) line.classList.toggle('hide', !show);
-  if (show && who) who.textContent = b.name;
-  if (show) { var gn = $('gateName'); if (gn && !gn.value) gn.value = b.name; }
+  var gbox = $('gateBox'), gem = $('gateEmblem');
+  if (gbox) gbox.classList.toggle('has-bio', show);
+  if (gem) gem.setAttribute('aria-label', show ? 'Face ID / 지문으로 열기' : 'MADE');
+  if (who) who.textContent = (b && b.name) ? b.name : '내 계정';
+  if (show) { var gn = $('gateName'); if (gn && !gn.value) setGateName(b.name); }
 }
 
 /** 내 계정 모달의 생체인증 섹션 */
@@ -1375,12 +1529,14 @@ function bioLogin(){
     }
     setAcct({ name: res.name, cred: b.bioToken, email: res.email || '' });
     touchActive();
-    $('gateName').value = res.name;
+    setGateName(res.name);
     $('gatePin').value = '';
-    hideGate();
-    renderAcct();
-    loadListings();
-    toast(res.name + '님으로 로그인했습니다');
+    gateShowSuccess(res.name, function(){
+      hideGate();
+      renderAcct();
+      loadListings();
+      toast(res.name + '님으로 로그인했습니다');
+    });
   }).catch(function(e){
     if (btn) btn.disabled = false;
     var m = (e && e.message) ? e.message : '';
@@ -1420,14 +1576,237 @@ function showGate(msg){
   $('kWait').textContent = '–';
   $('kDone').textContent = '–';
   renderStaffChips();
+  gateResetUI();
   setGateMsg(msg || '', msg ? 'err' : '');
-  setTimeout(function(){ var el = $('gateName'); if (el && !el.value) el.focus(); }, 80);
+  setTimeout(gateFocusStep, 80);
 }
 function hideGate(){ $('gate').classList.add('hide'); }
 function setGateMsg(text, kind){
   var el = $('gateMsg');
   el.textContent = text || '';
   el.className = 'pinmsg' + (kind ? ' ' + kind : '');
+}
+
+/* ---------- v29: 로그인 게이트 단계 UI (담당자 → PIN 4자리 → 로그인 완료 체크) ----------
+ * 기존 DOM ID·함수(gate, gateName, gatePin, gateMsg, btnGateLogin, btnBio, bioWho, gateVer,
+ * gateLogin, bioLogin, showGate, renderGateBio)는 그대로 두고 단계·진행 링·성공 연출만 얹는다.
+ * 담당자 목록은 로그인 전 서버에서 받지 않는다(명단 비노출 유지). 이 기기에 이전 로그인 때
+ * getListings 응답으로 받아 저장해 둔 목록이 있을 때만 #gateNameSel 드롭다운을 보여 주고,
+ * 그 외(새 기기·로그아웃 후)에는 기존처럼 #gateName 이름 직접 입력이다. */
+var gateStep = 1;                 /* 1=담당자, 2=PIN 입력, 3=로그인 완료(잠깐) */
+var gateBusySuccess = false;
+var gateHasStaffList = false;     /* 이 기기에 저장된 직원 목록이 있어 드롭다운을 쓰는 중 */
+var GATE_STAFF_KEY = 'mb.gateStaff.v1';   /* 로그인 후 getListings의 staff를 이 기기에만 저장 */
+var GATE_RING_C = 389.56;                 /* 2πr, r=62 */
+
+function gateRingSet(pct){
+  var ring = $('gateRing');
+  if (!ring) return;
+  pct = Math.max(0, Math.min(100, Number(pct) || 0));
+  ring.style.strokeDasharray = GATE_RING_C.toFixed(2);
+  ring.style.strokeDashoffset = (GATE_RING_C * (1 - pct / 100)).toFixed(2);
+}
+function gateSyncProgress(){
+  var box = $('gateBox');
+  if (gateStep === 3 || (box && box.classList.contains('is-success'))) { gateRingSet(100); return; }
+  if (gateStep === 2) {
+    var n = pinDigits($('gatePin').value).length;
+    gateRingSet(50 + Math.min(n, 4) * 12.5);
+  } else {
+    gateRingSet(25);
+  }
+}
+function gateShake(){
+  var box = $('gateBox');
+  if (!box) return;
+  box.classList.remove('shake');
+  void box.offsetWidth;
+  box.classList.add('shake');
+  setTimeout(function(){ box.classList.remove('shake'); }, 400);
+}
+function gateStepUI(step){
+  gateStep = step;
+  var box = $('gateBox');
+  if (box) box.setAttribute('data-step', String(step));
+}
+function gateGoStep1(){
+  gateStepUI(1);
+  $('gateTitle').textContent = '반갑습니다';
+  $('gateSub').textContent = gateHasStaffList ? '담당자를 선택해 주세요' : '본인 이름을 입력해 주세요';
+  $('gatePin').value = '';
+  hideSecret('gatePin');
+  setGateMsg('', '');
+  var sel = $('gateNameSel');
+  if (sel) sel.classList.toggle('is-empty', !sel.value);
+  gateSyncProgress();
+}
+function gateGoStep2(name){
+  gateStepUI(2);
+  $('gateTitle').textContent = (name || '') + '님';
+  $('gateSub').textContent = 'PIN 4자리를 입력해 주세요';
+  setGateMsg('', '');
+  gateSyncProgress();
+  setTimeout(function(){ try { $('gatePin').focus(); } catch (e) {} }, 60);
+}
+function gateNameVal(){
+  var sel = $('gateNameSel'), inp = $('gateName');
+  if (gateHasStaffList && sel) return String(sel.value || '').replace(/\s+/g, ' ').trim();
+  return inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '';
+}
+function gateNext(){
+  if (gateBusySuccess) return;
+  var name = gateNameVal();
+  if (!name) {
+    setGateMsg(gateHasStaffList ? '담당자를 선택해 주세요.' : '이름을 입력해 주세요.', 'err');
+    gateShake();
+    gateFocusStep();
+    return;
+  }
+  setGateName(name);
+  gateGoStep2(name);
+}
+function gateBack(){
+  if (gateBusySuccess) return;
+  gateGoStep1();
+  gateFocusStep();
+}
+function gateArrowTap(){
+  if (gateBusySuccess) return;
+  if (gateStep === 2) gateLogin();
+  else if (gateStep === 1) gateNext();
+}
+function gateEmblemTap(){
+  if (gateBusySuccess) return;
+  var b = null;
+  try { b = getBio(); } catch (e) {}
+  if (b && b.name && b.bioToken) { bioLogin(); return; }
+  gateFocusStep();
+}
+function gateFocusStep(){
+  try {
+    if (gateStep === 2) { $('gatePin').focus(); return; }
+    if (gateStep === 1) {
+      if (gateHasStaffList) $('gateNameSel').focus();
+      else $('gateName').focus();
+    }
+  } catch (e) {}
+}
+function gateShowSuccess(name, done){
+  gateBusySuccess = true;
+  gateStepUI(3);
+  var box = $('gateBox');
+  if (box) box.classList.add('is-success');
+  $('gateTitle').textContent = '환영합니다';
+  $('gateSub').textContent = (name || '') + '님으로 입장 중...';
+  setGateMsg('로그인 완료', 'ok');
+  $('gatePin').value = '';
+  hideSecret('gatePin');
+  var btn = $('btnGateLogin');
+  if (btn) { btn.disabled = true; btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); }
+  gateRingSet(100);
+  var wait = 560;
+  try { if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) wait = 240; } catch (e) {}
+  setTimeout(function(){
+    gateBusySuccess = false;
+    try { if (typeof done === 'function') done(); } catch (e) {}
+  }, wait);
+}
+function gateResetUI(){
+  gateBusySuccess = false;
+  var box = $('gateBox');
+  if (!box) return;
+  box.classList.remove('is-success', 'shake');
+  var btn = $('btnGateLogin');
+  if (btn) { btn.disabled = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy'); btn.setAttribute('aria-label', '다음'); }
+  $('gatePin').value = '';
+  hideSecret('gatePin');
+  var name = gateNameVal();
+  if (name) gateGoStep2(name);
+  else gateGoStep1();
+  gateSyncProgress();
+}
+
+/* 이 기기에만 저장된 직원 목록(로그인 후 getListings 응답으로 기록). 로그인 전 서버 호출 없음. */
+function readGateStaffCache(){
+  try {
+    var a = JSON.parse(localStorage.getItem(GATE_STAFF_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string' && x.trim(); }).slice(0, 60) : [];
+  } catch (e) { return []; }
+}
+function writeGateStaffCache(list){
+  try {
+    if (list && list.length) localStorage.setItem(GATE_STAFF_KEY, JSON.stringify(list.slice(0, 60)));
+  } catch (e) {}
+}
+function clearGateStaffCache(){
+  try { localStorage.removeItem(GATE_STAFF_KEY); } catch (e) {}
+  applyGateStaffList([]);
+}
+function ensureGateNameOption(name){
+  var sel = $('gateNameSel');
+  if (!sel || !name) return;
+  for (var i = 0; i < sel.options.length; i++) {
+    if (sel.options[i].value === name) return;
+  }
+  var o = document.createElement('option');
+  o.value = name; o.textContent = name;
+  sel.appendChild(o);
+}
+function setGateName(name){
+  name = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+  var inp = $('gateName'), sel = $('gateNameSel');
+  if (inp) inp.value = name;
+  if (sel && gateHasStaffList) {
+    if (name) ensureGateNameOption(name);
+    sel.value = name;
+    sel.classList.toggle('is-empty', !sel.value);
+    if (inp && sel.value !== name) inp.value = sel.value || '';
+  }
+  gateSyncProgress();
+}
+function buildGateStaffOptions(list){
+  var sel = $('gateNameSel');
+  if (!sel) return;
+  var inp = $('gateName');
+  var cur = sel.value || (inp ? String(inp.value || '').replace(/\s+/g, ' ').trim() : '');
+  sel.innerHTML = '';
+  var ph = document.createElement('option');
+  ph.value = ''; ph.textContent = '담당자를 선택해 주세요';
+  sel.appendChild(ph);
+  (list || []).forEach(function(n){
+    n = String(n == null ? '' : n).trim();
+    if (n) ensureGateNameOption(n);
+  });
+  if (cur) { ensureGateNameOption(cur); sel.value = cur; }
+  sel.classList.toggle('is-empty', !sel.value);
+}
+function applyGateStaffList(list){
+  var wrap = $('gateNameWrap'), sel = $('gateNameSel'), inp = $('gateName');
+  if (!wrap || !sel || !inp) return;
+  var names = (list || []).filter(function(x){ return typeof x === 'string' && x.trim(); });
+  gateHasStaffList = names.length > 0;
+  wrap.classList.toggle('has-list', gateHasStaffList);
+  if (gateHasStaffList) {
+    var cur = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    buildGateStaffOptions(names);
+    setGateName(cur);
+  } else {
+    sel.innerHTML = '<option value="">담당자를 선택해 주세요</option>';
+    sel.value = '';
+    setGateName(String(inp.value || '').replace(/\s+/g, ' ').trim());
+  }
+  if (gateStep === 1) $('gateSub').textContent = gateHasStaffList ? '담당자를 선택해 주세요' : '본인 이름을 입력해 주세요';
+}
+function loadGateStaff(){
+  var cached = readGateStaffCache();
+  if (!cached.length && typeof STAFF !== 'undefined' && STAFF && STAFF.length) cached = STAFF.slice();
+  applyGateStaffList(cached);
+}
+function initGateUI(){
+  var lg = document.querySelector('.topbar .logo'), gl = $('gateLogo');
+  if (lg && gl) gl.src = lg.getAttribute('src') || lg.src;
+  gateRingSet(25);
+  loadGateStaff();
 }
 
 /* ---------- 10분 미사용 자동 잠금 ----------
@@ -1520,35 +1899,40 @@ function hideSecret(id){
   }
 }
 function gateLogin(){
+  if (gateBusySuccess) return;
+  if (gateStep !== 2) { gateNext(); return; }   /* 1단계에서는 → 버튼과 같은 '다음' 동작 */
   var name = String($('gateName').value || '').replace(/\s+/g, ' ').trim();
   var pin = pinDigits($('gatePin').value);
-  $('gateName').value = name;
+  setGateName(name);
   $('gatePin').value = pin;
-  if (!name) { setGateMsg('이름을 입력해 주세요.', 'err'); $('gateName').focus(); return; }
-  if (pin.length !== 4) { setGateMsg('4자리 PIN을 입력해 주세요.', 'err'); $('gatePin').focus(); return; }
+  if (!name) { gateBack(); setGateMsg('담당자를 선택해 주세요.', 'err'); gateShake(); return; }
+  if (pin.length !== 4) { setGateMsg('4자리 PIN을 입력해 주세요.', 'err'); $('gatePin').focus(); gateSyncProgress(); return; }
   var btn = $('btnGateLogin');
   if (btn.disabled) return;
-  btn.disabled = true; btn.textContent = '확인 중…';
+  btn.disabled = true; btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true');
+  setGateMsg('', '');
   callApi('loginWithPin', [name, pin, deviceInfo()])
     .then(function(res){
-      btn.disabled = false; btn.textContent = '로그인';
+      btn.disabled = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy');
       if (!res || !res.ok) {
         setGateMsg((res && res.error) || 'PIN이 맞지 않습니다.', 'err');
-        $('gatePin').value = ''; $('gatePin').focus();
+        $('gatePin').value = ''; $('gatePin').focus(); gateSyncProgress(); gateShake();
         return;
       }
       setAcct({ name: res.name, cred: pin, email: res.email || '' });
       touchActive();
-      $('gateName').value = res.name;
+      setGateName(res.name);
       $('gatePin').value = '';
       setGateMsg('', '');
-      hideGate();
-      renderAcct();
-      loadListings();
-      toast(res.name + '님으로 로그인했습니다' + (res.admin ? ' (관리자)' : ''));
+      gateShowSuccess(res.name, function(){
+        hideGate();
+        renderAcct();
+        loadListings();
+        toast(res.name + '님으로 로그인했습니다' + (res.admin ? ' (관리자)' : ''));
+      });
     })
     .catch(function(e){
-      btn.disabled = false; btn.textContent = '로그인';
+      btn.disabled = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy');
       setGateMsg('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'), 'err');
     });
 }
@@ -1629,6 +2013,7 @@ function doLogout(){
   state.docs = {};
   $('cards').innerHTML = '';
   $('gateName').value = '';
+  clearGateStaffCache();
   $('gatePin').value = '';
   hideSecret('gatePin');
   renderAcct();
@@ -3280,7 +3665,7 @@ function loadListings(){
         return false;
       }
       state.items = res.items || [];
-      if (res.staff && res.staff.length) STAFF = res.staff.slice();
+      if (res.staff && res.staff.length) { STAFF = res.staff.slice(); writeGateStaffCache(STAFF); }
       if (res.adminNames && res.adminNames.length) ADMINS = res.adminNames.slice();
       state.staffList = res.staff || STAFF;
       var curAcct = getAcct();
@@ -4163,16 +4548,35 @@ $('gatePin').addEventListener('keydown', function(e){
 });
 $('gatePin').addEventListener('input', function(e){
   e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
+  if (gateStep === 2) gateSyncProgress();
+  var gm = $('gateMsg');
+  if (gm && gm.classList.contains('err')) setGateMsg('', '');
 });
 $('pinInput').addEventListener('input', function(e){
   e.target.value = (e.target.value || '').replace(/\D/g, '').slice(0, 4);
 });
 /* v7: 이름 입력칸 — Enter로 다음 칸/로그인 */
 $('gateName').addEventListener('keydown', function(e){
-  if (e.key !== 'Enter') return;
+  if (e.key !== 'Enter' || gateStep !== 1) return;
   e.preventDefault();
-  if (pinDigits($('gatePin').value).length === 4) gateLogin();
-  else $('gatePin').focus();
+  gateNext();
+});
+$('gateName').addEventListener('input', function(e){
+  if (gateHasStaffList) return;
+  var gm = $('gateMsg');
+  if (gm && gm.classList.contains('err')) setGateMsg('', '');
+});
+$('gateNameSel').addEventListener('change', function(e){
+  var sel = e.target;
+  var v = String(sel.value || '').replace(/\s+/g, ' ').trim();
+  var inp = $('gateName');
+  if (inp) inp.value = v;
+  sel.classList.toggle('is-empty', !sel.value);
+  var gm = $('gateMsg');
+  if (gm && gm.classList.contains('err')) setGateMsg('', '');
+});
+$('gateNameSel').addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && gateStep === 1 && gateHasStaffList) { e.preventDefault(); gateNext(); }
 });
 $('loginName').addEventListener('keydown', function(e){
   if (e.key !== 'Enter') return;
@@ -4239,6 +4643,7 @@ renderFormChips();
 renderAcct();
 /* 옛 버전의 영구 자동 로그인(localStorage)은 지운다 — 세션은 sessionStorage만 쓴다 */
 try { localStorage.removeItem(LS_KEY); localStorage.removeItem('made_acct_v1'); } catch (e) {}
+initGateUI();
 renderGateBio();
 initBioSupport();
 initIdleWatch();
@@ -4290,7 +4695,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 28;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 29;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
