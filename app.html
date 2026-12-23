@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MADE v35 build 1 -->
+<!-- MADE v36 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=34">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=34">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=34">
+<link rel="manifest" href="./manifest.webmanifest?v=36">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=36">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=36">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -54,7 +54,7 @@
   /* 공통 양각 버튼과 선택 상태. 로그인 게이트의 버튼은 제외한다. */
   .acct,.cta-back,.cta-wide,.chip,.btn,.folder-link,.uploadbtn,.pickbox,.donefolder,.doneclose,
   .btn-login,.mclose,.cp-row button,#cpClose,.pintoggle,.pinsave,.backbtn,.submit,.ghost,
-  .deal-tab,.btn-log-download,.cl-x,#clSend,#collabFab,.ddel,.doclink,#ptr{
+  .deal-tab,.btn-log-download,.cl-x,#clSend,#collabFab,.ddel,.doclink,#ptr,.card-more-btn{
     background:var(--surface);border:1px solid var(--line);color:var(--navy);
     box-shadow:var(--lift);
   }
@@ -188,29 +188,43 @@
     border-radius:22px;cursor:pointer;
   }
 
-  /* 카드 */
+  /* v36: 현황판 '전체' 거래구분 섹션(매매·임대) */
+  .board-sec{display:flex;flex-direction:column;gap:10px;min-width:0;grid-column:1/-1}
+  .board-sec-head{display:flex;align-items:center;gap:8px;min-width:0;padding:0 2px}
+  .board-sec-title{flex:0 0 auto;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:9px;
+    background:#E0E5E9;border:1px solid var(--line);color:var(--navy);font-size:13.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .board-sec.rent .board-sec-title{background:#EAE6DC}
+  .board-sec-count{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .board-sec-line{flex:1;height:1px;border-radius:1px;background:var(--line)}
+  .board-sec-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+
+  /* 카드 — v36: 간결한 기본 카드 + 접어 둔 '상세·첨부' */
   #cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  .card{border-radius:20px;padding:16px;container-type:inline-size}
-  .row1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .code{font-size:20px;font-weight:800;letter-spacing:-.4px;color:var(--navy)}
-  .badge,.st{font-size:13px;font-weight:700;padding:5px 10px;border-radius:9px;max-width:100%;
+  .card{border-radius:20px;padding:14px;container-type:inline-size}
+  .row1{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .code{font-size:18px;font-weight:800;letter-spacing:-.4px;color:var(--navy);line-height:1.2}
+  .badge,.st{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:8px;max-width:100%;line-height:1.25;
     background:var(--line);color:var(--slate);border:1px solid var(--line)}
   .deal-sale,.st-making{background:#E0E5E9;color:var(--navy)}
   .deal-rent,.st-closed{background:#EAE6DC}
   .st-published,.st-approved{background:var(--navy);color:#fff}
   .st-warn,.st-hold{background:#F8F6F1;border-color:var(--slate);color:var(--navy)}
   /* 카드: 확인필요·보류 사유 안내 */
-  .warnbox{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:11px 13px;border:1px solid var(--edge);background:var(--line);border-radius:12px;color:var(--navy);font-size:13.5px;line-height:1.45;word-break:keep-all}
-  .warnbox .wi{flex:0 0 auto;font-size:15px;line-height:1.25}
-  .warnbox b{display:block;font-size:12.5px;font-weight:800;color:var(--navy);margin-bottom:2px}
+  .warnbox{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border:1px solid var(--edge);background:var(--line);border-radius:12px;color:var(--navy);font-size:13px;line-height:1.45;word-break:keep-all}
+  .warnbox .wi{flex:0 0 auto;font-size:14px;line-height:1.25}
+  .warnbox b{display:block;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:1px}
   .row1 .st{margin-left:auto}
-  .addr{font-size:16px;margin-top:10px;color:var(--navy);word-break:keep-all}
-  .price{font-size:20px;font-weight:800;margin-top:6px;color:var(--navy);letter-spacing:-.3px}
+  .maininfo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:7px;min-width:0}
+  .addr{font-size:15.5px;color:var(--navy);word-break:keep-all;line-height:1.35}
+  .price{font-size:18.5px;font-weight:800;color:var(--navy);letter-spacing:-.3px;line-height:1.3}
+  .area-chip{display:inline-block;max-width:100%;margin-top:2px;padding:2px 9px;border-radius:8px;background:var(--line);
+    color:var(--slate);font-size:12.5px;font-weight:800;letter-spacing:-.1px;line-height:1.5;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .meta{font-size:13px;color:var(--mute);margin-top:6px}
-  .note{margin-top:10px;font-size:14px;background:var(--line);color:var(--navy);padding:10px 12px;border-radius:12px;word-break:break-word}
+  .note{margin-top:8px;font-size:13.5px;background:var(--line);color:var(--navy);padding:9px 11px;border-radius:12px;word-break:break-word}
 
   /* v33: 카드 릴스 조회수·댓글 수 태그 — 웜 아이보리 바탕 위 네이비 칩 */
-  .views-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:9px;min-width:0}
+  .views-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:7px;min-width:0}
   .views-tag{
     display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:32px;padding:0 12px;border-radius:999px;
     font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;text-decoration:none;
@@ -225,7 +239,7 @@
   .views-tag .views-go{flex:0 0 auto;font-size:11px;line-height:1;opacity:.78}
   .views-when{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:-.1px;white-space:nowrap}
 
-  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .acts .btn{flex:1 1 auto;white-space:nowrap}
   .btn{
     display:flex;align-items:center;justify-content:center;gap:6px;
@@ -251,9 +265,20 @@
     .acts:has(.btn-admin-delete) .btn{flex-basis:40%}
   }
 
-  /* 카드: 사진 폴더 바로가기 */
-  .metaline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+  /* 카드: 담당자·날짜 줄 + '상세·첨부' 펼침 버튼 (v36) */
+  .metaline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;min-width:0}
   .metaline .meta{margin-top:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card-more-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border-radius:12px;
+    font:inherit;font-size:13px;font-weight:800;letter-spacing:-.2px;line-height:1;white-space:nowrap;cursor:pointer;color:var(--navy)}
+  .card-more-btn .cm-arrow{display:inline-block;font-size:11px;line-height:1;transition:transform 160ms ease}
+  .card.more-open .card-more-btn .cm-arrow{transform:rotate(180deg)}
+  .card-more{display:none;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+  .card.more-open .card-more{display:block}
+  .card-more .meta{margin-top:4px}
+  .card-more .folder-link{margin-top:8px}
+  .card-more .uploadbtn{margin-top:8px}
+  .card-more .cardwarn{margin-top:8px}
+  .card-more .docline{margin-top:8px}
   .folder-link{display:inline-flex;align-items:center;flex:0 0 auto;height:32px;padding:0 11px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
 
   /* 카드: 사진 바로 올리기 (본인 매물) */
@@ -715,7 +740,8 @@
     .kpi div{padding:18px 8px;border-radius:20px}
     .kpi b{font-size:30px}
     #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .card{padding:20px;border-radius:22px}
+    .board-sec-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{padding:18px;border-radius:22px}
     .chips{padding-bottom:18px}
     .searchbox{margin-bottom:16px}
     .newhead{max-width:720px;margin:24px auto 6px}
@@ -922,6 +948,7 @@
     body.collab-on .shell{grid-template-columns:minmax(0,1fr) clamp(300px,25vw,340px)}
     .shell > main.wrap{max-width:none;margin:0;padding:0;min-width:0}
     .shell #cards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+    .shell .board-sec-cards{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
     #collab{
       position:fixed;top:88px;right:max(24px,calc(50% - 696px));bottom:auto;
       width:clamp(300px,25vw,340px);height:calc(100dvh - 112px);z-index:10;
@@ -996,7 +1023,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v35</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v36</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1085,13 +1112,13 @@
         <input type="number" id="fRent" inputmode="decimal" min="0" step="any" placeholder="예: 350">
         <div class="hint">전세는 월세가 0원으로 저장됩니다.</div>
       </div>
-      <!-- v35: 임대 면적(선택) — ㎡·평 자유 입력 -->
+      <!-- v36: 임대 면적(필수) — ㎡·평 자유 입력 -->
       <div class="field">
-        <div class="label">임대(계약면적) <span class="opt">선택</span></div>
+        <div class="label">임대(계약면적) <span class="req">*</span></div>
         <input type="text" id="fContractArea" maxlength="30" placeholder="예: 99.2㎡ (또는 30평)" aria-label="임대(계약면적)">
       </div>
       <div class="field">
-        <div class="label">전용면적 <span class="opt">선택</span></div>
+        <div class="label">전용면적 <span class="req">*</span></div>
         <input type="text" id="fExclusiveArea" maxlength="30" placeholder="예: 66.1㎡ (또는 20평)" aria-label="전용면적">
       </div>
     </div>
@@ -1404,7 +1431,7 @@
     </button>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v35</div>
+    <div class="gatever" id="gateVer">MADE v36</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -2194,6 +2221,7 @@ function doLogout(){
   closeLogin();
   state.items = [];
   state.docs = {};
+  openMoreRows = {};
   $('cards').innerHTML = '';
   $('gateName').value = '';
   clearGateStaffCache();
@@ -2611,7 +2639,7 @@ function parseReelUrl(note){
   return found;
 }
 function parseRentDetails(note){
-  var result = { rentType: '', managementFee: null, managementActual: false, managementItems: '', hasDetails: false };
+  var result = { rentType: '', managementFee: null, managementActual: false, managementItems: '', contractArea: '', exclusiveArea: '', hasDetails: false };
   var text = String(note == null ? '' : note);
   var marker = '[임대세부]';
   var start = text.lastIndexOf(marker);
@@ -2632,6 +2660,11 @@ function parseRentDetails(note){
     var included = String(feeMatch[2] || '').trim();
     result.managementItems = included === '미기재' ? '' : included;
   }
+  /* v36: M열 [임대세부]의 '임대(계약면적): 99.2㎡ (30평) | 전용면적: 66.1㎡'를 읽는다 */
+  var contractMatch = detail.match(/(?:^|\|)\s*임대\(계약면적\):\s*([^|]+?)\s*(?=\||$)/);
+  if (contractMatch) result.contractArea = contractMatch[1].trim();
+  var exclusiveMatch = detail.match(/(?:^|\|)\s*전용면적:\s*([^|]+?)\s*(?=\||$)/);
+  if (exclusiveMatch) result.exclusiveArea = exclusiveMatch[1].trim();
   return result;
 }
 function priceText(it){
@@ -2838,6 +2871,18 @@ function slideDeal(wrap, prev, next){
     wrap.classList.remove('sliding');
   };
 }
+/* v36: 현황판 '전체'에서는 매매·임대를 섹션으로 나눠 보여준다 */
+function boardSectionHtml(kind, title, items){
+  return '<section class="board-sec ' + kind + '" aria-label="' + esc(title) + ' 매물">' +
+    '<div class="board-sec-head">' +
+      '<span class="board-sec-title">' + esc(title) + '</span>' +
+      '<span class="board-sec-count">' + items.length + '건</span>' +
+      '<span class="board-sec-line" aria-hidden="true"></span>' +
+    '</div>' +
+    '<div class="board-sec-cards">' + items.map(cardHtml).join('') + '</div>' +
+  '</section>';
+}
+
 function renderCards(enter){
   renderBoardDealFilter();
   var q = norm(state.q);
@@ -2857,11 +2902,45 @@ function renderCards(enter){
     box.innerHTML = '<div class="empty">' + esc(message) + '</div>';
     return;
   }
-  box.innerHTML = items.map(cardHtml).join('');
+  /* v36: '전체'는 매매·임대 섹션으로 나누고, 매매·임대 필터를 골랐을 때는 카드만 바로 그린다 */
+  if ((state.dealFilter || '전체') === '전체') {
+    var saleItems = [], rentItems = [], etcItems = [];
+    items.forEach(function(i){
+      var deal = String(i.deal || '').trim();
+      if (deal === '매매') saleItems.push(i);
+      else if (deal.indexOf('임대') >= 0) rentItems.push(i);
+      else etcItems.push(i);
+    });
+    var html = '';
+    if (saleItems.length) html += boardSectionHtml('sale', '매매', saleItems);
+    if (rentItems.length) html += boardSectionHtml('rent', '임대', rentItems);
+    if (etcItems.length) html += boardSectionHtml('etc', '기타', etcItems);
+    box.innerHTML = html;
+  } else {
+    box.innerHTML = items.map(cardHtml).join('');
+  }
   if (enter && !reducedMotion.matches && box.animate) {
     if (box._enter) box._enter.cancel();
     box._enter = box.animate([{opacity:0.5, transform:'translateY(8px)'}, {opacity:1, transform:'none'}], 220);
   }
+}
+
+/* v36: 카드 '상세·첨부' 펼침 상태 — updateCard·renderCards로 다시 그려도 펼쳐진 카드는 그대로 둔다 */
+var openMoreRows = {};
+function isCardMoreOpen(row){ return !!openMoreRows[String(row)]; }
+function cardMoreLabel(it){
+  return '상세·첨부' + (docInfoOf(it) ? ' · 대장 ✓' : '');
+}
+function toggleCardMore(row){
+  var key = String(row);
+  if (openMoreRows[key]) delete openMoreRows[key];
+  else openMoreRows[key] = true;
+  var el = document.querySelector('.card[data-row="' + esc(key) + '"]');
+  if (!el) return;
+  var open = !!openMoreRows[key];
+  el.classList.toggle('more-open', open);
+  var btn = el.querySelector('.card-more-btn');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 /* 카드 1장의 HTML — 목록 전체를 다시 그리지 않고 그 카드만 갱신할 때도 같은 함수를 쓴다 */
@@ -2953,28 +3032,51 @@ function cardHtml(it){
     reelHtml = '<div class="views-row">' + reelChip + reelWhen + '</div>';
   }
 
+  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 */
+  var areaHtml = '';
+  if (isRent) {
+    var rentDetail = parseRentDetails(it.note);
+    var areaParts = [];
+    if (rentDetail.contractArea) areaParts.push('계약 ' + rentDetail.contractArea);
+    if (rentDetail.exclusiveArea) areaParts.push('전용 ' + rentDetail.exclusiveArea);
+    if (areaParts.length) areaHtml = '<span class="area-chip">' + esc(areaParts.join(' / ')) + '</span>';
+  }
+
+  /* v36: 기본 카드는 간결하게 — 특징·주출입구·사진 폴더·업로드·대장은 '상세·첨부' 안으로 접어 둔다 */
+  var featureHtml = it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '';
+  var entranceText = it.entrance || parseEntrance(it.note);
+  var entranceHtml = entranceText ? '<div class="meta">주출입구: ' + esc(entranceText) + '</div>' : '';
+  var folderHtml = it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '';
+  var hasMore = !!(featureHtml || entranceHtml || folderHtml || upBtn || docBtn || docLine);
+  var moreOpen = hasMore && isCardMoreOpen(it.row);
+  var moreBtn = hasMore
+    ? '<button type="button" class="card-more-btn" id="morebtn' + it.row + '" aria-expanded="' + (moreOpen ? 'true' : 'false') + '" aria-controls="more' + it.row + '" onclick="toggleCardMore(' + it.row + ')">' +
+      '<span class="cm-label">' + cardMoreLabel(it) + '</span><span class="cm-arrow" aria-hidden="true">▾</span></button>'
+    : '';
+  var morePanel = hasMore
+    ? '<div class="card-more" id="more' + it.row + '">' + featureHtml + entranceHtml + folderHtml + upBtn + upWarn + docBtn + docLine + '</div>'
+    : '';
+
   return '' +
-    '<article class="card" data-row="' + esc(String(it.row)) + '">' +
+    '<article class="card' + (moreOpen ? ' more-open' : '') + '" data-row="' + esc(String(it.row)) + '">' +
       '<div class="row1">' +
         '<span class="code">' + esc(it.code || '번호없음') + '</span>' +
         '<span class="' + dealCls + '">' + esc(it.deal || '구분없음') + '</span>' +
         '<span class="' + statusClass(it) + '">' + esc(statusText(it)) + '</span>' +
       '</div>' +
-      '<div class="addr">' + esc(it.addr) + '</div>' +
-      '<div class="price">' + esc(priceText(it)) + '</div>' +
+      '<div class="maininfo">' +
+        '<div class="addr">' + esc(it.addr) + '</div>' +
+        '<div class="price">' + esc(priceText(it)) + '</div>' +
+        areaHtml +
+      '</div>' +
       reelHtml +
       warnBox +
+      note +
       '<div class="metaline">' +
         '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
-        (it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '') +
+        moreBtn +
       '</div>' +
-      upBtn +
-      upWarn +
-      docBtn +
-      docLine +
-      (it.feature ? '<div class="meta">' + esc(it.feature) + '</div>' : '') +
-      ((it.entrance || parseEntrance(it.note)) ? '<div class="meta">주출입구: ' + esc(it.entrance || parseEntrance(it.note)) + '</div>' : '') +
-      note +
+      morePanel +
       '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
       lockNote +
       (locked ? '' :
@@ -3582,6 +3684,12 @@ function applyDocState(){
     var info = docInfoOf(it);
     btn.classList.toggle('on', !!info);
     btn.textContent = info ? '📄 건축물대장 첨부됨' : '📄 대장 첨부';
+    /* v36: 카드 토글 라벨도 대장 첨부 여부에 맞춰 갱신 */
+    var moreBtnEl = $('morebtn' + it.row);
+    if (moreBtnEl) {
+      var moreLbl = moreBtnEl.querySelector('.cm-label');
+      if (moreLbl) moreLbl.textContent = cardMoreLabel(it);
+    }
     var line = $('docline' + it.row);
     var html = docLineHtml(it);
     if (html && line) line.outerHTML = html;
@@ -3781,6 +3889,9 @@ function validateListingPayload(p){
     if (p.rentType === '월세' && (!validAmount(p.rent) || Number(p.rent) <= 0)) {
       return fail('월세를 입력해 주세요.', 'fRent');
     }
+    /* v36: 임대는 임대(계약면적)·전용면적 필수 */
+    if (!String(p.contractArea || '').trim()) return fail('임대(계약면적)를 입력해 주세요.', 'fContractArea');
+    if (!String(p.exclusiveArea || '').trim()) return fail('전용면적을 입력해 주세요.', 'fExclusiveArea');
   }
   if (!p.bathrooms) return fail('화장실 개수를 입력해 주세요.', 'fBath');
   if (!p.entranceDirection) {
@@ -3790,7 +3901,7 @@ function validateListingPayload(p){
   }
   if (p.entranceDirection.length > 30) return fail('주출입구 방향은 30자 이내로 입력해 주세요.', 'fDirectionOther');
   if (p.tenantPoint && p.tenantPoint.length > 24) return fail('임차·활용 포인트는 24자 이내로 입력해 주세요.', 'fTenantOther');
-  /* v35: 임대 면적(선택) 30자 제한 */
+  /* v36: 임대 면적(필수) 30자 제한 */
   if (p.contractArea && p.contractArea.length > 30) return fail('임대(계약면적)는 30자 이내로 입력해 주세요.', 'fContractArea');
   if (p.exclusiveArea && p.exclusiveArea.length > 30) return fail('전용면적은 30자 이내로 입력해 주세요.', 'fExclusiveArea');
   /* v27 · v32: 매물 사진·영상 최소 1개 필수 */
@@ -5059,7 +5170,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 35;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 36;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
