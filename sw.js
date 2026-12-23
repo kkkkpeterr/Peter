@@ -1,11 +1,11 @@
-/* MADE — 서비스워커 (v36, 2026-12-23)
+/* MADE — 서비스워커 (v37, 2026-12-23)
  * 목적: 배포한 새 app.html이 아이폰 홈 화면 앱(PWA)·Safari에서도 바로 열리게 한다.
  * - HTML/화면 문서: network-first + 캐시 무시(no-store + 캐시버스터 쿼리) → 온라인이면 항상 최신.
  *   오프라인일 때만 캐시된 app.html로 연다.
  * - 아이콘·매니페스트: 캐시를 먼저 주고 뒤에서 네트워크로 갱신(stale-while-revalidate).
  * - Apps Script·Firebase 등 다른 출처 요청과 version.json은 건드리지 않는다.
  * 배포할 때 app.html의 APP_VERSION·상단 배지·version.json과 함께 아래 CACHE 이름을 올린다. */
-var CACHE = 'made-shell-v36';
+var CACHE = 'made-shell-v37';
 var SCOPE = self.registration.scope;
 var SCOPE_PATH = new URL(SCOPE).pathname;
 var SHELL = [SCOPE + 'app.html', SCOPE + 'index.html', SCOPE + 'manifest.webmanifest', SCOPE + 'favicon.png', SCOPE + 'icon-192.png', SCOPE + 'apple-touch-icon.png'];
@@ -44,7 +44,7 @@ function cachePut(req, res){
   } catch (e) {}
 }
 
-/* 쿼리(?v=36, _sw=...)가 붙어도 캐시에는 쿼리 없는 원래 경로 하나로만 저장한다 */
+/* 쿼리(?v=37, _sw=...)가 붙어도 캐시에는 쿼리 없는 원래 경로 하나로만 저장한다 */
 function cacheKey(req){
   try {
     var u = new URL(req.url);

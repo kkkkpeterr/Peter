@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MADE v36 build 1 -->
+<!-- MADE v37 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=36">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=36">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=36">
+<link rel="manifest" href="./manifest.webmanifest?v=37">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=37">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=37">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -713,6 +713,11 @@
   .field{margin-bottom:14px}
   .field:last-child{margin-bottom:0}
   .hint{font-size:13px;color:var(--mute);margin-top:6px}
+  /* v37: 면적(㎡) 입력 — 숫자만 받고 입력칸 오른쪽에 ㎡ 단위 배지 */
+  .unitfield{position:relative;display:block}
+  .unitfield input{padding-right:48px}
+  .unitfield .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14.5px;font-weight:800;color:var(--slate);letter-spacing:-.1px;pointer-events:none}
+  .unitfield input:disabled + .unit{opacity:.45}
   .check{display:flex;align-items:flex-start;gap:12px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--line)}
   .check input{width:24px;height:24px;margin:0;flex:0 0 auto;accent-color:var(--navy)}
   .check span{word-break:keep-all;font-size:15px;line-height:1.4}
@@ -1023,7 +1028,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v36</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v37</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1112,14 +1117,27 @@
         <input type="number" id="fRent" inputmode="decimal" min="0" step="any" placeholder="예: 350">
         <div class="hint">전세는 월세가 0원으로 저장됩니다.</div>
       </div>
-      <!-- v36: 임대 면적(필수) — ㎡·평 자유 입력 -->
+      <!-- v37: 임대 면적(필수) — 숫자만 입력, 제곱미터(㎡) 단위로 저장 -->
       <div class="field">
-        <div class="label">임대(계약면적) <span class="req">*</span></div>
-        <input type="text" id="fContractArea" maxlength="30" placeholder="예: 99.2㎡ (또는 30평)" aria-label="임대(계약면적)">
+        <div class="label">임대(계약면적) (㎡) <span class="req">*</span></div>
+        <div class="unitfield">
+          <input type="number" id="fContractArea" inputmode="decimal" min="0" step="any" placeholder="예: 99.2" aria-label="임대(계약면적) (㎡)">
+          <span class="unit" aria-hidden="true">㎡</span>
+        </div>
+        <div class="hint">숫자만 입력하면 제곱미터(㎡) 단위로 저장됩니다.</div>
       </div>
       <div class="field">
-        <div class="label">전용면적 <span class="req">*</span></div>
-        <input type="text" id="fExclusiveArea" maxlength="30" placeholder="예: 66.1㎡ (또는 20평)" aria-label="전용면적">
+        <div class="label">전용면적 (㎡) <span class="req">*</span></div>
+        <div class="unitfield">
+          <input type="number" id="fExclusiveArea" inputmode="decimal" min="0" step="any" placeholder="예: 66.1" aria-label="전용면적 (㎡)">
+          <span class="unit" aria-hidden="true">㎡</span>
+        </div>
+        <div class="hint">숫자만 입력하면 제곱미터(㎡) 단위로 저장됩니다.</div>
+      </div>
+      <!-- v37: 임대 전용 필수 입력란 — 층수 -->
+      <div class="field">
+        <div class="label">층수 <span class="req">*</span></div>
+        <input type="text" id="fFloor" maxlength="30" placeholder="예: 3층 (또는 지하 1층, 2~3층)" aria-label="층수">
       </div>
     </div>
   </div>
@@ -1431,7 +1449,7 @@
     </button>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v36</div>
+    <div class="gatever" id="gateVer">MADE v37</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -2639,7 +2657,7 @@ function parseReelUrl(note){
   return found;
 }
 function parseRentDetails(note){
-  var result = { rentType: '', managementFee: null, managementActual: false, managementItems: '', contractArea: '', exclusiveArea: '', hasDetails: false };
+  var result = { rentType: '', managementFee: null, managementActual: false, managementItems: '', contractArea: '', exclusiveArea: '', floor: '', hasDetails: false };
   var text = String(note == null ? '' : note);
   var marker = '[임대세부]';
   var start = text.lastIndexOf(marker);
@@ -2665,6 +2683,9 @@ function parseRentDetails(note){
   if (contractMatch) result.contractArea = contractMatch[1].trim();
   var exclusiveMatch = detail.match(/(?:^|\|)\s*전용면적:\s*([^|]+?)\s*(?=\||$)/);
   if (exclusiveMatch) result.exclusiveArea = exclusiveMatch[1].trim();
+  /* v37: M열 [임대세부]의 '층수: 3층'을 읽는다 */
+  var floorMatch = detail.match(/(?:^|\|)\s*층수:\s*([^|]+?)\s*(?=\||$)/);
+  if (floorMatch) result.floor = floorMatch[1].trim();
   return result;
 }
 function priceText(it){
@@ -3032,14 +3053,15 @@ function cardHtml(it){
     reelHtml = '<div class="views-row">' + reelChip + reelWhen + '</div>';
   }
 
-  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 */
+  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 — v37: 층수도 함께 */
   var areaHtml = '';
   if (isRent) {
     var rentDetail = parseRentDetails(it.note);
     var areaParts = [];
     if (rentDetail.contractArea) areaParts.push('계약 ' + rentDetail.contractArea);
     if (rentDetail.exclusiveArea) areaParts.push('전용 ' + rentDetail.exclusiveArea);
-    if (areaParts.length) areaHtml = '<span class="area-chip">' + esc(areaParts.join(' / ')) + '</span>';
+    if (rentDetail.floor) areaParts.push(rentDetail.floor);
+    if (areaParts.length) areaHtml = '<span class="area-chip">' + esc(areaParts.join(' · ')) + '</span>';
   }
 
   /* v36: 기본 카드는 간결하게 — 특징·주출입구·사진 폴더·업로드·대장은 '상세·첨부' 안으로 접어 둔다 */
@@ -3791,6 +3813,12 @@ function syncDealForm(){
   if ($('fMove')) $('fMove').disabled = isRent;
   if ($('fContractArea')) $('fContractArea').disabled = !isRent;
   if ($('fExclusiveArea')) $('fExclusiveArea').disabled = !isRent;
+  if ($('fFloor')) $('fFloor').disabled = !isRent;
+}
+/* v37: 면적 입력칸(숫자) → '{숫자}㎡' 전송값. 빈 값은 그대로 두어 validateListingPayload가 거부한다 */
+function sqmPayload_(raw){
+  var text = String(raw == null ? '' : raw).trim();
+  return text ? text + '㎡' : '';
 }
 /* v25: 주출입구 방향 — 드롭다운(8방위 + 직접 입력). 필수. 직접 입력을 고를 때만 입력칸이 펼쳐진다 */
 var ENTRANCE_DIRECT = 'direct';
@@ -3872,6 +3900,13 @@ function validateListingPayload(p){
     var n = Number(text);
     return isFinite(n) && n >= 0 && n <= 9007199254740991;
   }
+  /* v37: 면적은 제곱미터(㎡) 숫자만 — 선택적 ㎡/m²/m2 접미사를 떼고 0보다 큰 숫자인지 */
+  function validSqm(value){
+    var text = String(value == null ? '' : value).trim().replace(/\s+/g, '').replace(/(?:㎡|m²|m2)$/i, '');
+    if (!/^\d+(?:\.\d+)?$/.test(text)) return false;
+    var n = Number(text);
+    return isFinite(n) && n > 0;
+  }
   if (!p.staff) return fail('담당자를 골라 주세요.');
   if (!p.deal) return fail('거래 구분을 골라 주세요.');
   if (!p.addr) return fail('지번(주소)을 입력해 주세요.', 'fAddr');
@@ -3889,9 +3924,12 @@ function validateListingPayload(p){
     if (p.rentType === '월세' && (!validAmount(p.rent) || Number(p.rent) <= 0)) {
       return fail('월세를 입력해 주세요.', 'fRent');
     }
-    /* v36: 임대는 임대(계약면적)·전용면적 필수 */
+    /* v36: 임대는 임대(계약면적)·전용면적 필수 — v37: 제곱미터(㎡) 숫자만 + 층수 필수 */
     if (!String(p.contractArea || '').trim()) return fail('임대(계약면적)를 입력해 주세요.', 'fContractArea');
+    if (!validSqm(p.contractArea)) return fail('임대(계약면적)는 제곱미터(㎡) 숫자로 입력해 주세요.', 'fContractArea');
     if (!String(p.exclusiveArea || '').trim()) return fail('전용면적을 입력해 주세요.', 'fExclusiveArea');
+    if (!validSqm(p.exclusiveArea)) return fail('전용면적은 제곱미터(㎡) 숫자로 입력해 주세요.', 'fExclusiveArea');
+    if (!String(p.floor || '').trim()) return fail('층수를 입력해 주세요.', 'fFloor');
   }
   if (!p.bathrooms) return fail('화장실 개수를 입력해 주세요.', 'fBath');
   if (!p.entranceDirection) {
@@ -3901,9 +3939,8 @@ function validateListingPayload(p){
   }
   if (p.entranceDirection.length > 30) return fail('주출입구 방향은 30자 이내로 입력해 주세요.', 'fDirectionOther');
   if (p.tenantPoint && p.tenantPoint.length > 24) return fail('임차·활용 포인트는 24자 이내로 입력해 주세요.', 'fTenantOther');
-  /* v36: 임대 면적(필수) 30자 제한 */
-  if (p.contractArea && p.contractArea.length > 30) return fail('임대(계약면적)는 30자 이내로 입력해 주세요.', 'fContractArea');
-  if (p.exclusiveArea && p.exclusiveArea.length > 30) return fail('전용면적은 30자 이내로 입력해 주세요.', 'fExclusiveArea');
+  /* v37: 층수(필수 · 임대) 30자 제한 */
+  if (p.floor && p.floor.length > 30) return fail('층수는 30자 이내로 입력해 주세요.', 'fFloor');
   /* v27 · v32: 매물 사진·영상 최소 1개 필수 */
   if (!(Number(p.photoCount) > 0)) {
     toast('매물 사진·영상을 1개 이상 첨부해 주세요.');
@@ -3937,8 +3974,10 @@ function submitListing(){
     rentType: rentType,
     entranceDirection: entranceDirection,
     tenantPoint: tenantPoint,
-    contractArea: isRent ? ($('fContractArea').value || '').trim() : '',
-    exclusiveArea: isRent ? ($('fExclusiveArea').value || '').trim() : '',
+    /* v37: 숫자로 받은 면적은 '{숫자}㎡' 형태로 전송(서버에서 한 번 더 검증) */
+    contractArea: isRent ? sqmPayload_($('fContractArea').value) : '',
+    exclusiveArea: isRent ? sqmPayload_($('fExclusiveArea').value) : '',
+    floor: isRent ? ($('fFloor').value || '').trim() : '',
     feature: ($('fFeature').value || '').trim(),
     bathrooms: ($('fBath').value || '').trim(),
     moveIn: isRent ? '' : ($('fMove').value || '').trim(),
@@ -4019,7 +4058,7 @@ function resetForm(){
   form = { staff: '', deal: '', rentType: '', entrance: '', tenant: '' };
   var acct = getAcct();
   if (acct && !acctIsAdmin(acct) && STAFF.indexOf(acct.name) >= 0) form.staff = acct.name;
-  ['fAddr','fCode','fPrice','fDeposit','fRent','fContractArea','fExclusiveArea','fDirectionOther','fTenantOther','fFeature','fBath','fMove'].forEach(function(id){
+  ['fAddr','fCode','fPrice','fDeposit','fRent','fContractArea','fExclusiveArea','fFloor','fDirectionOther','fTenantOther','fFeature','fBath','fMove'].forEach(function(id){
     var el = $(id); if (el) el.value = '';
   });
   if ($('fEntrance')) $('fEntrance').value = '';
@@ -5170,7 +5209,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 36;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 37;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
