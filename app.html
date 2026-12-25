@@ -1039,7 +1039,10 @@
   #camVideo,#camGuide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;object-fit:cover}
   #camVideo{height:177.777778vw}
   #camGuide{height:auto;aspect-ratio:9/16;border:1px solid #fffd;pointer-events:none;background:linear-gradient(90deg,#fff5 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff5 1px,transparent 1px) 0 0/100% 33.333%}
-  #camGuide:before{content:'';position:absolute;inset:21.875% 0;border:1px dashed white}
+  /* v39: 좌·우 세로 가이드선(화면 안쪽 12px) + 1:1 점선 박스 + 모서리 L 브래킷 */
+  #camGuide:after{content:'';position:absolute;left:12px;right:12px;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.92);border-right:2px solid rgba(255,255,255,.92);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.85))}
+  #camGuide:before{content:'';position:absolute;left:12px;right:12px;top:21.875%;aspect-ratio:1;border:1.5px dashed #fff;border-radius:2px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.75))}
+  .camCorners{position:absolute;inset:12px;pointer-events:none;filter:drop-shadow(0 0 2px rgba(7,21,38,.9));background:linear-gradient(#fff,#fff) 0 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 0 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 100%/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 100%/3px 30px no-repeat}
   #camGuide span{position:absolute;left:0;right:0;background:#081b3566;font-size:11px;padding:5px;text-shadow:0 1px 3px black}
   #camGuide span:first-child{top:0;height:15%;display:flex;align-items:end;justify-content:center}
   #camGuide span:last-child{bottom:0;height:21%}
@@ -1500,7 +1503,7 @@
 <button id="camFab" hidden aria-label="가이드 촬영"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg><span>가이드 촬영</span></button>
 <div id="camModal" class="camLayer" role="dialog" aria-modal="true" aria-label="가이드 촬영">
   <video id="camVideo" playsinline muted autoplay></video>
-  <div id="camGuide"><span>배지 영역</span><i id="camLevel"></i><span>자막 세이프존</span></div>
+  <div id="camGuide"><span>배지 영역</span><i id="camLevel"></i><span>자막 세이프존</span><i class="camCorners" aria-hidden="true"></i></div>
   <div class="camBar">
     <button id="camClose" aria-label="닫기">×</button>
     <button id="camGrid" aria-pressed="true">가이드</button>
@@ -1519,7 +1522,7 @@
       <span id="camPreview"></span><span id="camName"></span>
       <button id="camRetry">다시 찍기</button>
       <button id="camSave">저장</button>
-      <button id="camAdd">＋ 접수 사진에 담기</button>
+      <button id="camAdd" aria-label="새 매물에 첨부 — 새 매물 접수 폼에 바로 첨부" title="새 매물 접수 폼에 바로 첨부">＋ 새 매물에 첨부</button>
     </div>
   </div>
 </div>
@@ -3457,7 +3460,7 @@ var guideCamera = (function(){
     picked.push(attached);
     renderThumbs();
     $('camAdd').hidden = true;
-    toast('접수 사진에 담았어요');
+    toast('새 매물에 첨부했어요');
   }
   $('camAdd').onclick = add;
   $('camRetry').onclick = function(){
@@ -3482,7 +3485,7 @@ var guideCamera = (function(){
     if (fromForm && picked.length >= MAX_PICK) error("접수 사진은 최대 "+MAX_PICK+"개까지 담을 수 있어요");
     if (fromForm && !$('camAdd').hidden){
       add();
-      if (autoSave) toast('갤러리에 저장했어요 · 접수 사진에 담았어요');
+      if (autoSave) toast('갤러리에 저장했어요 · 새 매물에 첨부했어요');
     }
   }
   function pad(n){ return ('0'+n).slice(-2); }
