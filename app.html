@@ -1040,12 +1040,13 @@
   #camVideo{height:177.777778vw}
   #camGuide{height:auto;aspect-ratio:9/16;border:1px solid #fffd;pointer-events:none;background:linear-gradient(90deg,#fff5 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff5 1px,transparent 1px) 0 0/100% 33.333%}
   /* v39: 좌·우 세로 가이드선(화면 안쪽 12px) + 1:1 점선 박스 + 모서리 L 브래킷 */
-  #camGuide:after{content:'';position:absolute;left:12px;right:12px;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.92);border-right:2px solid rgba(255,255,255,.92);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.85))}
-  #camGuide:before{content:'';position:absolute;left:12px;right:12px;top:21.875%;aspect-ratio:1;border:1.5px dashed #fff;border-radius:2px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.75))}
-  .camCorners{position:absolute;inset:12px;pointer-events:none;filter:drop-shadow(0 0 2px rgba(7,21,38,.9));background:linear-gradient(#fff,#fff) 0 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 0 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 100%/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 100%/3px 30px no-repeat}
-  #camGuide span{position:absolute;left:0;right:0;background:#081b3566;font-size:11px;padding:5px;text-shadow:0 1px 3px black}
+  #camGuide:after{content:'';position:absolute;left:12px;right:12px;top:0;bottom:0;z-index:0;border-left:2px solid rgba(255,255,255,.92);border-right:2px solid rgba(255,255,255,.92);pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.85))}
+  #camGuide:before{content:'';position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);aspect-ratio:1;z-index:0;border:1.5px dashed #fff;border-radius:2px;pointer-events:none;filter:drop-shadow(0 0 1.5px rgba(7,21,38,.75))}
+  .camCorners{position:absolute;inset:12px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 2px rgba(7,21,38,.9));background:linear-gradient(#fff,#fff) 0 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 0/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 0/3px 30px no-repeat,linear-gradient(#fff,#fff) 0 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 0 100%/3px 30px no-repeat,linear-gradient(#fff,#fff) 100% 100%/30px 3px no-repeat,linear-gradient(#fff,#fff) 100% 100%/3px 30px no-repeat}
+  #camGuide span{position:absolute;left:0;right:0;z-index:1;background:#081b3566;font-size:11px;padding:5px;text-shadow:0 1px 3px black}
   #camGuide span:first-child{top:0;height:15%;display:flex;align-items:end;justify-content:center}
-  #camGuide span:last-child{bottom:0;height:21%}
+  /* v39: .camCorners가 마지막 자식을 차지해 :last-child가 깨지므로 last-of-type으로 하단 자막 세이프존을 고정 */
+  #camGuide span:last-of-type{bottom:0;height:21%}
   #camLevel{position:absolute;left:30%;width:40%;top:50%;height:2px;background:white;box-shadow:0 0 3px #000}
   .camBar{position:relative;width:100%;padding:calc(10px + env(safe-area-inset-top)) 6px 16px;background:linear-gradient(#061427cc,transparent)}
   .camBar:last-child{padding:15px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#061427ec)}
