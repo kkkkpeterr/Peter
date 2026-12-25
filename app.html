@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MADE v37 build 1 -->
+<!-- MADE v38 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -9,9 +9,9 @@
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=37">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=37">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=37">
+<link rel="manifest" href="./manifest.webmanifest?v=38">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=38">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=38">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -713,7 +713,7 @@
   .field{margin-bottom:14px}
   .field:last-child{margin-bottom:0}
   .hint{font-size:13px;color:var(--mute);margin-top:6px}
-  /* v37: 면적(㎡) 입력 — 숫자만 받고 입력칸 오른쪽에 ㎡ 단위 배지 */
+  /* v38: 면적(㎡) 입력 — 숫자만 받고 입력칸 오른쪽에 ㎡ 단위 배지 */
   .unitfield{position:relative;display:block}
   .unitfield input{padding-right:48px}
   .unitfield .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14.5px;font-weight:800;color:var(--slate);letter-spacing:-.1px;pointer-events:none}
@@ -1020,6 +1020,42 @@
       transition:none!important;animation:none!important;scroll-behavior:auto!important;
     }
   }
+  #camFab,#camForm,#cropModal button{background:var(--surface);color:var(--navy);box-shadow:var(--lift);border:1px solid var(--edge);border-radius:18px;padding:10px;font-weight:700}
+  #camFab{position:fixed;left:max(16px,calc(50% - 264px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:56px;height:56px;border-radius:50%;font-size:23px;padding:0}
+  #camFab small{display:block;font-size:9px}
+  @media(min-width:768px){#camFab{left:max(24px,calc(50% - 456px))}}
+  #camForm{width:100%;margin-top:10px}
+  #camFab:active,#camForm:active,#cropModal button:active{box-shadow:var(--pressed)}
+  .thumb .cropOpen{position:absolute;inset:0;padding:0;border:0;background:var(--well);width:100%;height:100%}
+  .cropOpen span{position:absolute;bottom:0;left:0;width:100%;font-size:10px;background:#091b31cc;color:white;padding:3px 0}
+  .thumb:not(.vid) .sz{bottom:23px;pointer-events:none}
+  .camLayer{display:none;position:fixed;inset:0;z-index:98;background:#071526;color:white;overflow:hidden;text-align:center;font-size:13px}
+  .camLayer.show{display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+  .camLayer [hidden],#camFab[hidden]{display:none}
+  body.camLock{overflow:hidden}
+  #camVideo,#camGuide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;object-fit:cover}
+  #camVideo{height:177.777778vw}
+  #camGuide{height:auto;aspect-ratio:9/16;border:1px solid #fffd;pointer-events:none;background:linear-gradient(90deg,#fff5 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff5 1px,transparent 1px) 0 0/100% 33.333%}
+  #camGuide:before{content:'';position:absolute;inset:21.875% 0;border:1px dashed white}
+  #camGuide span{position:absolute;left:0;right:0;background:#081b3566;font-size:11px;padding:5px;text-shadow:0 1px 3px black}
+  #camGuide span:first-child{top:0;height:15%;display:flex;align-items:end;justify-content:center}
+  #camGuide span:last-child{bottom:0;height:21%}
+  #camLevel{position:absolute;left:30%;width:40%;top:50%;height:2px;background:white;box-shadow:0 0 3px #000}
+  .camBar{position:relative;width:100%;padding:calc(10px + env(safe-area-inset-top)) 6px 16px;background:linear-gradient(#061427cc,transparent)}
+  .camBar:last-child{padding:15px 6px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#061427ec)}
+  .camBar button{background:#102741bb;border:1px solid #ffffff55;color:white;border-radius:24px;padding:9px 12px;font-size:13px}
+  .camBar button[aria-pressed=true]{background:var(--surface);color:var(--navy)}
+  .camBar button:disabled{opacity:.55}
+  #camClose{font-size:19px;line-height:16px}
+  #camShot{width:64px;height:64px;background:white;border:4px solid #142638;outline:2px solid white;margin:8px;border-radius:50%;vertical-align:middle}
+  #camShot.recording{background:#ff4343;border-radius:14px;transform:scale(.76)}
+  #camMeter,#camError{margin:8px auto;background:#071526ca;border-radius:12px;padding:6px;max-width:340px}
+  #camPreview>*{width:44px;height:50px;object-fit:cover;border-radius:9px;vertical-align:middle}
+  #camName{display:block;font-size:12px;margin:4px}
+  #cropModal.show{justify-content:center;gap:12px;background:var(--well);color:var(--navy)}
+  #cropImage{width:min(92vw,calc((100dvh - 150px) * .5625));aspect-ratio:9/16;object-fit:cover;touch-action:none;cursor:move;box-shadow:var(--lift);user-select:none}
+  #cropModal #cropApply{background:var(--navy);color:var(--surface)}
+  body.camLock #toast{z-index:101;bottom:32%}
 </style>
 </head>
 <body>
@@ -1028,7 +1064,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v37</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v38</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1117,7 +1153,7 @@
         <input type="number" id="fRent" inputmode="decimal" min="0" step="any" placeholder="예: 350">
         <div class="hint">전세는 월세가 0원으로 저장됩니다.</div>
       </div>
-      <!-- v37: 임대 면적(필수) — 숫자만 입력, 제곱미터(㎡) 단위로 저장 -->
+      <!-- v38: 임대 면적(필수) — 숫자만 입력, 제곱미터(㎡) 단위로 저장 -->
       <div class="field">
         <div class="label">임대(계약면적) (㎡) <span class="req">*</span></div>
         <div class="unitfield">
@@ -1134,7 +1170,7 @@
         </div>
         <div class="hint">숫자만 입력하면 제곱미터(㎡) 단위로 저장됩니다.</div>
       </div>
-      <!-- v37: 임대 전용 필수 입력란 — 층수 -->
+      <!-- v38: 임대 전용 필수 입력란 — 층수 -->
       <div class="field">
         <div class="label">층수 <span class="req">*</span></div>
         <input type="text" id="fFloor" maxlength="30" placeholder="예: 3층 (또는 지하 1층, 2~3층)" aria-label="층수">
@@ -1194,6 +1230,7 @@
       <span>갤러리에서 사진·영상 고르기</span>
       <span class="cnt" id="photoCount"></span>
     </label>
+    <button id="camForm" type="button">📸 가이드 촬영</button>
     <div class="thumbs" id="photoThumbs"></div>
     <div class="hint" id="photoHint">고른 사진·영상은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하 사진은 원본 그대로, 큰 사진은 긴 변 2400px 고화질로 줄이고, 짧은 영상(25MB 이하 mp4/mov)도 함께 올릴 수 있어요.</div>
     <div class="uplprog" id="uplProg">
@@ -1449,7 +1486,7 @@
     </button>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v37</div>
+    <div class="gatever" id="gateVer">MADE v38</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1457,6 +1494,37 @@
 <input class="fileinput" type="file" id="pickDoc" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocFiles()" aria-label="건축물대장 올리기">
 
 <!-- v14: Firebase Realtime Database (compat SDK) — defer로 받아 앱 로딩을 막지 않는다 -->
+<button id="camFab" hidden aria-label="가이드 촬영">📷<small>가이드 촬영</small></button>
+<div id="camModal" class="camLayer" role="dialog" aria-modal="true" aria-label="가이드 촬영">
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div id="camGuide"><span>배지 영역</span><i id="camLevel"></i><span>자막 세이프존</span></div>
+  <div class="camBar">
+    <button id="camClose" aria-label="닫기">×</button>
+    <button id="camGrid" aria-pressed="true">가이드</button>
+    <button id="camLens" hidden>0.5x | 1x</button>
+    <button id="camAudio" hidden aria-pressed="false">소리</button>
+    <button id="camAuto" hidden aria-pressed="true">자동 저장</button>
+    <div id="camError" role="alert" hidden></div>
+    <div id="camMeter" hidden>🔴 <span id="camTime"></span> <progress id="camProgress" max="26214400"></progress></div>
+  </div>
+  <div class="camBar">
+    <div id="camHint">아이폰은 기본 카메라 16:9·0.5x 권장</div>
+    <button id="camPhoto" aria-pressed="true">사진</button>
+    <button id="camShot" aria-label="촬영" disabled></button>
+    <button id="camMovie" aria-pressed="false">영상</button>
+    <div id="camResult" hidden>
+      <span id="camPreview"></span><span id="camName"></span>
+      <button id="camRetry">다시 찍기</button>
+      <button id="camSave">저장</button>
+      <button id="camAdd">＋ 접수 사진에 담기</button>
+    </div>
+  </div>
+</div>
+<div id="cropModal" class="camLayer" role="dialog" aria-modal="true" aria-label="크롭 미리보기">
+  <strong>9:16 · 사진을 끌어 위치를 맞춰 주세요</strong>
+  <img id="cropImage" draggable="false" alt="잘릴 위치 미리보기">
+  <div><button id="cropCancel">취소</button> <button id="cropApply">이 위치로 자르기</button></div>
+</div>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 
@@ -1796,6 +1864,7 @@ function renderAcct(){
 /* ---------- 보안 게이트 (직원 로그인 전에는 매물 비공개) ---------- */
 function showGate(msg){
   $('gate').classList.remove('hide');
+  guideCamera.close();
   state.items = [];
   state.staffList = [];
   state.staff = '전체';
@@ -1808,7 +1877,7 @@ function showGate(msg){
   setGateMsg(msg || '', msg ? 'err' : '');
   setTimeout(gateFocusStep, 80);
 }
-function hideGate(){ $('gate').classList.add('hide'); }
+function hideGate(){ $('gate').classList.add('hide'); guideCamera.sync(); }
 function setGateMsg(text, kind){
   var el = $('gateMsg');
   el.textContent = text || '';
@@ -2683,7 +2752,7 @@ function parseRentDetails(note){
   if (contractMatch) result.contractArea = contractMatch[1].trim();
   var exclusiveMatch = detail.match(/(?:^|\|)\s*전용면적:\s*([^|]+?)\s*(?=\||$)/);
   if (exclusiveMatch) result.exclusiveArea = exclusiveMatch[1].trim();
-  /* v37: M열 [임대세부]의 '층수: 3층'을 읽는다 */
+  /* v38: M열 [임대세부]의 '층수: 3층'을 읽는다 */
   var floorMatch = detail.match(/(?:^|\|)\s*층수:\s*([^|]+?)\s*(?=\||$)/);
   if (floorMatch) result.floor = floorMatch[1].trim();
   return result;
@@ -3053,7 +3122,7 @@ function cardHtml(it){
     reelHtml = '<div class="views-row">' + reelChip + reelWhen + '</div>';
   }
 
-  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 — v37: 층수도 함께 */
+  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 — v38: 층수도 함께 */
   var areaHtml = '';
   if (isRent) {
     var rentDetail = parseRentDetails(it.note);
@@ -3256,6 +3325,433 @@ function videoMimeOf(f){
 function pickedFiles(){
   return picked.map(function(p){ return p.file; });
 }
+/* 가이드 촬영과 첨부 사진 크롭 */
+var guideCamera = (function(){
+  var ratio = 9/16, modal = $('camModal'), video = $('camVideo'), shot = $('camShot');
+  var crop = $('cropImage'), item, drag, x, y, generation = 0;
+  var stream, recorder, animation, timer, canvasStream, movie, sound, fromForm;
+  var normalId, wideId, zoom, wide, last, previewUrl, attached;
+  var android = /Android/i.test(navigator.userAgent);
+  var ios = !android && /iP(hone|ad|od)/i.test(navigator.userAgent);
+
+  function visible(){
+    return $('gate').classList.contains('hide') && getAcct();
+  }
+  function sync(){
+    var open = modal.classList.contains('show') || !!item;
+    document.body.classList.toggle('camLock', open);
+    $('camFab').hidden = open || !visible();
+  }
+  function pressed(id, value){ $(id).setAttribute('aria-pressed', String(value)); }
+  function badge(img){
+    var r = img.naturalWidth / img.naturalHeight;
+    img.nextElementSibling.textContent = Math.abs(r/ratio-1) <= .03000001 ? '9:16 딱 맞음' :
+      (r > ratio ? '좌우 ' : '상하 ') + Math.round((1-Math.min(r/ratio,ratio/r))*100) + '% 잘림';
+  }
+  function frame(source, limit){
+    var w = source.videoWidth || source.naturalWidth, h = source.videoHeight || source.naturalHeight;
+    var sw = Math.min(w,h*ratio), sh = sw/ratio;
+    var canvas = document.createElement('canvas'), units = Math.max(1,Math.floor(Math.min(limit,sh)/16));
+    canvas.width = units*9;
+    canvas.height = units*16;
+    var ctx = canvas.getContext('2d');
+    function draw(){
+      ctx.drawImage(source,(w-sw)*(source === crop ? x : .5),(h-sh)*(source === crop ? y : .5),
+        sw,sh,0,0,canvas.width,canvas.height);
+    }
+    draw();
+    return {canvas:canvas,draw:draw};
+  }
+  function jpeg(source, name, done){
+    var canvas;
+    function encode(q){
+      canvas.toBlob(function(blob){
+        if (!blob) return done(null);
+        if (blob.size <= 4*1024*1024) return done(new File([blob],name,{type:'image/jpeg'}));
+        if (q > .2) encode(q-.08);
+        else done(null);
+      },'image/jpeg',q);
+    }
+    try { canvas = frame(source,2400).canvas; encode(.92); }
+    catch(e){ done(null); }
+  }
+  function edit(i){
+    if (!visible() || !picked[i] || isVideoFile(picked[i].file)) return;
+    item = picked[i];
+    x = y = .5;
+    crop.style.objectPosition = '50% 50%';
+    $('cropApply').disabled = true;
+    crop.onload = function(){ $('cropApply').disabled = false; };
+    crop.onerror = function(){ if (item) toast('사진을 읽지 못했어요'); };
+    crop.src = item.url;
+    $('cropModal').classList.add('show');
+    sync();
+  }
+  function clamp(n){ return Math.max(0,Math.min(1,n)); }
+  crop.onpointerdown = function(e){
+    var r = crop.naturalWidth/crop.naturalHeight;
+    drag = {id:e.pointerId,left:e.clientX,top:e.clientY,x:x,y:y,
+      dx:crop.clientHeight*r-crop.clientWidth,dy:crop.clientWidth/r-crop.clientHeight};
+    crop.setPointerCapture(e.pointerId);
+  };
+  crop.onlostpointercapture = function(){ drag = null; };
+  crop.onpointermove = function(e){
+    if (!drag || drag.id !== e.pointerId) return;
+    if (drag.dx > 0) x = clamp(drag.x-(e.clientX-drag.left)/drag.dx);
+    if (drag.dy > 0) y = clamp(drag.y-(e.clientY-drag.top)/drag.dy);
+    crop.style.objectPosition = x*100+'% '+y*100+'%';
+  };
+  $('cropCancel').onclick = close;
+  $('cropApply').onclick = function(){
+    var target = item, token = generation;
+    this.disabled = true;
+    jpeg(crop,target.file.name.replace(/\.[^.]+$/,'')+'_crop.jpg',function(file){
+      if (token !== generation || picked.indexOf(target)<0) return;
+      $('cropApply').disabled = false;
+      if (!file) return toast('사진을 자르지 못했어요');
+      URL.revokeObjectURL(target.url);
+      target.file = file;
+      target.url = URL.createObjectURL(file);
+      close();
+      renderThumbs();
+    });
+  };
+
+  function clearPreview(){
+    $('camResult').hidden = true;
+    $('camPreview').innerHTML = '';
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = last = attached = null;
+  }
+  function download(file){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },60000);
+    if (android) toast('갤러리에 저장했어요');
+  }
+  $('camSave').onclick = function(){
+    var file = last, data = {files:[file]};
+    try {
+      if (ios && navigator.share && (!navigator.canShare || navigator.canShare(data))){
+        navigator.share(data).catch(function(e){ if (e.name !== 'AbortError') download(file); });
+        return;
+      }
+    } catch(e){}
+    download(file);
+  };
+  function add(){
+    if (!last || attached || picked.length >= MAX_PICK) return;
+    attached = {file:last,url:URL.createObjectURL(last)};
+    picked.push(attached);
+    renderThumbs();
+    $('camAdd').hidden = true;
+    toast('접수 사진에 담았어요');
+  }
+  $('camAdd').onclick = add;
+  $('camRetry').onclick = function(){
+    var i = picked.indexOf(attached);
+    if (fromForm && i >= 0) removePhoto(i);
+    clearPreview();
+  };
+  function result(file){
+    if (!file) return toast('촬영 파일을 만들지 못했어요');
+    clearPreview();
+    last = file;
+    var thumb = document.createElement(isVideoFile(file) ? 'video' : 'img');
+    thumb.muted = thumb.playsInline = true;
+    thumb.src = previewUrl = URL.createObjectURL(file);
+    $('camPreview').appendChild(thumb);
+    $('camName').textContent = file.name;
+    $('camResult').hidden = false;
+    $('camAdd').hidden = picked.length >= MAX_PICK || file.size > MAX_VIDEO_BYTES;
+    var autoSave = android && $('camAuto').getAttribute('aria-pressed') === 'true';
+    if (autoSave) download(file);
+    if (fromForm && picked.length >= MAX_PICK) error("접수 사진은 최대 "+MAX_PICK+"개까지 담을 수 있어요");
+    if (fromForm && !$('camAdd').hidden){
+      add();
+      if (autoSave) toast('갤러리에 저장했어요 · 접수 사진에 담았어요');
+    }
+  }
+  function pad(n){ return ('0'+n).slice(-2); }
+  function stamp(){
+    var d = new Date();
+    return 'MADE_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
+  }
+  function level(e){
+    if (e.gamma == null || e.beta == null) return;
+    var b = e.beta*Math.PI/180, g = e.gamma*Math.PI/180;
+    var angle = Math.atan2(Math.sin(g)*Math.cos(b),Math.sin(b))*180/Math.PI;
+    angle += (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    angle = (angle+450)%180-90;
+    $('camLevel').style.transform = 'rotate('+angle+'deg)';
+    $('camLevel').style.background = Math.abs(angle)<=1 ? '#54ff96' : '#ffda72';
+  }
+  function listen(){ if (modal.classList.contains('show')) window.addEventListener('deviceorientation',level); }
+  function stopTracks(s){ if (s) s.getTracks().forEach(function(t){ t.stop(); }); }
+  function stopInput(){
+    stopTracks(stream);
+    stream = video.srcObject = null;
+    shot.disabled = true;
+  }
+  function close(){
+    generation++;
+    if (recorder && recorder.state !== 'inactive'){
+      try { recorder.stop(); } catch(e){}
+    }
+    finish();
+    stopInput();
+    clearPreview();
+    window.removeEventListener('deviceorientation',level);
+    $('camLevel').removeAttribute('style');
+    modal.classList.remove('show');
+    $('cropModal').classList.remove('show');
+    item = drag = null;
+    crop.removeAttribute('src');
+    sync();
+  }
+  function error(msg){
+    $('camError').textContent = msg;
+    $('camError').hidden = !msg;
+  }
+  function lensUI(){
+    $('camLens').hidden = !(zoom || wideId);
+    $('camHint').hidden = !$('camLens').hidden;
+    $('camLens').textContent = wide ? '● 0.5x | 1x' : '0.5x | ● 1x';
+  }
+  function detect(track, token){
+    var caps = track.getCapabilities && track.getCapabilities();
+    zoom = caps && caps.zoom && caps.zoom.min <= .5 && track.applyConstraints ? caps.zoom : null;
+    normalId = track.getSettings && track.getSettings().deviceId;
+    wideId = null;
+    lensUI();
+    if (zoom || !navigator.mediaDevices.enumerateDevices) return;
+    navigator.mediaDevices.enumerateDevices().then(function(devices){
+      if (token !== generation) return;
+      var rear = devices.filter(function(d){
+        return d.kind === 'videoinput' && d.deviceId && !/front|전면/i.test(d.label) && /ultra|wide|0\.5|광각|back|rear|후면/i.test(d.label);
+      });
+      if (rear.length < 2) return;
+      var other = rear.filter(function(d){ return d.deviceId !== normalId; });
+      var ultra = other.filter(function(d){ return /ultra|0\.5|초광각/i.test(d.label); });
+      wideId = (ultra[0] || other[0]).deviceId;
+      lensUI();
+    }).catch(function(){});
+  }
+  function start(){
+    var token = ++generation, devices = navigator.mediaDevices;
+    stopInput();
+    error('');
+    $('camAudio').hidden = !movie;
+    pressed('camPhoto',!movie);
+    pressed('camMovie',movie);
+    pressed('camAudio',sound);
+    lensUI();
+    if (!devices || !devices.getUserMedia) return error('카메라를 지원하지 않아요. HTTPS로 접속하거나 기본 카메라를 이용해 주세요.');
+    var opts = {width:{ideal:1920},height:{ideal:1080},facingMode:{ideal:'environment'}};
+    if (wide && wideId) opts.deviceId = {exact:wideId};
+    else if (!wide && normalId) opts.deviceId = {ideal:normalId};
+    devices.getUserMedia({video:opts,audio:movie && sound}).then(function(s){
+      if (token !== generation) return stopTracks(s);
+      stream = s;
+      video.srcObject = s;
+      var track = s.getVideoTracks()[0];
+      if (!wide){ try { detect(track,token); } catch(e){ lensUI(); } }
+      else if (zoom) applyZoom(track,token);
+      video.onplaying = function(){ if (token === generation) shot.disabled = false; };
+      return video.play();
+    }).catch(function(){
+      if (token !== generation) return;
+      stopInput();
+      if (wide){ wide = false; start(); toast('기본 렌즈로 전환했어요'); return; }
+      error('카메라를 열 수 없어요. 카메라'+(movie && sound ? '와 마이크' : '')+' 권한을 확인해 주세요.');
+    });
+  }
+  function applyZoom(track,token){
+    track.applyConstraints({advanced:[{zoom:wide ? zoom.min : 1}]}).catch(function(){
+      if (token !== generation) return;
+      wide = false;
+      zoom = null;
+      lensUI();
+      toast('줌을 변경할 수 없어요');
+    });
+  }
+  $('camLens').onclick = function(){
+    if (!stream) return;
+    wide = !wide;
+    lensUI();
+    if (zoom) applyZoom(stream.getVideoTracks()[0],generation);
+    else start();
+  };
+  $('camPhoto').onclick = function(){ movie = sound = false; start(); };
+  $('camMovie').onclick = function(){ movie = true; start(); };
+  $('camAudio').onclick = function(){ sound = !sound; start(); };
+  $('camAuto').onclick = function(){ pressed(this.id,this.getAttribute('aria-pressed') !== 'true'); };
+  $('camGrid').onclick = function(){
+    $('camGuide').hidden = !$('camGuide').hidden;
+    pressed(this.id,!$('camGuide').hidden);
+  };
+  window.addEventListener('pagehide',close);
+  function open(form){
+    if (modal.classList.contains('show')) return close();
+    if (!visible()) return;
+    fromForm = form;
+    movie = sound = wide = false;
+    zoom = wideId = normalId = null;
+    $('camAuto').hidden = !android;
+    $('camSave').textContent = ios ? '사진 앱에 저장' : '저장';
+    $('camGuide').hidden = false;
+    pressed('camGrid',true);
+    modal.classList.add('show');
+    sync();
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function'){
+      DeviceOrientationEvent.requestPermission().then(function(v){ if (v === 'granted') listen(); }).catch(function(){});
+    } else listen();
+    start();
+  }
+  $('camClose').onclick = close;
+  $('camFab').onclick = function(){ open(false); };
+  $('camForm').onclick = function(){ open(true); };
+
+  function busy(value){
+    ['camPhoto','camMovie','camAudio','camLens'].forEach(function(id){ $(id).disabled = value; });
+  }
+  function releaseCanvas(){
+    cancelAnimationFrame(animation);
+    stopTracks(canvasStream);
+    canvasStream = null;
+  }
+  function finish(){
+    releaseCanvas();
+    clearInterval(timer);
+    recorder = null;
+    $('camMeter').hidden = true;
+    shot.classList.remove('recording');
+    shot.disabled = !stream;
+    busy(false);
+  }
+  function record(token,name){
+    var types = ['video/mp4','video/webm;codecs=vp9,opus','video/webm'];
+    function begin(input){
+      if (token !== generation) return;
+      var chunks = [], bytes = 0, started = Date.now(), limit = false, rec;
+      function meter(){
+        var sec = Math.floor((Date.now()-started)/1000);
+        $('camTime').textContent = pad(Math.floor(sec/60))+':'+pad(sec%60)+' · '+(bytes/1048576).toFixed(1)+'MB / 25MB';
+        $('camProgress').value = bytes;
+      }
+      function fallback(){
+        releaseCanvas();
+        if (input !== stream){
+          toast('원본 비율로 녹화해요');
+          begin(stream);
+        } else {
+          finish();
+          error('이 브라우저에서는 녹화할 수 없어요');
+        }
+      }
+      for (var i=0;i<types.length;i++){
+        try {
+          if (MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(types[i])) continue;
+          rec = new MediaRecorder(input,{mimeType:types[i],videoBitsPerSecond:5000000,videoKeyFrameIntervalDuration:500});
+          rec.start(250);
+          break;
+        } catch(e){ rec = null; }
+      }
+      if (!rec) return fallback();
+      recorder = rec;
+      rec.onerror = function(){
+        if (recorder !== rec) return;
+        recorder = null;
+        clearInterval(timer);
+        fallback();
+      };
+      rec.ondataavailable = function(e){
+        if (recorder !== rec || !e.data.size) return;
+        chunks.push(e.data);
+        bytes += e.data.size;
+        meter();
+        /* 마지막 인코딩 조각과 컨테이너 헤더를 위한 여유 */
+        if (bytes + Math.min(524288,e.data.size*2) >= MAX_VIDEO_BYTES){
+          limit = true;
+          if (rec.state === 'recording') rec.stop();
+        }
+      };
+      rec.onstop = function(){
+        if (recorder !== rec) return;
+        finish();
+        var mp4 = /mp4/i.test(rec.mimeType || types[i]);
+        if (bytes) result(new File(chunks,name+(mp4 ? '.mp4' : '.webm'),{type:mp4 ? 'video/mp4' : 'video/webm'}));
+        else error('녹화된 영상이 없어요');
+        if (limit){
+          toast('25MB 한도에 도달해 녹화를 멈췄어요');
+          if (bytes > MAX_VIDEO_BYTES) error('25MB를 초과해 저장만 가능해요. 더 짧게 촬영해 주세요.');
+        }
+      };
+      shot.classList.add('recording');
+      shot.disabled = $('camMeter').hidden = false;
+      meter();
+      timer = setInterval(function(){
+        meter();
+        if (rec.state === 'recording' && rec.requestData){
+          try { rec.requestData(); } catch(e){}
+        }
+      },500);
+    }
+    /* 녹화 전에 그리기 속도를 확인해 느린 기기에서도 앞부분을 잃지 않는다. */
+    if (!window.MediaRecorder){ finish(); return error('이 브라우저에서는 녹화할 수 없어요'); }
+    if (!HTMLCanvasElement.prototype.captureStream || !window.MediaStream) return begin(stream);
+    var input, f, startTime = performance.now(), count = 0, ready = false;
+    function paint(){
+      if (token !== generation || !canvasStream) return;
+      try { f.draw(); }
+      catch(e){
+        if (!ready){ releaseCanvas(); begin(stream); }
+        else if (recorder && recorder.state === 'recording'){ recorder.stop(); error('화면 처리 오류로 녹화를 종료했어요'); }
+        return;
+      }
+      count++;
+      var elapsed = performance.now()-startTime;
+      if (!ready && elapsed >= 300){
+        ready = true;
+        if (count*1000/elapsed < 15){ releaseCanvas(); return begin(stream); }
+        try { input = new MediaStream(canvasStream.getVideoTracks().concat(stream.getAudioTracks())); }
+        catch(e){ releaseCanvas(); return begin(stream); }
+        begin(input);
+      }
+      if (canvasStream) animation = requestAnimationFrame(paint);
+    }
+    try {
+      f = frame(video,1920);
+      canvasStream = f.canvas.captureStream(30);
+      paint();
+    } catch(e){ releaseCanvas(); begin(stream); }
+  }
+  shot.onclick = function(){
+    if (recorder){
+      if (recorder.state === 'recording') recorder.stop();
+      this.disabled = true;
+      return;
+    }
+    if (!stream || video.readyState < 2) return;
+    var token = generation, name = stamp();
+    error('');
+    busy(true);
+    this.disabled = true;
+    if (movie) return record(token,name);
+    jpeg(video,name+'.jpg',function(file){
+      if (token !== generation) return;
+      finish();
+      result(file);
+    });
+  };
+  return {badge:badge,edit:edit,close:close,sync:sync};
+})();
+
 function renderThumbs(){
   var box = $('photoThumbs');
   if (box) {
@@ -3263,7 +3759,8 @@ function renderThumbs(){
       var vid = isVideoFile(p.file);
       var media = vid
         ? '<video src="' + p.url + '" muted playsinline preload="metadata"></video><span class="vbadge">▶ 영상</span>'
-        : '<img src="' + p.url + '" alt="">';
+        : '<button type="button" class="cropOpen" aria-label="크롭 미리보기" onclick="guideCamera.edit(' + i + ')">' +
+          '<img src="' + p.url + '" alt="" onload="guideCamera.badge(this)"><span></span></button>';
       return '<div class="thumb' + (vid ? ' vid' : '') + '">' + media +
         '<span class="sz">' + fmtSize(p.file.size) + '</span>' +
         '<button class="del" type="button" aria-label="' + (vid ? '이 영상 빼기' : '이 사진 빼기') + '" onclick="removePhoto(' + i + ')">×</button></div>';
@@ -3815,7 +4312,7 @@ function syncDealForm(){
   if ($('fExclusiveArea')) $('fExclusiveArea').disabled = !isRent;
   if ($('fFloor')) $('fFloor').disabled = !isRent;
 }
-/* v37: 면적 입력칸(숫자) → '{숫자}㎡' 전송값. 빈 값은 그대로 두어 validateListingPayload가 거부한다 */
+/* v38: 면적 입력칸(숫자) → '{숫자}㎡' 전송값. 빈 값은 그대로 두어 validateListingPayload가 거부한다 */
 function sqmPayload_(raw){
   var text = String(raw == null ? '' : raw).trim();
   return text ? text + '㎡' : '';
@@ -3900,7 +4397,7 @@ function validateListingPayload(p){
     var n = Number(text);
     return isFinite(n) && n >= 0 && n <= 9007199254740991;
   }
-  /* v37: 면적은 제곱미터(㎡) 숫자만 — 선택적 ㎡/m²/m2 접미사를 떼고 0보다 큰 숫자인지 */
+  /* v38: 면적은 제곱미터(㎡) 숫자만 — 선택적 ㎡/m²/m2 접미사를 떼고 0보다 큰 숫자인지 */
   function validSqm(value){
     var text = String(value == null ? '' : value).trim().replace(/\s+/g, '').replace(/(?:㎡|m²|m2)$/i, '');
     if (!/^\d+(?:\.\d+)?$/.test(text)) return false;
@@ -3924,7 +4421,7 @@ function validateListingPayload(p){
     if (p.rentType === '월세' && (!validAmount(p.rent) || Number(p.rent) <= 0)) {
       return fail('월세를 입력해 주세요.', 'fRent');
     }
-    /* v36: 임대는 임대(계약면적)·전용면적 필수 — v37: 제곱미터(㎡) 숫자만 + 층수 필수 */
+    /* v36: 임대는 임대(계약면적)·전용면적 필수 — v38: 제곱미터(㎡) 숫자만 + 층수 필수 */
     if (!String(p.contractArea || '').trim()) return fail('임대(계약면적)를 입력해 주세요.', 'fContractArea');
     if (!validSqm(p.contractArea)) return fail('임대(계약면적)는 제곱미터(㎡) 숫자로 입력해 주세요.', 'fContractArea');
     if (!String(p.exclusiveArea || '').trim()) return fail('전용면적을 입력해 주세요.', 'fExclusiveArea');
@@ -3939,7 +4436,7 @@ function validateListingPayload(p){
   }
   if (p.entranceDirection.length > 30) return fail('주출입구 방향은 30자 이내로 입력해 주세요.', 'fDirectionOther');
   if (p.tenantPoint && p.tenantPoint.length > 24) return fail('임차·활용 포인트는 24자 이내로 입력해 주세요.', 'fTenantOther');
-  /* v37: 층수(필수 · 임대) 30자 제한 */
+  /* v38: 층수(필수 · 임대) 30자 제한 */
   if (p.floor && p.floor.length > 30) return fail('층수는 30자 이내로 입력해 주세요.', 'fFloor');
   /* v27 · v32: 매물 사진·영상 최소 1개 필수 */
   if (!(Number(p.photoCount) > 0)) {
@@ -3974,7 +4471,7 @@ function submitListing(){
     rentType: rentType,
     entranceDirection: entranceDirection,
     tenantPoint: tenantPoint,
-    /* v37: 숫자로 받은 면적은 '{숫자}㎡' 형태로 전송(서버에서 한 번 더 검증) */
+    /* v38: 숫자로 받은 면적은 '{숫자}㎡' 형태로 전송(서버에서 한 번 더 검증) */
     contractArea: isRent ? sqmPayload_($('fContractArea').value) : '',
     exclusiveArea: isRent ? sqmPayload_($('fExclusiveArea').value) : '',
     floor: isRent ? ($('fFloor').value || '').trim() : '',
@@ -4219,7 +4716,7 @@ function refreshListings(){
   var startX = 0, startY = 0, pull = 0, curText = '';
 
   function overlayOpen(){
-    var ids = ['login', 'done', 'cpModal', 'trashModal'];
+    var ids = ['login', 'done', 'cpModal', 'trashModal', 'camModal', 'cropModal'];
     for (var i = 0; i < ids.length; i++) {
       var m = $(ids[i]);
       if (m && m.classList.contains('show')) return true;
@@ -5209,13 +5706,13 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 37;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 38;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
 
   function overlayOpenForReload(){
-    var ids = ['login', 'done', 'cpModal', 'trashModal'];
+    var ids = ['login', 'done', 'cpModal', 'trashModal', 'camModal', 'cropModal'];
     for (var i = 0; i < ids.length; i++) {
       var m = $(ids[i]);
       if (m && m.classList.contains('show')) return true;
