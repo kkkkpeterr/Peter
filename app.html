@@ -713,7 +713,7 @@
   .field{margin-bottom:14px}
   .field:last-child{margin-bottom:0}
   .hint{font-size:13px;color:var(--mute);margin-top:6px}
-  /* v38: 면적(㎡) 입력 — 숫자만 받고 입력칸 오른쪽에 ㎡ 단위 배지 */
+  /* v37: 면적(㎡) 입력 — 숫자만 받고 입력칸 오른쪽에 ㎡ 단위 배지 */
   .unitfield{position:relative;display:block}
   .unitfield input{padding-right:48px}
   .unitfield .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14.5px;font-weight:800;color:var(--slate);letter-spacing:-.1px;pointer-events:none}
@@ -1054,7 +1054,7 @@
   #camName{display:block;font-size:12px;margin:4px}
   #cropModal.show{justify-content:center;gap:12px;background:var(--well);color:var(--navy)}
   #cropImage{width:min(92vw,calc((100dvh - 150px) * .5625));aspect-ratio:9/16;object-fit:cover;touch-action:none;cursor:move;box-shadow:var(--lift);user-select:none}
-  #cropModal #cropApply{background:var(--navy);color:var(--surface)}
+  #cropModal #cropApply{background:var(--navy);color:#F8F6F1}
   body.camLock #toast{z-index:101;bottom:32%}
 </style>
 </head>
@@ -1153,7 +1153,7 @@
         <input type="number" id="fRent" inputmode="decimal" min="0" step="any" placeholder="예: 350">
         <div class="hint">전세는 월세가 0원으로 저장됩니다.</div>
       </div>
-      <!-- v38: 임대 면적(필수) — 숫자만 입력, 제곱미터(㎡) 단위로 저장 -->
+      <!-- v37: 임대 면적(필수) — 숫자만 입력, 제곱미터(㎡) 단위로 저장 -->
       <div class="field">
         <div class="label">임대(계약면적) (㎡) <span class="req">*</span></div>
         <div class="unitfield">
@@ -1170,7 +1170,7 @@
         </div>
         <div class="hint">숫자만 입력하면 제곱미터(㎡) 단위로 저장됩니다.</div>
       </div>
-      <!-- v38: 임대 전용 필수 입력란 — 층수 -->
+      <!-- v37: 임대 전용 필수 입력란 — 층수 -->
       <div class="field">
         <div class="label">층수 <span class="req">*</span></div>
         <input type="text" id="fFloor" maxlength="30" placeholder="예: 3층 (또는 지하 1층, 2~3층)" aria-label="층수">
@@ -2752,7 +2752,7 @@ function parseRentDetails(note){
   if (contractMatch) result.contractArea = contractMatch[1].trim();
   var exclusiveMatch = detail.match(/(?:^|\|)\s*전용면적:\s*([^|]+?)\s*(?=\||$)/);
   if (exclusiveMatch) result.exclusiveArea = exclusiveMatch[1].trim();
-  /* v38: M열 [임대세부]의 '층수: 3층'을 읽는다 */
+  /* v37: M열 [임대세부]의 '층수: 3층'을 읽는다 */
   var floorMatch = detail.match(/(?:^|\|)\s*층수:\s*([^|]+?)\s*(?=\||$)/);
   if (floorMatch) result.floor = floorMatch[1].trim();
   return result;
@@ -2850,6 +2850,8 @@ function switchTab(which){
   $('viewBoard').classList.toggle('hide', isNew);
   $('viewNew').classList.toggle('hide', !isNew);
   window.scrollTo(0, 0);
+  /* v38: 접수 폼에는 사진 영역에 자체 '📸 가이드 촬영' 버튼이 있어 플로팅 버튼은 숨긴다(접수 완료 버튼 가림 방지) */
+  if (typeof guideCamera !== 'undefined' && guideCamera) guideCamera.sync();
 }
 
 var reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -3122,7 +3124,7 @@ function cardHtml(it){
     reelHtml = '<div class="views-row">' + reelChip + reelWhen + '</div>';
   }
 
-  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 — v38: 층수도 함께 */
+  /* v36: 임대는 M열 [임대세부]의 임대(계약면적)·전용면적을 한 줄 칩으로 — v37: 층수도 함께 */
   var areaHtml = '';
   if (isRent) {
     var rentDetail = parseRentDetails(it.note);
@@ -3339,8 +3341,9 @@ var guideCamera = (function(){
   }
   function sync(){
     var open = modal.classList.contains('show') || !!item;
+    var onForm = $('viewNew') && !$('viewNew').classList.contains('hide');
     document.body.classList.toggle('camLock', open);
-    $('camFab').hidden = open || !visible();
+    $('camFab').hidden = open || !visible() || onForm;
   }
   function pressed(id, value){ $(id).setAttribute('aria-pressed', String(value)); }
   function badge(img){
@@ -3419,6 +3422,7 @@ var guideCamera = (function(){
 
   function clearPreview(){
     $('camResult').hidden = true;
+    lensUI();
     $('camPreview').innerHTML = '';
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = last = attached = null;
@@ -3468,6 +3472,7 @@ var guideCamera = (function(){
     $('camPreview').appendChild(thumb);
     $('camName').textContent = file.name;
     $('camResult').hidden = false;
+    lensUI();
     $('camAdd').hidden = picked.length >= MAX_PICK || file.size > MAX_VIDEO_BYTES;
     var autoSave = android && $('camAuto').getAttribute('aria-pressed') === 'true';
     if (autoSave) download(file);
@@ -3520,7 +3525,7 @@ var guideCamera = (function(){
   }
   function lensUI(){
     $('camLens').hidden = !(zoom || wideId);
-    $('camHint').hidden = !$('camLens').hidden;
+    $('camHint').hidden = !$('camLens').hidden || !$('camResult').hidden;
     $('camLens').textContent = wide ? '● 0.5x | 1x' : '0.5x | ● 1x';
   }
   function detect(track, token){
@@ -4312,7 +4317,7 @@ function syncDealForm(){
   if ($('fExclusiveArea')) $('fExclusiveArea').disabled = !isRent;
   if ($('fFloor')) $('fFloor').disabled = !isRent;
 }
-/* v38: 면적 입력칸(숫자) → '{숫자}㎡' 전송값. 빈 값은 그대로 두어 validateListingPayload가 거부한다 */
+/* v37: 면적 입력칸(숫자) → '{숫자}㎡' 전송값. 빈 값은 그대로 두어 validateListingPayload가 거부한다 */
 function sqmPayload_(raw){
   var text = String(raw == null ? '' : raw).trim();
   return text ? text + '㎡' : '';
@@ -4397,7 +4402,7 @@ function validateListingPayload(p){
     var n = Number(text);
     return isFinite(n) && n >= 0 && n <= 9007199254740991;
   }
-  /* v38: 면적은 제곱미터(㎡) 숫자만 — 선택적 ㎡/m²/m2 접미사를 떼고 0보다 큰 숫자인지 */
+  /* v37: 면적은 제곱미터(㎡) 숫자만 — 선택적 ㎡/m²/m2 접미사를 떼고 0보다 큰 숫자인지 */
   function validSqm(value){
     var text = String(value == null ? '' : value).trim().replace(/\s+/g, '').replace(/(?:㎡|m²|m2)$/i, '');
     if (!/^\d+(?:\.\d+)?$/.test(text)) return false;
@@ -4421,7 +4426,7 @@ function validateListingPayload(p){
     if (p.rentType === '월세' && (!validAmount(p.rent) || Number(p.rent) <= 0)) {
       return fail('월세를 입력해 주세요.', 'fRent');
     }
-    /* v36: 임대는 임대(계약면적)·전용면적 필수 — v38: 제곱미터(㎡) 숫자만 + 층수 필수 */
+    /* v36: 임대는 임대(계약면적)·전용면적 필수 — v37: 제곱미터(㎡) 숫자만 + 층수 필수 */
     if (!String(p.contractArea || '').trim()) return fail('임대(계약면적)를 입력해 주세요.', 'fContractArea');
     if (!validSqm(p.contractArea)) return fail('임대(계약면적)는 제곱미터(㎡) 숫자로 입력해 주세요.', 'fContractArea');
     if (!String(p.exclusiveArea || '').trim()) return fail('전용면적을 입력해 주세요.', 'fExclusiveArea');
@@ -4436,7 +4441,7 @@ function validateListingPayload(p){
   }
   if (p.entranceDirection.length > 30) return fail('주출입구 방향은 30자 이내로 입력해 주세요.', 'fDirectionOther');
   if (p.tenantPoint && p.tenantPoint.length > 24) return fail('임차·활용 포인트는 24자 이내로 입력해 주세요.', 'fTenantOther');
-  /* v38: 층수(필수 · 임대) 30자 제한 */
+  /* v37: 층수(필수 · 임대) 30자 제한 */
   if (p.floor && p.floor.length > 30) return fail('층수는 30자 이내로 입력해 주세요.', 'fFloor');
   /* v27 · v32: 매물 사진·영상 최소 1개 필수 */
   if (!(Number(p.photoCount) > 0)) {
@@ -4471,7 +4476,7 @@ function submitListing(){
     rentType: rentType,
     entranceDirection: entranceDirection,
     tenantPoint: tenantPoint,
-    /* v38: 숫자로 받은 면적은 '{숫자}㎡' 형태로 전송(서버에서 한 번 더 검증) */
+    /* v37: 숫자로 받은 면적은 '{숫자}㎡' 형태로 전송(서버에서 한 번 더 검증) */
     contractArea: isRent ? sqmPayload_($('fContractArea').value) : '',
     exclusiveArea: isRent ? sqmPayload_($('fExclusiveArea').value) : '',
     floor: isRent ? ($('fFloor').value || '').trim() : '',
