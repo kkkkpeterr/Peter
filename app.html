@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<!-- MADE v40 build 1 -->
+<!-- MADE v41 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MADE — 매물 관리</title>
+<title>MADE v41 — 매물 관리</title>
 <meta name="description" content="메이드빌딩 매물 접수 · 현황판">
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=40">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=40">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=40">
+<link rel="manifest" href="./manifest.webmanifest?v=41">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=41">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=41">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -35,7 +37,7 @@
   /* v21: iOS·Android 브라우저의 네이티브 당겨서 새로고침/오버스크롤 체인을 막아 앱 PTR이 제스처를 갖게 한다 */
   html,body{overscroll-behavior-y:contain}
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",Roboto,sans-serif;
+    font-family:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif;
     min-height:100vh; background:var(--canvas); color:var(--navy); font-size:16px; line-height:1.45;
     padding-bottom:32px;
   }
@@ -93,7 +95,7 @@
   .brand{font-size:18px;font-weight:800;color:var(--navy);letter-spacing:-.4px;white-space:nowrap;line-height:1.1}
   .brand .sub{font-weight:500;color:var(--slate);letter-spacing:-.2px}
   /* v21: 불러온 앱 버전 표시(캐시 구분용) */
-  .brand .ver{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:6px;background:var(--line);color:var(--slate);font-size:10px;font-weight:800;letter-spacing:0;line-height:1.25;vertical-align:2px}
+  .brand .ver{display:inline-block;margin-left:3px;padding:1px 5px;border-radius:6px;background:var(--surface);color:var(--mute);font-size:10px;font-weight:600;letter-spacing:0;line-height:1.25;vertical-align:2px}
   @media (max-width:460px){
     .brandwrap{gap:7px}
     .brand{display:grid;grid-template-columns:auto auto;align-items:center;row-gap:2px}
@@ -151,8 +153,8 @@
 
   /* 현황 상단 넓은 접수 버튼 */
   .cta-wide{
-    display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;
-    margin:0 0 14px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;gap:10px;flex:1;min-width:0;min-height:48px;white-space:nowrap;
+    border-radius:16px;
     font:inherit;font-size:17px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
   }
   .cta-wide .plus{
@@ -162,10 +164,10 @@
   .cta-wide:active{transform:scale(.99)}
 
   /* 검색 */
-  .searchbox{position:relative;margin:0 0 12px}
+  .searchbox{position:relative;margin:0 0 10px}
   .searchbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2.1;stroke-linecap:round;pointer-events:none}
   #q{
-    width:100%;min-height:50px;border-radius:14px;padding:0 44px 0 42px;
+    width:100%;min-height:46px;border-radius:14px;padding:0 44px 0 42px;
     font:inherit;font-size:16px;
   }
   .searchclear{
@@ -175,13 +177,12 @@
   .searchclear.on{display:block}
 
   /* 요약 */
-  .kpi{display:flex;gap:10px;margin:16px 0 14px}
-  .kpi div{flex:1;border-radius:18px;padding:14px 6px;text-align:center;}
-  .kpi b{font-variant-numeric:tabular-nums;display:block;font-size:26px;line-height:1.1;font-weight:800;color:var(--navy)}
-  .kpi span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+  .kpi{display:flex;gap:10px;margin:8px 0}
+  .kpi div{flex:1;border-radius:14px;padding:7px 6px;text-align:center;box-shadow:0 2px 6px rgba(19,42,69,.08)}
+  .kpi b{font-variant-numeric:tabular-nums;display:block;font-size:22px;line-height:1.1;font-weight:800;color:var(--navy)}
+  .kpi span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 
   /* 칩 */
-  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 14px}
   .chip{
     flex:0 0 auto;
     font:inherit;font-size:14px;font-weight:700;padding:0 14px;min-height:44px;max-width:100%;overflow-wrap:anywhere;
@@ -644,7 +645,7 @@
   #gate .g-arrow.busy svg{opacity:0}
   #gate .g-arrow.busy::after{content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2.5px solid rgba(19,42,69,.22); border-top-color:#132A45; animation:spin .75s linear infinite}
   #gateBox.is-success .g-arrow{box-shadow:inset 5px 5px 11px rgba(19,42,69,.14), inset -4px -4px 10px #FFFFFF; opacity:.85}
-  /* v40: 생체인증 로그인 — 에메랄드 그린 컴팩트 필 + Face ID·지문 듀얼 아이콘(흰색) */
+  /* 생체인증 로그인 — 에메랄드 그린 컴팩트 필 + Face ID·지문 듀얼 아이콘(흰색) */
   #gate button.biologin{
     display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; max-width:100%;
     height:52px; min-height:48px; margin:8px auto 0; padding:0 18px 0 7px; border-radius:999px;
@@ -681,7 +682,7 @@
     #gate *{transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important}
     #gateBox.has-bio .g-emblem::after{animation:none; opacity:0}
   }
-  /* 내 계정 모달의 생체인증 섹션(공용) — v40: 초록 점 상태 배지 + 아이콘 중심의 짧은 버튼 */
+  /* 내 계정 모달의 생체인증 섹션(공용) — 초록 점 상태 배지 + 아이콘 중심의 짧은 버튼 */
   .biohead{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--navy)}
   .biohead svg{display:block;width:18px;height:18px;flex:0 0 auto}
   .biorow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
@@ -758,17 +759,15 @@
     .topbar .wrap{height:70px}
     .brand{font-size:20px}
     .logo{width:34px;height:34px}
-    .kpi{gap:16px;margin:20px 0 16px}
-    .kpi div{padding:18px 8px;border-radius:20px}
-    .kpi b{font-size:30px}
+    .kpi{gap:14px;margin:14px 0}
+    .kpi div{padding:10px 8px}
+    .kpi b{font-size:26px}
     #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .board-sec-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
     .card{padding:18px;border-radius:22px}
-    .chips{padding-bottom:18px}
     .searchbox{margin-bottom:16px}
     .newhead{max-width:720px;margin:24px auto 6px}
     .newform{max-width:720px;margin:0 auto}
-    .cta-wide{margin-bottom:18px}
   }
 
   /* 토스트 */
@@ -786,13 +785,11 @@
   #viewBoard > *{grid-column:1/-1;min-width:0}
   #viewBoard #trashOpen{grid-column:-2;grid-row:3;margin-left:10px;align-self:start}
   #viewBoard .searchbox{grid-column:1/-2;grid-row:3}
-  @media (min-width:768px){
-    #viewBoard{grid-template-columns:minmax(0,1fr) auto auto}
-    #viewBoard #staffChips{grid-column:1;margin-right:16px}
-    #viewBoard #dealFilter{grid-column:2/-1;justify-content:flex-end;align-self:start}
-  }
+  .board-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+  #staffChips{flex:1 1 136px;min-width:0;max-width:260px}
+  #staffChips select{width:100%;min-height:44px;padding:0 10px;border-radius:14px;font:inherit;font-size:16px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
   #trashOpen{
-    min-height:50px;margin:0 0 12px;padding:0 16px;
+    min-height:46px;margin:0 0 10px;padding:0 16px;
     border-radius:14px
   }
   @media (max-width:430px){
@@ -871,8 +868,8 @@
   }
 
   /* ===== v13: 현황판 거래구분 필터 ===== */
-  .board-deal-filter{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
-  .board-deal-filter .chip{min-height:38px;padding:0 16px;font-size:13.5px;font-weight:700;border-radius:19px}
+  .board-deal-filter{display:flex;align-items:center;gap:7px;margin-left:auto}
+  .board-deal-filter .chip{min-height:44px;padding:0 16px;font-size:13.5px;font-weight:700;border-radius:22px}
 
   /* ===== v13: 접속기록 CSV 다운로드 ===== */
   .log-download-row{display:flex;justify-content:flex-end;margin:0 0 6px}
@@ -1038,13 +1035,12 @@
     }
   }
   #camForm,#cropModal button{background:var(--surface);color:var(--navy);box-shadow:var(--lift);border:1px solid var(--edge);border-radius:18px;padding:10px;font-weight:700}
-  /* v39: 가이드 촬영 필 — 웜 골드 배경 + 흰 아이콘·글자 + 흰 외곽선 링 + 강한 그림자로 흰 카드·남색 배지 위에서도 또렷하게 */
-  #camFab{position:fixed;left:max(16px,calc(50% - 264px));bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 18px 0 15px;border-radius:999px;border:2px solid rgba(255,255,255,.92);background:linear-gradient(145deg,#CF8830 0%,#B06C1B 100%);color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.2px;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 22px rgba(19,42,69,.34),0 3px 8px rgba(140,82,16,.42),inset 0 1px 0 rgba(255,255,255,.38)}
+  .board-actions{display:flex;gap:10px;margin-bottom:10px}
+  #camFab{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 14px;border:1px solid var(--navy);border-radius:16px;background:var(--surface);color:var(--navy);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
   #camFab svg{display:block;flex:0 0 auto;width:20px;height:20px}
-  @media(min-width:768px){#camFab{left:max(24px,calc(50% - 456px))}}
   #camForm{width:100%;margin-top:10px}
-  #camFab:active{transform:translateY(1px);box-shadow:0 4px 10px rgba(19,42,69,.3),inset 0 2px 4px rgba(120,68,10,.4)}
-  #camFab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  #camFab:active{box-shadow:var(--pressed)}
+  #camFab:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
   #camForm:active,#cropModal button:active{box-shadow:var(--pressed)}
   .thumb .cropOpen{position:absolute;inset:0;padding:0;border:0;background:var(--well);width:100%;height:100%}
   .cropOpen span{position:absolute;bottom:0;left:0;width:100%;font-size:10px;background:#091b31cc;color:white;padding:3px 0}
@@ -1055,11 +1051,11 @@
   body.camLock{overflow:hidden}
   #camVideo,#camGuide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:100%;object-fit:cover}
   #camVideo{height:177.777778vw}
-  /* v40: 고대비 가이드 — 일렉트릭 라임(#D2FF3A) + 얇은 검정 아웃라인/그림자. 레벨러 상태에 따라 초록·빨강으로 바뀐다 */
+  /* 고대비 가이드 — 일렉트릭 라임(#D2FF3A) + 얇은 검정 아웃라인/그림자. 레벨러 상태에 따라 초록·빨강으로 바뀐다 */
   #camGuide{height:auto;aspect-ratio:9/16;border:1px solid var(--guide);pointer-events:none;--guide:#D2FF3A;--guide-soft:rgba(210,255,58,.42);--guide-glow:rgba(0,0,0,.75);background:linear-gradient(90deg,var(--guide-soft) 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(var(--guide-soft) 1px,transparent 1px) 0 0/100% 33.333%}
   #camGuide[data-tilt="ok"]{--guide:#22C55E;--guide-soft:rgba(34,197,94,.46)}
   #camGuide[data-tilt="bad"]{--guide:#EF4444;--guide-soft:rgba(239,68,68,.46)}
-  /* v39: 좌·우 세로 가이드선(화면 안쪽 12px) + 1:1 점선 박스 + 모서리 L 브래킷 — v40 고대비 라임 + 검정 그림자 */
+  /* v39: 좌·우 세로 가이드선(화면 안쪽 12px) + 1:1 점선 박스 + 모서리 L 브래킷 — 고대비 라임 + 검정 그림자 */
   #camGuide:after{content:'';position:absolute;left:12px;right:12px;top:0;bottom:0;z-index:0;border-left:2px solid var(--guide);border-right:2px solid var(--guide);pointer-events:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.95)) drop-shadow(0 1px 2px var(--guide-glow))}
   #camGuide:before{content:'';position:absolute;left:12px;right:12px;top:50%;transform:translateY(-50%);aspect-ratio:1;z-index:0;border:1.5px dashed var(--guide);border-radius:2px;pointer-events:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.95)) drop-shadow(0 1px 2px var(--guide-glow))}
   .camCorners{position:absolute;inset:12px;z-index:2;pointer-events:none;filter:drop-shadow(0 0 1px rgba(0,0,0,.95)) drop-shadow(0 1px 2px var(--guide-glow));background:linear-gradient(var(--guide),var(--guide)) 0 0/30px 3px no-repeat,linear-gradient(var(--guide),var(--guide)) 0 0/3px 30px no-repeat,linear-gradient(var(--guide),var(--guide)) 100% 0/30px 3px no-repeat,linear-gradient(var(--guide),var(--guide)) 100% 0/3px 30px no-repeat,linear-gradient(var(--guide),var(--guide)) 0 100%/30px 3px no-repeat,linear-gradient(var(--guide),var(--guide)) 0 100%/3px 30px no-repeat,linear-gradient(var(--guide),var(--guide)) 100% 100%/30px 3px no-repeat,linear-gradient(var(--guide),var(--guide)) 100% 100%/3px 30px no-repeat}
@@ -1074,7 +1070,7 @@
   .camBar button[aria-pressed=true]{background:var(--surface);color:var(--navy)}
   .camBar button:disabled{opacity:.55}
   #camClose{font-size:19px;line-height:16px}
-  /* v40: 상단 미니 수평 레벨러 — ±2° 안이면 초록, 벗어나면 빨강, 센서 미허용·미지원이면 기본 라임(탭하면 권한 재요청) */
+  /* 상단 미니 수평 레벨러 — ±2° 안이면 초록, 벗어나면 빨강, 센서 미허용·미지원이면 기본 라임(탭하면 권한 재요청) */
   #camLevelBtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:36px;margin-left:6px;padding:0 11px 0 9px;border-radius:24px;border:1.5px solid var(--lvl);background:rgba(7,21,38,.82);color:var(--lvl);font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.1px;line-height:1;vertical-align:middle;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.35);--lvl:#D2FF3A;-webkit-appearance:none;appearance:none}
   #camLevelBtn[data-state="ok"]{--lvl:#22C55E}
   #camLevelBtn[data-state="bad"]{--lvl:#EF4444}
@@ -1099,7 +1095,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v40</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v41</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1123,22 +1119,28 @@
     <div class="wait"><b id="kWait">–</b><span>대기</span></div>
     <div class="done"><b id="kDone">–</b><span>완료</span></div>
   </div>
-  <button class="cta-wide" onclick="switchTab('new')">
-    <span class="plus">＋</span>새 매물 접수
-  </button>
+  <div class="board-actions">
+    <button class="cta-wide" onclick="switchTab('new')">
+      <span class="plus">＋</span>새 매물 접수
+    </button>
+    <button id="camFab" hidden aria-label="가이드 촬영"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg><span>촬영</span></button>
+  </div>
   <button id="trashOpen" class="btn" type="button" hidden
           aria-haspopup="dialog" aria-controls="trashModal" onclick="openTrash()">🗑️ 휴지통</button>
   <div class="searchbox">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="매물번호 검색 (예: 32877)">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="매물번호 또는 주소 검색">
     <button class="searchclear" id="qClear" type="button" onclick="clearSearch()" aria-label="검색어 지우기">×</button>
   </div>
-  <div class="chips" id="staffChips"></div>
-  <!-- v13: 거래구분 필터 -->
-  <div id="dealFilter" class="board-deal-filter" role="group" aria-label="거래 구분 필터">
-    <button type="button" class="chip on" data-deal-filter="전체" aria-pressed="true" onclick="setBoardDealFilter('전체')">전체</button>
-    <button type="button" class="chip" data-deal-filter="매매" aria-pressed="false" onclick="setBoardDealFilter('매매')">매매</button>
-    <button type="button" class="chip" data-deal-filter="임대" aria-pressed="false" onclick="setBoardDealFilter('임대')">임대</button>
+  <div class="board-filters">
+    <div id="staffChips">
+      <select aria-label="담당자 필터" onchange="pickStaff(this.value)"></select>
+    </div>
+    <div id="dealFilter" class="board-deal-filter" role="group" aria-label="거래 구분 필터">
+      <button type="button" class="chip on" data-deal-filter="전체" aria-pressed="true" onclick="setBoardDealFilter('전체')">전체</button>
+      <button type="button" class="chip" data-deal-filter="매매" aria-pressed="false" onclick="setBoardDealFilter('매매')">매매</button>
+      <button type="button" class="chip" data-deal-filter="임대" aria-pressed="false" onclick="setBoardDealFilter('임대')">임대</button>
+    </div>
   </div>
   <div id="cards"><div class="loading">불러오는 중…</div></div>
 </main>
@@ -1524,7 +1526,7 @@
     </button>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v40</div>
+    <div class="gatever" id="gateVer">MADE v41</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1532,7 +1534,6 @@
 <input class="fileinput" type="file" id="pickDoc" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocFiles()" aria-label="건축물대장 올리기">
 
 <!-- v14: Firebase Realtime Database (compat SDK) — defer로 받아 앱 로딩을 막지 않는다 -->
-<button id="camFab" hidden aria-label="가이드 촬영"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg><span>가이드 촬영</span></button>
 <div id="camModal" class="camLayer" role="dialog" aria-modal="true" aria-label="가이드 촬영">
   <video id="camVideo" playsinline muted autoplay></video>
   <div id="camGuide"><span>배지 영역</span><i id="camLevel"></i><span>자막 세이프존</span><i class="camCorners" aria-hidden="true"></i></div>
@@ -1739,7 +1740,7 @@ function renderGateBio(){
   if (gbox) gbox.classList.toggle('has-bio', show);
   if (gem) gem.setAttribute('aria-label', show ? 'Face ID 또는 지문으로 열기' : 'MADE');
   if (who) who.textContent = (b && b.name) ? b.name : '내 계정';
-  /* v40: Face ID·지문 듀얼 아이콘 + 짧은 라벨 버튼 — 전체 문구는 aria-label·title로 유지 */
+  /* Face ID·지문 듀얼 아이콘 + 짧은 라벨 버튼 — 전체 문구는 aria-label·title로 유지 */
   btn.setAttribute('title', 'Face ID 또는 지문으로 로그인');
   btn.setAttribute('aria-label', 'Face ID 또는 지문으로 로그인' + (show && b && b.name ? ' — ' + b.name + ' 님' : ''));
   if (show) { var gn = $('gateName'); if (gn && !gn.value) setGateName(b.name); }
@@ -2899,7 +2900,7 @@ function switchTab(which){
   $('viewBoard').classList.toggle('hide', isNew);
   $('viewNew').classList.toggle('hide', !isNew);
   window.scrollTo(0, 0);
-  /* v38: 접수 폼에는 사진 영역에 자체 '📸 가이드 촬영' 버튼이 있어 플로팅 버튼은 숨긴다(접수 완료 버튼 가림 방지) */
+  /* v38: 접수 폼에는 사진 영역에 자체 '📸 가이드 촬영' 버튼이 있어 현황판 촬영 버튼은 숨긴다 */
   if (typeof guideCamera !== 'undefined' && guideCamera) guideCamera.sync();
 }
 
@@ -2937,10 +2938,13 @@ function renderStats(){
 }
 
 function renderStaffChips(){
-  var list = ['전체'].concat((state.staffList || STAFF).filter(function(s){ return s && s !== '전체'; }));
-  $('staffChips').innerHTML = list.map(function(s){
-    return '<button class="chip' + (state.staff === s ? ' on' : '') + '" onclick="pickStaff(\'' + esc(s) + '\')">' + esc(s) + '</button>';
-  }).join('');
+  var staff = state.staffList && state.staffList.length ? state.staffList : STAFF;
+  var select = $('staffChips').querySelector('select');
+  select.replaceChildren(new Option('담당자 전체', '전체'));
+  staff.forEach(function(name){
+    if (name && name !== '전체') select.add(new Option('담당자 ' + name, name));
+  });
+  select.value = state.staff;
 }
 function pickStaff(s){
   state.staff = s;
@@ -3536,7 +3540,7 @@ var guideCamera = (function(){
     var d = new Date();
     return 'MADE_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
   }
-  /* v40: 수평·수직 레벨러 — beta/gamma로 화면의 좌우 기울기를 구해 ±2° 안이면 초록, 벗어나면 빨강,
+  /* 수평·수직 레벨러 — beta/gamma로 화면의 좌우 기울기를 구해 ±2° 안이면 초록, 벗어나면 빨강,
      센서 미허용·미지원이면 기본 라임. 센서가 없거나 막혀도 촬영 기능은 그대로 동작한다. */
   var TILT_OK = 2, tiltOn = false, tiltTimer = 0;
   function setTilt(state, angle){
@@ -5798,7 +5802,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 40;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 41;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
