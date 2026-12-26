@@ -4,7 +4,7 @@
   "description": "메이드빌딩 매물 접수 · 현황판",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#ffffff",
+  "theme_color": "#F6F5F0",
   "background_color": "#ffffff",
   "start_url": "./app.html",
   "scope": "./",
