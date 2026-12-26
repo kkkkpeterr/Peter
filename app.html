@@ -644,21 +644,24 @@
   #gate .g-arrow.busy svg{opacity:0}
   #gate .g-arrow.busy::after{content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2.5px solid rgba(19,42,69,.22); border-top-color:#132A45; animation:spin .75s linear infinite}
   #gateBox.is-success .g-arrow{box-shadow:inset 5px 5px 11px rgba(19,42,69,.14), inset -4px -4px 10px #FFFFFF; opacity:.85}
-  /* v40: 생체인증 로그인 — 뉴모피즘 원형 아이콘 + 짧은 'Face ID' 라벨의 컴팩트 필 */
+  /* v40: 생체인증 로그인 — 에메랄드 그린 컴팩트 필 + Face ID·지문 듀얼 아이콘(흰색) */
   #gate button.biologin{
-    display:inline-flex; align-items:center; justify-content:center; gap:8px; width:auto; max-width:100%;
-    height:52px; min-height:48px; margin:8px auto 0; padding:0 20px 0 8px; border-radius:999px;
-    border:1px solid rgba(19,42,69,.10); background:linear-gradient(145deg,#FBFAF6,#EFECE5); color:#132A45;
-    box-shadow:-5px -5px 12px #FFFFFF, 5px 7px 14px rgba(19,42,69,.20), 2px 3px 6px rgba(19,42,69,.10), inset 1px 1px 0 rgba(255,255,255,.9);
-    font:inherit; font-size:14px; font-weight:800; letter-spacing:-.1px; text-align:left; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; max-width:100%;
+    height:52px; min-height:48px; margin:8px auto 0; padding:0 18px 0 7px; border-radius:999px;
+    border:1px solid rgba(4,120,87,.55); background:linear-gradient(145deg,#16CF95 0%,#0BB07C 46%,#059669 100%); color:#fff;
+    box-shadow:0 9px 20px rgba(5,150,105,.30), 0 2px 5px rgba(5,150,105,.24), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -2px 4px rgba(4,90,64,.26);
+    font:inherit; font-size:14px; font-weight:800; letter-spacing:-.1px; text-align:left; cursor:pointer; white-space:nowrap;
     -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent;
-    transition:box-shadow .16s ease, transform .12s ease;
+    transition:box-shadow .16s ease, transform .12s ease, background .16s ease, filter .16s ease;
   }
-  #gate button.biologin:active{transform:scale(.98); box-shadow:inset 4px 4px 9px rgba(19,42,69,.14), inset -3px -3px 8px #FFFFFF}
+  #gate button.biologin:hover{filter:brightness(1.05); box-shadow:0 11px 24px rgba(5,150,105,.36), 0 3px 6px rgba(5,150,105,.26), inset 0 1px 0 rgba(255,255,255,.48), inset 0 -2px 4px rgba(4,90,64,.24)}
+  #gate button.biologin:active{transform:scale(.98); background:linear-gradient(145deg,#0FAE7C 0%,#059669 55%,#047857 100%); box-shadow:inset 4px 4px 9px rgba(3,74,53,.34), inset -2px -2px 5px rgba(255,255,255,.18)}
+  #gate button.biologin:focus-visible{outline:2px solid #059669; outline-offset:3px}
   #gate button.biologin[disabled]{opacity:.65; cursor:default}
-  #gate button.biologin .bioic{display:flex; align-items:center; justify-content:center; width:36px; height:36px; flex:0 0 auto; border-radius:50%; background:linear-gradient(145deg,#EEEBE4,#F8F6F1); box-shadow:inset 3px 3px 6px rgba(19,42,69,.14), inset -3px -3px 7px #FFFFFF; color:#132A45}
-  #gate button.biologin .bioic svg{display:block; width:22px; height:22px}
-  #gate button.biologin .biotx{font-size:14px; font-weight:800; color:#132A45; letter-spacing:-.1px}
+  #gate button.biologin .bioic{display:flex; align-items:center; justify-content:center; width:34px; height:34px; flex:0 0 auto; border-radius:50%; background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), inset 0 -1px 2px rgba(4,90,64,.22), 0 1px 2px rgba(4,90,64,.18); color:#fff}
+  #gate button.biologin .bioic svg{display:block; width:20px; height:20px}
+  #gate button.biologin .biosep{display:block; width:1px; height:18px; margin:0 1px; background:rgba(255,255,255,.42); flex:0 0 auto}
+  #gate button.biologin .biotx{font-size:13.5px; font-weight:800; color:#fff; letter-spacing:-.1px; text-shadow:0 1px 1px rgba(3,74,53,.25)}
   #gate .gatetip{margin-top:14px; font-size:12px; line-height:1.5; color:#4E5B6A; text-align:center; word-break:keep-all}
   #gate .gatever{margin-top:9px; font-size:10.5px; font-weight:800; color:#5A6675; text-align:center; letter-spacing:.4px}
   #gateBox.shake{animation:gateShake .34s ease}
@@ -669,6 +672,10 @@
     #gate .g-emblem{width:94px; height:94px}
     #gate .g-ico-logo{width:48px; height:48px}
     #gate .g-title{font-size:24px}
+    #gate button.biologin{gap:6px; padding:0 14px 0 6px}
+    #gate button.biologin .bioic{width:32px; height:32px}
+    #gate button.biologin .bioic svg{width:19px; height:19px}
+    #gate button.biologin .biotx{font-size:13px}
   }
   @media (prefers-reduced-motion:reduce){
     #gate *{transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important}
@@ -1508,9 +1515,11 @@
     <div class="g-steps" aria-hidden="true"><i></i><i></i></div>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
     <button class="g-arrow" id="btnGateLogin" type="button" onclick="gateArrowTap()" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14.5"/><path d="M13 5.5 19.5 12 13 18.5"/></svg></button>
-    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()" aria-label="Face ID / 지문으로 로그인" title="Face ID / 지문으로 로그인">
-      <span class="bioic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4V6.6A2.6 2.6 0 0 1 6.6 4h1.8"/><path d="M15.6 4h1.8A2.6 2.6 0 0 1 20 6.6v1.8"/><path d="M20 15.6v1.8a2.6 2.6 0 0 1-2.6 2.6h-1.8"/><path d="M8.4 20H6.6A2.6 2.6 0 0 1 4 17.4v-1.8"/><path d="M9.2 9.6v1.5"/><path d="M14.8 9.6v1.5"/><path d="M12 9.6v3a.9.9 0 0 0 .9.9"/><path d="M9.1 15.4c.9.9 1.9 1.3 2.9 1.3s1.9-.4 2.9-1.3"/></svg></span>
-      <span class="biotx">Face ID</span>
+    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()" aria-label="Face ID 또는 지문으로 로그인" title="Face ID 또는 지문으로 로그인">
+      <span class="bioic bioic-face" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4V6.6A2.6 2.6 0 0 1 6.6 4h1.8"/><path d="M15.6 4h1.8A2.6 2.6 0 0 1 20 6.6v1.8"/><path d="M20 15.6v1.8a2.6 2.6 0 0 1-2.6 2.6h-1.8"/><path d="M8.4 20H6.6A2.6 2.6 0 0 1 4 17.4v-1.8"/><path d="M9.2 9.6v1.5"/><path d="M14.8 9.6v1.5"/><path d="M12 9.6v3a.9.9 0 0 0 .9.9"/><path d="M9.1 15.4c.9.9 1.9 1.3 2.9 1.3s1.9-.4 2.9-1.3"/></svg></span>
+      <span class="bioic bioic-finger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg></span>
+      <span class="biosep" aria-hidden="true"></span>
+      <span class="biotx">Face ID · 지문</span>
       <span id="bioWho" class="hide">내 계정</span>
     </button>
     <div id="bioDiv" class="hide"></div>
@@ -1728,17 +1737,17 @@ function renderGateBio(){
   btn.classList.toggle('hide', !show);
   var gbox = $('gateBox'), gem = $('gateEmblem');
   if (gbox) gbox.classList.toggle('has-bio', show);
-  if (gem) gem.setAttribute('aria-label', show ? 'Face ID / 지문으로 열기' : 'MADE');
+  if (gem) gem.setAttribute('aria-label', show ? 'Face ID 또는 지문으로 열기' : 'MADE');
   if (who) who.textContent = (b && b.name) ? b.name : '내 계정';
-  /* v40: 아이콘 중심의 짧은 버튼 — 전체 문구는 aria-label·title로 유지 */
-  btn.setAttribute('title', 'Face ID / 지문으로 로그인');
-  btn.setAttribute('aria-label', 'Face ID / 지문으로 로그인' + (show && b && b.name ? ' — ' + b.name + ' 님' : ''));
+  /* v40: Face ID·지문 듀얼 아이콘 + 짧은 라벨 버튼 — 전체 문구는 aria-label·title로 유지 */
+  btn.setAttribute('title', 'Face ID 또는 지문으로 로그인');
+  btn.setAttribute('aria-label', 'Face ID 또는 지문으로 로그인' + (show && b && b.name ? ' — ' + b.name + ' 님' : ''));
   if (show) { var gn = $('gateName'); if (gn && !gn.value) setGateName(b.name); }
 }
 
 /** 내 계정 모달의 생체인증 섹션 */
 var BIO_FACE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.4V6.6A2.6 2.6 0 0 1 6.6 4h1.8"/><path d="M15.6 4h1.8A2.6 2.6 0 0 1 20 6.6v1.8"/><path d="M20 15.6v1.8a2.6 2.6 0 0 1-2.6 2.6h-1.8"/><path d="M8.4 20H6.6A2.6 2.6 0 0 1 4 17.4v-1.8"/><path d="M9.2 9.6v1.5"/><path d="M14.8 9.6v1.5"/><path d="M12 9.6v3a.9.9 0 0 0 .9.9"/><path d="M9.1 15.4c.9.9 1.9 1.3 2.9 1.3s2-.4 2.9-1.3"/></svg>';
-var BIO_FINGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11.5a2.2 2.2 0 0 1 2.2 2.2c0 2.1-.5 4.1-1.4 5.8"/><path d="M8.6 12.4a3.5 3.5 0 0 1 6.9 1.3c0 1.7-.3 3.3-.9 4.8"/><path d="M5.4 13.2a6.7 6.7 0 0 1 12.9 1.8c0 1.1-.1 2.2-.4 3.2"/><path d="M12 4.6a9.9 9.9 0 0 1 9.8 8.3"/><path d="M2.4 10.3A9.9 9.9 0 0 1 10 4.7"/></svg>';
+var BIO_FINGER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
 function setBioActText(btn, text){
   var tx = btn && btn.querySelector('.bioact-tx');
   if (tx) tx.textContent = text;
