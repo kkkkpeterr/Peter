@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- MADE v43 build 1 -->
+<!-- MADE v44 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MADE v43 — 매물 관리</title>
+<title>MADE v44 — 매물 관리</title>
 <meta name="description" content="메이드빌딩 매물 접수 · 현황판">
 <meta name="theme-color" content="#F6F5F0">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=43">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=43">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=43">
+<link rel="manifest" href="./manifest.webmanifest?v=44">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=44">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1132,6 +1132,34 @@
   #cropImage{width:min(92vw,calc((100dvh - 150px) * .5625));aspect-ratio:9/16;object-fit:cover;touch-action:none;cursor:move;box-shadow:var(--lift);user-select:none}
   #cropModal #cropApply{background:var(--navy);color:#F8F6F1}
   body.camLock #toast{z-index:101;bottom:32%}
+  /* 드래그 중에만 뒤쪽 보드와 딤·그림자를 별도 합성 레이어로 표시 */
+  .swipe-layer,.swipe-form #viewBoard.hide{
+    will-change:transform;transition:transform var(--swipe-ease,0s) !important
+  }
+  .swipe-form{overflow-x:hidden;overflow-x:clip;isolation:isolate}
+  .swipe-form #viewNew{position:relative;z-index:1}
+  .swipe-form #viewNew::before{
+    content:"";position:absolute;inset:-14px calc(50% - 50vw) -32px;z-index:-1;background:var(--canvas)
+  }
+  .swipe-form #viewBoard.hide{
+    display:grid !important;position:fixed;inset:65px 0 0;overflow:hidden;pointer-events:none
+  }
+  .swipe-dim{
+    background:transparent !important;transition:none !important;overflow:hidden
+  }
+  .swipe-dim::before{
+    content:"";position:absolute;inset:0;pointer-events:none;background:var(--swipe-bg);
+    opacity:var(--swipe-opacity);transition:opacity var(--swipe-ease,0s)
+  }
+  #staffPicker.swipe-dim{-webkit-backdrop-filter:none;backdrop-filter:none}
+  #staffPicker.swipe-dim::before{-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .swipe-edge::after{
+    content:"";position:fixed;pointer-events:none;top:var(--edge-y);height:var(--edge-h);
+    left:calc(var(--edge-x) - 32px);width:32px;z-index:2;
+    background:linear-gradient(90deg,transparent,rgba(19,42,69,.28));
+    transform:translate3d(var(--swipe-x),0,0);opacity:var(--swipe-shadow);
+    transition:transform var(--swipe-ease,0s),opacity var(--swipe-ease,0s)
+  }
 </style>
 </head>
 <body>
@@ -1140,7 +1168,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAUSklEQVR42u2daZRU1bXHf+ecO1RVAyotRo1RkSEMDkFEw9MXIEwOiANpJcEQFZ9GY5Y+X1bysl4SZLmWWXl5y8Q4JCYOBDViGhUEQUAkDlGUtBFkaBXh4eyTBqS7q27de88578O9VXQjGky6mibU6dX9oYbbVfu/93/vs8/e+wr2eE2X1K0T1NdrgMOGTshF+WioFYwHPcwijxLY/oDgn3tZi3hNYDaDWiksi92c2/Bew4I8AHV1ivpBFmaYPbnYngmrrk6VBH/QwPGDhbBTBXwNOEZIBVistWAN+8USEiEEILBGA2y0MMdaMWvb+sVrd5XZPwJA6Xl70ICxx0olr8Pai4RyXIzGWgPWagQC0k+0fywL1mKxCKGEkCAVVscRQtxntLlpW+PSNW3l90kXUp+i9grWGYDagWOvF0rcK6Q6CWsUxsRgE4ELIfcz4aeKKdLvnrKSMRqBK5QaIoS9LHfwMU5hy8Y/tZGl3XMLSM2n+4DRtZ5U9wvljLc6AkuMQO1nwv5slmHRCByhXKyOF4dGT2luXNb0SZQkPkn4tYNHDwPnfiFlPxvHVcH/HUAIx3GsMa9DPKVp7bKVuwNBtg90pkvq63XtF8echHUWCyFKwneqwv+MFCVwbBzHQoh+WGdx7RfHnER9vWb6dPlJFiDA0n3AmJ6eVCuFlL2t1iXhV9ffbwuxUMqxxmwKjR7W3PjE1lTsdhcLqJMg8KScLZSqCr/jbMGxWsdCqd6elLMT4dfJ9hRUV6egXh88aMxPhHLHtKGd6uooEOI4Fsodc/CgMT+Bep3IHATTp0tmzLC1x43qj/ZeAVNytlXO7/C9AxakRoXHNb2y/DWmTxcKUGzebHK1/W4SjnNiGs+qqrwqYAdJZOQS06OwZeMjgBIAtceOG4BlFdY6Ve3vBCsQIkZwQtOaJY0SwBo7TUrXw2Kqwq+4FRgpXc8aOy15YOiEXM9CsE4IdRTWmI/tDaqro5dBSGmt3rw1mxkkDywGwwTyCKyxVeF3ypJYYwXyiAOLwTCpYjFWSKWS1GZ1dY4nsEZIpVQsxjoITgKbbJ73FSIVAiFAysRgjTFYS3Imsa8kKhKZnyQtti/JBxf7guCllDiOIuN7GG0w2pDxPRxHIWXpoGRfcMYWi+3rCCH6JOzTdT+5ECCEREmB57pYIJ8POPH4fggEDatfJZfL4DkOYRShjcVaQ9c1CCGsNQgh+nT5dIMUAiEFnuuglCIIQg7t1ZPvXVHHpRecDsBdDz7O3Q8u4oMPt5HJeGitCaMYayymi9OSqB001nZZuhECx1F4rkMxjMlkPCadcRpXTj2HY3ofQbE1OQf3a3K8sfEtfj3rUR5+/FmCoIjvuYRRTBxrjLVd1j90OQASBytQSuK7DtpYtNacevJxXHfZJIYPOxYTRuSDIkqq1Alrshkf6bk89+Iabr77YZ55YTVKSZSUFKMYrQ22CwLRpQCQMnGynusghaBQDBnQ50iumjqR804/Dc9zaW3JI2RiHcbY8vuMtVhjqemeIwpj5ix8mt/cO59X33gL33ex1hJGMcaY8vuqALQRvBAC13FwHUWhGHJwzwOYOmkc0y48ndpeBxE0t6KtRUmJtRZjLDW5DACt+aB8DW0MUgiy3WvYumU7d85eyO/nLKFp6w6yGY8o1kRxXL7Gfg2ASB2sqxKeD6MY13U466uncPXF5zJwwDFE+QJhFKFUQjdaa3zPw8lmeHlVIwBfOmEAcSGgGIbtXue6Ll4uy/rGjdwycy4Ll71AFCf/I4piIq2xZu/S0l4BoBxWqoRurLFEsebkIQO45tLz+OppQ7FxTL4QlGN7bQxKSjLdcnzw/hbunL2IBx9djhCCyRNHMW3yGRzyuVqClnz5tYmWG3K5LEIplj3TwK/ueYQXX27EVQopRRv/sHfC1k4HQKb87XkuUkiCYpHeRx7O5d84i6+fM4pMNkO+pRUQCbebpP6ppluOYhDyxwVPcfusefzv2x9Qk/UTCioU6f2FQ7ly6kQuOGsEfsZLfEWba4Al162GICjywNwnueP++Wx6632yvo8xhjCKMHuBljoNgGQXK3Adhes4BMWIA3rUMHniKK646GwOO6wXQUsrWhuU2qm92WwG6Tg8s2IVv7jzIVa8tA5HKaSSRFEMgOs6aG3QWnPKkIFce9kkRgz/0setKL12plsN7777AXfct4DZjy5nR3OejO8SxTFRrBPQO8kcKg5AiecdKfE8lzjWSCEY/a8ncu20SZxwXP/d8LfBdR28XJbXN2zmlnvmMv+J5wnDqMzfccrfQHJ9pcrPeZ7DhNHD+e4l59G/31GE+QJRFKOU/LgfWf0qv7zrIZY9+1estTiOIgwj4k4KWysKgJQClQq+FAaeMKgP11x6PmeMGoaw0JovlDXUGINII5htTR9x9x8XMbN+CR82bSfre0RaE0VxKpidybdSck4Iges6uEpRCEJ6HXwgF9eNZ9qFp3NgzwMoNLdirUXuEklZIXjsyRe45e5HWL3+DVzXQQhBGEboCoetlQFAJCmEkjCCYsThh9Zy6YVncHHdOLp1ryHfnAd2EUa3LHGseeTxP3Pb7+fRuOHNj8XwJYXcXTa07eNeKsRiGDGw71Fc9a2JnDf+NBxH0tpSKIetxiSHgLnuOVqa89z70FJ+98BjvPP+lnagG2s/pcS2iwGQcL2DMYZMxqduwgiu/tY5HHnk4RRb88SxTngeMFqT8X1UxmNlwzpuunMOT69YjRACR8kknZDSQQlclQo4CEIAMhmPMIrRxpSFVHq/5zno2GCsZcSXj+faaZM4+aTB6GJIEBSRSiFS2nMchV+TY/Pmd7hl5jweWvgUQRAipSSK44pYQkUAcB0HsBw34Bhu+P4lnDJ0MDoICYqf8IXffJfbfj+Phxc9Qz4fJHmcOM3jtPnSAlCOQklJvhBw4rH9sMBf12wgl/XRJnHEpMpaoiXHUXiOQxBG1GQznH/mv3LV1IkcfdTn2yuETdIamYyP8lxeaFjHj39+D6sbNyKAKNYdDoDK9epzfUc7Xc9zKAQh37v8AiaMH82OrVvLdEPK3zU9kpDwzvsf4z9v/B3PvvhKmVKKZbqxSCFQTgKalBLlKHIZn29/cyI3Tb+Sr08chVSSta9tTnwIAltWAlKKssTalB9rWP0qi5avxMSa4wYcQ02PGsJiWKavWGsKrQF9+vQjjgIWLX+BjO+hdccfGlYkHS1ItC4x2wJKJU7WWpvE/0oyf8nz3DZzLi+v24DvOvi+S7EYYdKTUUHiQwSwozWP77nkMj4trQW+d8UFXHv5VILmJgB+9O+Xk8v6/PTWB+hWk8Fa2NHcSi7jl8NVYy1hFCFjie97bNm6nRm/nMWjS5/jO986lwmjT0HHOnlNmgw0pkAcxziOqtiBYYcDUGrVEEKWk2uQRCyO6/DWux9y461/YMnTDcRak/G9ctiXlMzsDCkT/hVMm3wWr298i5fWvI7rOvTqeQDG5Im1TjW8wIE9uuF5Sdr6v747hVhbbpv5MNt3tJDL+ETaEEcx2moKRYMjJRnf45XGTVz9418x/4lh/PA7X+fzn6sljuPUl8nUWctSS0aH75YrVgUh2vwt0YCbyfDUilXMXfIcvu8hhKAQFIlinTrZRPjWWqIoZuS/nMDs237ETTOu44jDe2FtQi1a63IUU9rgmZRilBQcUnsg1/zbFB696wa+cd4YQGC0xnGTfUYp9VEIigghyHgucxc/y/MNa3GzmV2cbWUPyzv5RCzZ6PieSxiG7ULL0hmAENCv9xFcc9kkJo4ZjhICE7UkALoK0oOa3Z2cSSGQbhJ9ad1C36MO55czvsOFZ49kxi9m8fLaDSiZUGNJKcIowlGSjJecK1ck1twbFvBJyxhbjm5KG6r2J2AON8+4mvPOHE1QKNLcmk8O4lVKB7tY1q78J4VMOTzZjO3Y3szwYcO44KyvUAwjHGfnwX2ymQNjbTkF0dlrr5wJ2/SnrbaVQkbfc5PcTtCSWEXaB/c3RJ8+l/iQ0oukTBySMUmo6Tq767JKUWDvpKS7VCVcCQTSdMHHncqesrHYZWMoy+mOrlZ53MVKEXfP7x0ZHnc1BKq1oFUAqgBUVxWAKgDVVQWgCkB1VQGoAlBdVQCqAFRXFYAqANX1zwyASH+6Rlpy7w587HQASgW6Ij3T3ZsYlM4fpNj5mf7JARDEsaYYRvieh+cmRVbJUWPndYoLRLnn2HMdfM8jCEN0rDvdEioGgG3zt6T5URDwlVOOZ+LY4QTFECxkM37aZC0q32Qt2nTlOIpsxsdaS1AMOWfcqQwfOpioEKRHmbt+l8qsDj8TLh2vWptUFSfFr8kXj6OYIz9/CL/92XXMX7aC22bOY9X6N/Bdt1w6XikgymWKSiH9pGkjKIYMGdyXq6aew4Qxp2DipFEj+f82ra5IS2YsFemgcSqj/Unlg+s6SJlF6+ayYMMwwgITx5/KqOFf4t6HlnLX7EW8/+E2Duiew3PddhrbMepnEST1P77vse2jZg47pCeXTT6TqV8bR7fuOfLN+TJI1lq0NkiZxXWSxg3fc/YVC7DEscH3XB6Yt5xB/Y/m5BMHootRuThXAq07WvEcxVWXns9Zo7/M7bPm8diyFUnRVQUswHFUUhCsJFMnjeXb3zyb3kcnzd6tO1rL1do6rdbOdsvxQsNLPDB/OZm0saQSzRoVgVWbRPtXr3+DyVfdkJSnX3wuX/jCYe2qkY21tH60gyMOreVnP/42559+GnfNXpTU4ouOJf9YG4YPHcT3r7yQoUMGooshrR/tQCqFUrJcrZ09oAdvvfUet896lNnzlidKk5an7xMWAGmhU9pyaoxhZv1ilj37EtMmn8nUSWOp6VFDvrkVAKWSliBTDDnlxEEMGdyXYhgRhnHSjP0Pap2UkjBfYOxpJzJ54khyNVlaP2pByKR4yxiDJanWbmnOc8/MR/jdHx7jnfebyPhuu+LefQYA7E4QSuNk/q+pVI38Z66ZNonTRwwDa8stSkpK8mkVnOc6HWbuQiQdNId9ric61uRb8uUmQK01NbksCMHCJ1bwq7sfZtW6pEXJ912KndCiVNHKOJOOjdFBiKMk2bQa+fIf/IKxXxnKNZeez/HH9iUuFNs16VWCa6MoLsf+bZv0Vr3yGjff/TBPPNOAMQbf9wijiDjunCa9ipcmlr5EZC3a7KxgXrhsBc+tXMPkc0ZxxZSzOXSXNtWOD0N3tqnWHNCDD97fwh23P8AfHnmSj5pbyfguxlgKQbFT21Q7rTY0MXmLtRGx1nhu0kXz61nzefxPf+GKiyYw+eyR1HSvadeo3X43ZPecA3exRLDUdK+hGBSZOXshd9y3gE1vvkfG93BdRaFYTPctnVsj2unFuSVaCkyUjKTxXd5570N++NM7mfv4s1wzbRKjTh1SbrLe4/2oSKL9topb4vlcNoNwHJY928AtdyejChylyPguxSjaq6MK9k51tLXlX5OGfxnfZeWqV7nkP/6bCWOG892Lz+WL/Y9OaUmjU+0s7VJ3q/Q2mTxr0hlDjlJkutfQ+Oombp05lwXLVhBFcXmYUxDqvT5DaK+OLLPWoq3FxJZYa1wn6Qmb89hT/On5l5k6aRyX1I2jV7faNC3w6f7BYtGxxgJKdWNrYTs3z5zLvQ8tZcu2j8imXTn5oFieL7S3V5eYGWeNRdPWP7g0t+T5+W8eZM7Cp/nBVVPKIWGSKvg4/5g0fRDHJmn2XvgEP7vtfja++R7ZjJf4nGLY5QY2damhfTv9Q4hSklzWZ/Pb73PFD35Ot1yGjOeSD4oIAdrsbN7WxiCkIAxjarI+/3PHH3nvgy0IKcllvC49sqzLTU1s6x+0NigpUKn2+mlOpqVQRMkalCoku2mZIyhGRHFMrF3e/WBL0qlvLfkg7JKCL60Ob9TuaDBMm9GTxlo8z+GV9ZsIi3mGDO4LwK33zOG39y1AG02cdrPH2nRqPP9370+66tjK3eZ10q55KQSFIOSkE/ojELy4qpFcxsdYW7GsZcUA6DlwzAYpVR9rte3K03PbgaBkuZEbkmEdUcrzZp8QvrVCKGGMfkMKxIZU7vuE2hibzH0IghCpJFJJgiBMKGff0XyLEAjEBonlL+k2ct/59NaW6aarT8b9xA1LIvO/SO3YpdZovfPGlNVVeeIX0hqttWOXyu1+ZqXFvJ0WxVRv4tAJLIqQwmLe3u5nVkoaFuRB1EvpkN7Ep7oqSz9GSgcQ9TQsyEsAIcVdxkQhArmvOON9VvwCaUwUCinuApCMGOE0rVnSiLGzhXIlFl2VU8XEr4VyJcbOblqzpJERIxzJyJHJ2EAnvtFqHVWtoLLab7WOcOIbAcHIkUbx1FOWujpVWP7YhzW9ekuhvFHp7QyrUVFHa7/jKmHjG5rWPvkQdXWK2283bXa+dQrqTe2gsUuEcqp3VO1Y4cfCcRyr4yea1i0dl9zONrmzdhstrzdgCY2ZbLXeJJRysMRV6XWA8JVyrNabQmMmJ+xeX442ZbuXTr9eNDcua0KbC6yx26ogdJDwjd2GNhc0Ny5rYvr17c5UP558S288Xzt49DBw7hdSlu4rr6je6POzJBu0cBzHGvM6xFOa1i5bWZJtu03xbt+evrD7gNG1nlT3C+WMtzoCSxWIPRA8AkcoF6vjxaHRU5oblzXtTvh8uiCT25wD1A4cez1S/FBI5VkdV4H4VME7WKNDjP1p0/ql1+8qy88AQLvn7UEDxh4rlbwOay8SynExOrn/p7U6nQW2P90IOmnXsFiEUEJIkAqr4wgh7jPa3LStcematvL7WwL+9NXGfA4aOH6wEHaqgK8BxwiZzNpMukj2k1SSKI2+FFijATZamGOtmLVt/eK1u8psTzR8D9Z0Sd06UbroYUMn5KJ8NNQKxoMeZpFHCWz//cAKrEW8JjCbQa0UlsVuzm14r2FBfqfgB1mYsUfa+P+Pjd66pJOJfwAAAABJRU5ErkJggg==" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v43</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v44</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1601,7 +1629,7 @@
     </fieldset>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v43</div>
+    <div class="gatever" id="gateVer">MADE v44</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -2978,11 +3006,14 @@ var ICO_FOLDER = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="t
 var ICO_LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 /* ---------- 화면 ---------- */
-/* 모바일 왼쪽 가장자리에서 시작한 한 손가락 제스처만 처리한다. */
+/* 한 손가락으로 가장자리에서 뒤로 가기 / 담당자 시트 내리기 */
 (function(){
-  var start = null;
+  var gesture = null;
+  var mobile = matchMedia('(max-width:640px)');
+  var passive = {passive:true, capture:true};
+
   function backTarget(){
-    if (!matchMedia('(max-width:640px)').matches || !$('gate').classList.contains('hide') ||
+    if (!mobile.matches || !$('gate').classList.contains('hide') ||
         !$('staffPicker').hidden || document.querySelector('.camLayer.show,#done.show,#collab.open')) return null;
     if (trashIsOpen()) return closeTrash;
     if ($('cpModal').classList.contains('show')) return closePreview;
@@ -2997,28 +3028,173 @@ var ICO_LOCK = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="tru
     }
     return false;
   }
-  var passive = {passive:true, capture:true};
-  window.addEventListener('touchstart', function(e){
-    start = null;
-    if (e.touches.length !== 1) return;
-    var t = e.touches[0];
-    if (t.clientX > 30) return;
-    var action = backTarget();
-    if (action && !excluded(e.target)) start = {id:t.identifier, x:t.clientX, y:t.clientY, action:action};
+  function sheetAvailable(){
+    return mobile.matches && !$('staffPicker').hidden && $('gate').classList.contains('hide') &&
+      !document.querySelector('.camLayer.show,#done.show,#collab.open,#login.show,#cpModal.show,#trashModal.show');
+  }
+  function current(g){
+    return g.sheet ? sheetAvailable() : backTarget() === g.action;
+  }
+
+  function begin(e){
+    if (gesture && gesture.settling) {
+      if (e.touches.length > 1) cancel();
+      return;
+    }
+    cancel();
+    if (!mobile.matches || e.touches.length !== 1) return;
+    var t = e.touches[0], sheet = e.target.closest('.staff-sheet');
+    var action, layer, board;
+    if (sheet) {
+      if (!sheetAvailable()) return;
+      var list = e.target.closest('#staffOptions');
+      if (list ? list.scrollTop > 0 : e.target !== sheet && !e.target.closest('header')) return;
+      action = staffPicker.close;
+      layer = sheet;
+    } else {
+      if (t.clientX > 30 || excluded(e.target)) return;
+      action = backTarget();
+      if (!action) return;
+      if (action === backToBoard) {
+        layer = $('viewNew');
+        board = $('viewBoard');
+      } else {
+        layer = document.querySelector(action === closeTrash ? '#trashModal .trash-box' :
+          action === closePreview ? '#cpModal .cpbox' : '#login .loginbox');
+      }
+    }
+    gesture = {id:t.identifier, x:t.clientX, y:t.clientY, width:innerWidth, action:action, sheet:!!sheet,
+      layer:layer, host:layer.parentElement, board:board, last:0, time:e.timeStamp, speed:0};
+    window.addEventListener('touchmove', move, {capture:true, passive:false});
+  }
+
+  function lock(g){
+    g.locked = true;
+    var layer = g.layer, host = g.host;
+    if (g.sheet && layer.getAnimations) {
+      layer.getAnimations().forEach(function(a){ if (a.animationName === 'staffRise') a.finish(); });
+    }
+    var rect = layer.getBoundingClientRect();
+    g.limit = g.sheet ? rect.height : innerWidth;
+    if (g.board) {
+      host.classList.add('swipe-form');
+      g.board.inert = true;
+    } else {
+      host.style.setProperty('--swipe-bg', getComputedStyle(host).backgroundColor);
+      host.classList.add('swipe-dim');
+    }
+    if (!g.sheet) {
+      host.style.setProperty('--edge-x', rect.left + 'px');
+      host.style.setProperty('--edge-y', (g.board ? 0 : rect.top) + 'px');
+      host.style.setProperty('--edge-h', (g.board ? innerHeight : rect.height) + 'px');
+      host.classList.add('swipe-edge');
+    }
+    layer.classList.add('swipe-layer');
+    draw(g, 0);
+  }
+  function draw(g, distance){
+    var d = Math.min(g.limit, distance < 0 ? distance * .2 : distance);
+    var progress = Math.max(0, d / g.limit);
+    var style = g.host.style;
+    g.layer.style.transform = g.sheet ? 'translate3d(0,' + d + 'px,0)' : 'translate3d(' + d + 'px,0,0)';
+    if (!g.sheet) {
+      style.setProperty('--swipe-x', d + 'px');
+      style.setProperty('--swipe-shadow', progress);
+    }
+    if (g.board) g.board.style.transform = 'translate3d(' + (24 * (progress - 1)) + 'px,0,0)';
+    else style.setProperty('--swipe-opacity', 1 - progress * (g.sheet ? 1 : .7));
+  }
+  function move(e){
+    var g = gesture, t = e.touches[0];
+    if (!g || g.settling) return;
+    if (e.touches.length !== 1 || t.identifier !== g.id || !current(g)) return cancel();
+    var dx = t.clientX - g.x, dy = t.clientY - g.y;
+    var d = g.sheet ? dy : dx, cross = Math.abs(g.sheet ? dx : dy);
+    if (!g.locked) {
+      if (d < -8 || (cross > 8 && cross >= Math.abs(d))) return cancel();
+      if (d <= 8 || d <= cross * 1.25) return;
+      if (!e.cancelable) return cancel();
+      lock(g);
+    }
+    if (e.cancelable) e.preventDefault();
+    draw(g, d);
+    // 마지막 이동의 속도만 사용하고, 멈췄다가 놓은 손은 플릭으로 보지 않는다.
+    var dt = e.timeStamp - g.time;
+    if (dt > 0) {
+      g.speed = (d - g.last) / dt;
+      g.last = d;
+      g.time = e.timeStamp;
+    }
+  }
+
+  function clear(g){
+    window.removeEventListener('touchmove', move, true);
+    clearTimeout(g.timer);
+    if (g.onEnd) g.layer.removeEventListener('transitionend', g.onEnd);
+    if (g.locked) {
+      g.layer.classList.remove('swipe-layer');
+      g.layer.style.removeProperty('transform');
+      if (g.board) {
+        g.board.inert = false;
+        g.board.style.removeProperty('transform');
+      }
+      g.host.classList.remove('swipe-dim','swipe-edge','swipe-form');
+      ['bg','opacity','x','shadow','ease'].forEach(function(key){ g.host.style.removeProperty('--swipe-' + key); });
+      ['x','y','h'].forEach(function(key){ g.host.style.removeProperty('--edge-' + key); });
+    }
+    gesture = null;
+  }
+  function cancel(){
+    if (gesture) clear(gesture);
+  }
+  function settle(g, commit){
+    g.settling = true;
+    function finish(){
+      if (gesture !== g) return;
+      try {
+        if (commit && current(g)) {
+          g.action();
+          // 모달 기본 닫기 전환과 겹쳐 카드가 다시 나타나지 않도록 숨김을 먼저 반영한다.
+          if (!g.board) void g.host.offsetWidth;
+        }
+      } finally { clear(g); }
+    }
+    if (reducedMotion.matches) return finish();
+    var duration = commit ? 220 : 280;
+    var curve = commit ? 'cubic-bezier(.22,1,.36,1)' : 'cubic-bezier(.2,.9,.25,1.05)';
+    void g.layer.offsetWidth;
+    g.host.style.setProperty('--swipe-ease', duration + 'ms ' + curve);
+    g.onEnd = function(e){
+      if (e.target === g.layer && e.propertyName === 'transform') finish();
+    };
+    g.layer.addEventListener('transitionend', g.onEnd);
+    g.timer = setTimeout(finish, duration + 60);
+    draw(g, commit ? g.limit : 0);
+  }
+  function end(e){
+    var g = gesture, t = e.changedTouches[0];
+    if (!g || g.settling) return;
+    window.removeEventListener('touchmove', move, true);
+    if (!g.locked || !t || t.identifier !== g.id || e.touches.length || !current(g)) return cancel();
+    var d = g.sheet ? t.clientY - g.y : t.clientX - g.x;
+    var speed = e.timeStamp - g.time <= 100 ? g.speed : 0;
+    var commit = g.sheet ? d >= 90 || (d >= 40 && speed >= .5) :
+      d >= g.limit * .3 || (d >= 45 && speed >= .45);
+    settle(g, commit);
+  }
+  window.addEventListener('touchstart', begin, passive);
+  window.addEventListener('touchend', end, passive);
+  window.addEventListener('touchcancel', function(){
+    var g = gesture;
+    if (!g || g.settling) return;
+    window.removeEventListener('touchmove', move, true);
+    if (g.locked && current(g)) settle(g, false);
+    else cancel();
   }, passive);
-  window.addEventListener('touchmove', function(e){
-    if (start && (e.touches.length !== 1 || Math.abs(e.touches[0].clientY - start.y) >= 50)) start = null;
-  }, passive);
-  window.addEventListener('touchcancel', function(){ start = null; }, passive);
-  window.addEventListener('touchend', function(e){
-    var from = start;
-    start = null;
-    if (!from || e.touches.length || from.action !== backTarget()) return;
-    var t = e.changedTouches[0];
-    if (!t || t.identifier !== from.id) return;
-    var dx = t.clientX - from.x, dy = Math.abs(t.clientY - from.y);
-    if (dx >= 70 && dy < 50 && dx > dy * 1.5) from.action();
-  }, passive);
+  window.addEventListener('pagehide', cancel);
+  window.addEventListener('resize', function(){
+    if (gesture && gesture.width !== innerWidth) cancel();
+  });
 })();
 
 function switchTab(which){
@@ -5988,7 +6164,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 43;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 44;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
