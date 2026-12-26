@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- MADE v44 build 1 -->
+<!-- MADE v45 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MADE v44 — 매물 관리</title>
+<title>MADE v45 — 매물 관리</title>
 <meta name="description" content="메이드빌딩 매물 접수 · 현황판">
 <meta name="theme-color" content="#F6F5F0">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=44">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=44">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=44">
+<link rel="manifest" href="./manifest.webmanifest?v=45">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=45">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=45">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -698,6 +698,84 @@
   }
   .revbox .btn{width:100%;margin-top:8px;}
 
+  /* ---------- v45: 발행완료 매물 수정요청 가드(캡션만 수정 / 릴스 영상·자막 교체 = 관리자 승인제) ---------- */
+  .revguard{margin-top:10px}
+  .revseg{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+  .revopt{
+    position:relative;display:flex;align-items:flex-start;gap:10px;min-height:58px;padding:12px;
+    border-radius:14px;border:1px solid var(--edge);background:var(--well);box-shadow:var(--inset);
+    cursor:pointer;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+  }
+  .revopt input[type=radio]{position:absolute;width:1px;height:1px;margin:0;padding:0;opacity:0;pointer-events:none;box-shadow:none;border:0;background:none}
+  .revopt .radio{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;
+    border-radius:50%;border:2px solid #93A0AE;background:var(--surface);box-shadow:var(--lift);
+  }
+  .revopt.on{border-color:var(--navy);background:var(--surface);box-shadow:var(--lift),0 0 0 1px var(--navy)}
+  .revopt.on .radio{border-color:var(--navy)}
+  .revopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--navy)}
+  .revopt input:focus-visible + .radio{outline:2px solid var(--navy);outline-offset:2px}
+  .revopt-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .revopt-title{font-size:14.5px;font-weight:800;color:var(--navy);letter-spacing:-.2px;line-height:1.4}
+  .revopt-desc{font-size:12.5px;font-weight:600;color:var(--mute);line-height:1.4;word-break:keep-all}
+  .revrec,.revreq{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;font-size:11px;font-weight:800;letter-spacing:0;line-height:1.45;vertical-align:1px;white-space:nowrap}
+  .revrec{background:#E0E5E9;color:var(--navy)}
+  .revreq{background:#F4E4BD;border:1px solid #D9BC79;color:#5E4408}
+  .revopt-video.on{border-color:#B08A3E;background:#FDF7E8;box-shadow:var(--lift),0 0 0 1px #B08A3E}
+  .revopt-video.on .radio{border-color:#8A6416}
+  .revopt-video.on .radio::after{background:#8A6416}
+  .revcallout{
+    display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;padding:11px 12px;border-radius:12px;
+    border:1px solid #E0BE7C;background:#FBEFD2;color:#5A400A;
+    font-size:13px;font-weight:700;line-height:1.45;word-break:keep-all;
+    animation:revcallIn .18s ease-out;
+  }
+  .revcallout[hidden]{display:none}
+  .revcallout .revcall-ico{flex:0 0 auto;font-size:15px;line-height:1.25}
+  @keyframes revcallIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+  /* 카드 배지 · 수정요청 메모(프리픽스별 구분) */
+  .revbadge{font-weight:800;letter-spacing:-.2px;white-space:nowrap}
+  .revbadge-wait{background:#F4E4BD;border-color:#D9BC79;color:#5E4408}
+  .revbadge-ok{background:#E1EDE5;border-color:#B7D2C1;color:#20583E}
+  .revbadge-no{background:#F6E3E0;border-color:#E2B7B1;color:#8A2E2A}
+  .note-tag{display:block;margin-bottom:2px;font-size:11.5px;font-weight:800;letter-spacing:-.1px;opacity:.78}
+  .note-caption{border-left:4px solid #7C8A9B}
+  .note-vpending{border-left:4px solid #C79A3A;background:#F4E9CF;color:#4E3908}
+  .note-vpending .note-tag{color:#7A5A12;opacity:1}
+  .note-vapproved{border-left:4px solid #3E8A66;background:#E1EDE5;color:#1F4F39}
+  .note-vapproved .note-tag{color:#2C6B4E;opacity:1}
+  .note-rejected{border-left:4px solid #C93B3B;background:#F6E3E0;color:#7A2A26}
+  .note-rejected .note-tag{color:#8A2E2A;opacity:1}
+
+  /* 관리자 승인 패널 / 일반 직원 대기 안내 */
+  .revadmin{margin-top:8px;padding:11px 12px;border-radius:14px;border:1px solid #D9BC79;background:#FBF4E2}
+  .revadmin-head{display:flex;flex-direction:column;gap:2px;margin-bottom:9px}
+  .revadmin-head b{font-size:12.5px;font-weight:800;color:#5E4408;letter-spacing:-.1px}
+  .revadmin-head span{font-size:12px;font-weight:600;color:#7A6330;line-height:1.45;word-break:keep-all}
+  .revadmin-btns{display:flex;flex-wrap:wrap;gap:8px}
+  .revadmin-btns .btn{flex:1 1 auto;min-height:46px;padding:0 10px;font-size:13.5px;white-space:nowrap}
+  .btn-rev-approve{background:var(--navy);border:1px solid var(--navy);color:#fff;box-shadow:var(--lift),inset 1px 1px 1px rgba(255,255,255,.2)}
+  .btn-rev-approve:active{box-shadow:var(--pressed)}
+  .btn-rev-switch{background:var(--surface);border:1px solid var(--edge);color:var(--navy)}
+  .revadmin-btns .btn-rev-rejectbtn{flex:0 0 auto;min-width:68px;padding:0 14px;background:transparent;border:1px solid #E2B7B1;color:#A33636;box-shadow:none}
+  .revreject{display:flex;flex-direction:column;gap:8px;margin-top:9px;padding-top:9px;border-top:1px dashed #D9BC79}
+  .revreject[hidden]{display:none}
+  .revreject input{width:100%;min-height:44px;border-radius:12px;padding:0 12px;font:inherit;font-size:15px}
+  .revreject-btns{display:flex;gap:8px}
+  .revreject-btns .btn{flex:1 1 0;min-height:44px;font-size:13.5px}
+  .btn-rev-reject-cancel{background:var(--surface);border:1px solid var(--edge);color:var(--slate)}
+  .btn-rev-reject-ok{background:var(--surface);border:1px solid #D9A6A0;color:#A33636}
+  .revwait{
+    display:flex;align-items:flex-start;gap:7px;margin-top:8px;padding:10px 12px;border-radius:12px;
+    border:1px dashed #D9BC79;background:#FBF4E2;color:#6B5215;
+    font-size:12.5px;font-weight:700;line-height:1.45;word-break:keep-all;
+  }
+  .revwait span:first-child{flex:0 0 auto;line-height:1.3}
+  @container (max-width:385px){
+    .revadmin-btns .btn{font-size:12.5px;padding:0 8px}
+  }
+
   /* 접수 폼 */
   .newhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:18px 0 4px}
   .newhead b{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.4px}
@@ -1168,7 +1246,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v44</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v45</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1629,7 +1707,7 @@
     </fieldset>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v44</div>
+    <div class="gatever" id="gateVer">MADE v45</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -2993,6 +3071,36 @@ function warnInfo(it){
   if (!text) text = '제작이 잠시 멈춰 있습니다. 담당자 확인 후 다시 진행됩니다.';
   return { title: st === 'hold' ? '보류 중' : '확인 필요', text: text };
 }
+
+/* ---------- v45: 발행완료 매물 수정요청 구분 (수정요청 D열 텍스트 프리픽스 규약) ----------
+ *  [캡션수정] 사유                 → 캡션·설명만 수정 (재업로드 없음 · 조회수·댓글 유지)
+ *  [영상교체·관리자승인대기] 사유  → 릴스 영상·자막 교체 요청 (관리자 승인 대기)
+ *  [영상교체·승인완료] 사유        → 관리자가 영상 교체를 승인함
+ *  [반려] 안내                    → 관리자가 영상 교체 요청을 반려함
+ * 서버(Code.gs submitRevision)는 D열에 적은 글자를 그대로 저장하므로 서버 변경 없이 이 규약만으로 동작한다. */
+var REV_TAG = {
+  caption: '[캡션수정]',
+  vPending: '[영상교체·관리자승인대기]',
+  vApproved: '[영상교체·승인완료]',
+  rejected: '[반려]'
+};
+function parseRevision(text){
+  var raw = String(text == null ? '' : text).trim();
+  var m = raw.match(/^\[\s*영상\s*교체\s*[·・\/]?\s*관리자\s*승인\s*대기\s*\]\s*/);
+  if (m) return { kind: 'vPending', body: raw.slice(m[0].length).trim() };
+  m = raw.match(/^\[\s*영상\s*교체\s*[·・\/]?\s*승인\s*완료\s*\]\s*/);
+  if (m) return { kind: 'vApproved', body: raw.slice(m[0].length).trim() };
+  m = raw.match(/^\[\s*캡션\s*수정\s*\]\s*/);
+  if (m) return { kind: 'caption', body: raw.slice(m[0].length).trim() };
+  m = raw.match(/^\[\s*반려\s*\]\s*/);
+  if (m) return { kind: 'rejected', body: raw.slice(m[0].length).trim() };
+  return { kind: 'plain', body: raw };
+}
+/* 이미 인스타그램 릴스가 살아 있는 매물(발행완료·거래완료)은 영상 교체에 관리자 승인이 필요하다 */
+function isReelLiveStage(it){
+  var st = stageOf(it);
+  return st === 'published' || st === 'closed';
+}
 function itemByRow(row){
   for (var i = 0; i < state.items.length; i++) {
     if (state.items[i].row === row) return state.items[i];
@@ -3514,8 +3622,52 @@ function cardHtml(it){
       (docInfo ? '📄 건축물대장 첨부됨' : '📄 대장 첨부') + '</button>' : '';
   var docLine = docLineHtml(it);
 
-  var note = it.revision
-    ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
+  /* v45: 수정요청 D열 프리픽스로 구분 — 캡션수정 / 영상교체 승인대기·승인완료·반려 */
+  var rev = parseRevision(it.revision);
+  var reelLive = isReelLiveStage(it);
+  var note = '';
+  if (rev.kind === 'plain') {
+    note = it.revision ? '<div class="note">✏️ ' + esc(it.revision) + '</div>' : '';
+  } else if (rev.kind === 'caption') {
+    note = '<div class="note note-caption"><span class="note-tag">캡션·설명 수정 요청</span>' + esc(rev.body) + '</div>';
+  } else if (rev.kind === 'vPending') {
+    note = '<div class="note note-vpending"><span class="note-tag">영상교체 요청 사유</span>' + esc(rev.body) + '</div>';
+  } else if (rev.kind === 'vApproved') {
+    note = '<div class="note note-vapproved"><span class="note-tag">영상교체 승인완료 — 재업로드 가능</span>' + esc(rev.body) + '</div>';
+  } else if (rev.kind === 'rejected') {
+    note = '<div class="note note-rejected"><span class="note-tag">영상교체 요청 반려</span>' + esc(rev.body) + '</div>';
+  }
+
+  /* v45: 카드 배지 — 영상교체 승인대기는 관리자·일반 직원 모두 한눈에 구분 */
+  var revBadge = '';
+  if (rev.kind === 'vPending') revBadge = '<span class="badge revbadge revbadge-wait" id="revbadge' + it.row + '">영상교체 승인대기</span>';
+  else if (rev.kind === 'vApproved') revBadge = '<span class="badge revbadge revbadge-ok" id="revbadge' + it.row + '">영상교체 승인완료</span>';
+  else if (rev.kind === 'rejected') revBadge = '<span class="badge revbadge revbadge-no" id="revbadge' + it.row + '">영상교체 반려</span>';
+
+  /* v45: 영상교체 승인 대기 카드 — 관리자에게만 승인/전환/반려 버튼, 일반 직원에게는 대기 안내만 */
+  var revAdmin = '';
+  if (rev.kind === 'vPending') {
+    if (acctIsAdmin(getAcct())) {
+      revAdmin = '<div class="revadmin" id="revadmin' + it.row + '">' +
+          '<div class="revadmin-head"><b>관리자 승인</b><span>영상 교체를 승인하면 기존 게시물을 내리고 다시 올리게 됩니다. 조회수·댓글이 사라질 수 있어요.</span></div>' +
+          '<div class="revadmin-btns">' +
+            '<button type="button" class="btn btn-rev-approve" id="revappr' + it.row + '" onclick="adminRevAction(' + it.row + ',\'approve\',this)">영상 교체 승인</button>' +
+            '<button type="button" class="btn btn-rev-switch" id="revswitch' + it.row + '" onclick="adminRevAction(' + it.row + ',\'caption\',this)">캡션만 수정으로 전환</button>' +
+            '<button type="button" class="btn btn-rev-rejectbtn" id="revrejbtn' + it.row + '" onclick="openRevReject(' + it.row + ')" aria-expanded="false" aria-controls="revrej' + it.row + '">반려</button>' +
+          '</div>' +
+          '<div class="revreject" id="revrej' + it.row + '" hidden>' +
+            '<input type="text" id="revrejtxt' + it.row + '" maxlength="200" autocomplete="off" placeholder="반려 안내 (비워 두면 기본 안내로 저장)" aria-label="반려 안내">' +
+            '<div class="revreject-btns">' +
+              '<button type="button" class="btn btn-rev-reject-cancel" onclick="closeRevReject(' + it.row + ')">취소</button>' +
+              '<button type="button" class="btn btn-rev-reject-ok" id="revrejok' + it.row + '" onclick="adminRevAction(' + it.row + ',\'reject\',this)">반려 확정</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+    } else {
+      revAdmin = '<div class="revwait" id="revwait' + it.row + '">' +
+          '<span aria-hidden="true">⏳</span><span>관리자 승인 대기 중 — 승인 전에는 릴스 영상을 교체·재업로드하지 않습니다.</span></div>';
+    }
+  }
 
   var warn = warnInfo(it);
   var warnBox = warn
@@ -3567,12 +3719,49 @@ function cardHtml(it){
     ? '<div class="card-more" id="more' + it.row + '">' + featureHtml + entranceHtml + folderHtml + upBtn + upWarn + docBtn + docLine + (moreOpen ? adminHtml : '') + '</div>'
     : '';
 
+  /* v45: 수정요청 입력칸 — 발행완료(릴스 게시) 매물은 '캡션·설명만 수정'과 '릴스 영상·자막 교체(관리자 승인 필수)' 2지선다로 나뉜다 */
+  var revBoxHtml = '';
+  if (!locked) {
+    if (reelLive) {
+      var revMode = (rev.kind === 'vPending' || rev.kind === 'vApproved') ? 'video' : 'caption';
+      var revBody = rev.kind === 'plain' ? String(it.revision || '') : rev.body;
+      revBoxHtml = '<div class="revbox revguard" id="rev' + it.row + '" data-mode="' + revMode + '">' +
+          '<div class="revseg" role="radiogroup" aria-label="발행완료 매물 수정 범위">' +
+            '<label class="revopt' + (revMode === 'caption' ? ' on' : '') + '" id="revoptcap' + it.row + '" for="revcap' + it.row + '">' +
+              '<input type="radio" name="revmode' + it.row + '" id="revcap' + it.row + '" value="caption"' + (revMode === 'caption' ? ' checked' : '') + ' onchange="setRevMode(' + it.row + ',\'caption\')">' +
+              '<span class="radio" aria-hidden="true"></span>' +
+              '<span class="revopt-t"><span class="revopt-title">캡션·설명만 수정 <span class="revrec">추천</span></span>' +
+              '<span class="revopt-desc">조회수·댓글·좋아요는 그대로 유지됩니다.</span></span>' +
+            '</label>' +
+            '<label class="revopt revopt-video' + (revMode === 'video' ? ' on' : '') + '" id="revoptvid' + it.row + '" for="revvid' + it.row + '">' +
+              '<input type="radio" name="revmode' + it.row + '" id="revvid' + it.row + '" value="video"' + (revMode === 'video' ? ' checked' : '') + ' onchange="setRevMode(' + it.row + ',\'video\')">' +
+              '<span class="radio" aria-hidden="true"></span>' +
+              '<span class="revopt-t"><span class="revopt-title">릴스 영상·자막 교체 <span class="revreq">관리자 승인 필수</span></span>' +
+              '<span class="revopt-desc">관리자 승인 후에만 재업로드됩니다.</span></span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="revcallout" id="revcall' + it.row + '" role="alert"' + (revMode === 'video' ? '' : ' hidden') + '>' +
+            '<span class="revcall-ico" aria-hidden="true">⚠️</span>' +
+            '<span>기존 게시물을 삭제하고 다시 올리면 조회수·댓글이 모두 사라집니다. 관리자 승인 후에만 재업로드됩니다.</span>' +
+          '</div>' +
+          '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요" aria-label="수정 요청 내용">' + esc(revBody) + '</textarea>' +
+          '<button class="btn" id="revsend' + it.row + '" onclick="sendRev(' + it.row + ', this)">' + (revMode === 'video' ? '영상 교체 승인 요청 보내기' : '수정 요청 보내기') + '</button>' +
+        '</div>';
+    } else {
+      revBoxHtml = '<div class="revbox" id="rev' + it.row + '">' +
+          '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
+          '<button class="btn" onclick="sendRev(' + it.row + ', this)">수정 요청 보내기</button>' +
+        '</div>';
+    }
+  }
+
   return '' +
     '<article class="card' + (moreOpen ? ' more-open' : '') + '" data-row="' + esc(String(it.row)) + '">' +
       '<div class="row1">' +
         '<span class="code">' + esc(it.code || '번호없음') + '</span>' +
         '<span class="' + dealCls + '">' + esc(it.deal || '구분없음') + '</span>' +
         '<span class="' + statusClass(it) + '">' + esc(statusText(it)) + '</span>' +
+        revBadge +
       '</div>' +
       '<div class="maininfo">' +
         '<div class="addr">' + esc(it.addr) + '</div>' +
@@ -3582,6 +3771,7 @@ function cardHtml(it){
       reelHtml +
       warnBox +
       note +
+      revAdmin +
       '<div class="metaline">' +
         '<span class="meta">' + esc(it.staff || '담당자 미지정') + ' · ' + esc(it.ts || '') + '</span>' +
         moreBtn +
@@ -3589,11 +3779,7 @@ function cardHtml(it){
       morePanel +
       (locked ? '<div class="readonly">조회 전용</div>' :
         '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>') +
-      (locked ? '' :
-        '<div class="revbox" id="rev' + it.row + '">' +
-          '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
-          '<button class="btn" onclick="sendRev(' + it.row + ', this)">수정 요청 보내기</button>' +
-        '</div>') +
+      revBoxHtml +
     '</article>';
 }
 
@@ -3618,9 +3804,34 @@ function openRev(row){
   for (var i = 0; i < all.length; i++) all[i].classList.remove('open');
   if (!wasOpen) {
     box.classList.add('open');
-    var ta = $('revtxt' + row);
-    if (ta) ta.focus();
+    if (box.classList.contains('revguard')) {
+      /* v45: 발행완료 매물은 수정 범위(캡션/영상교체)를 먼저 보게 한다 — 키보드가 선택지를 가리지 않도록 포커스는 미룬다 */
+      var vid = $('revvid' + row);
+      setRevMode(row, (vid && vid.checked) ? 'video' : 'caption');
+      try { box.scrollIntoView({ block: 'nearest', behavior: reducedMotion.matches ? 'auto' : 'smooth' }); } catch (e) {}
+    } else {
+      var ta = $('revtxt' + row);
+      if (ta) ta.focus();
+    }
   }
+}
+
+/* v45: 발행완료 매물 수정요청 2지선다 — caption(캡션·설명만) / video(릴스 영상·자막 교체) */
+function setRevMode(row, mode){
+  var box = $('rev' + row);
+  if (!box) return;
+  var video = mode === 'video';
+  box.setAttribute('data-mode', video ? 'video' : 'caption');
+  var cap = $('revcap' + row), vid = $('revvid' + row);
+  if (cap) cap.checked = !video;
+  if (vid) vid.checked = video;
+  var optCap = $('revoptcap' + row), optVid = $('revoptvid' + row);
+  if (optCap) optCap.classList.toggle('on', !video);
+  if (optVid) optVid.classList.toggle('on', video);
+  var call = $('revcall' + row);
+  if (call) call.hidden = !video;
+  var send = $('revsend' + row);
+  if (send) send.textContent = video ? '영상 교체 승인 요청 보내기' : '수정 요청 보내기';
 }
 
 function toggleApproval(row, approved){
@@ -3691,25 +3902,105 @@ function sendRev(row, btn){
   var it = itemByRow(row);
   if (!it) return;
   if (canAct(it) === false) { toast('본인 담당 매물만 수정요청할 수 있습니다'); return; }
+  /* v45: 발행완료 매물은 D열에 프리픽스를 붙여 저장 — 영상교체는 관리자 승인 전까지 재업로드하지 않는다 */
+  var guard = isReelLiveStage(it);
+  var video = false;
+  var payload = text;
+  if (guard) {
+    var vid = $('revvid' + row);
+    video = !!(vid && vid.checked);
+    payload = (video ? REV_TAG.vPending : REV_TAG.caption) + ' ' + text;
+  }
   var acct = getAcct();
+  var original = btn.textContent;
   state.busy = true;
   btn.disabled = true; btn.textContent = '보내는 중…';
-  callApi('submitRevision', [row, text, acct.name, acct.cred])
+  callApi('submitRevision', [row, payload, acct.name, acct.cred])
     .then(function(res){
       state.busy = false;
-      btn.disabled = false; btn.textContent = '수정 요청 보내기';
+      btn.disabled = false; btn.textContent = original;
       if (!res || !res.ok) { toast((res && res.error) || '저장하지 못했습니다'); return; }
       for (var i = 0; i < state.items.length; i++) {
-        if (state.items[i].row === row) state.items[i].revision = text;
+        if (state.items[i].row === row) state.items[i].revision = payload;
       }
       updateCard(row);
-      toast('수정 요청을 전달했습니다');
+      if (!guard) toast('수정 요청을 전달했습니다');
+      else if (video) toast('영상 교체 승인 요청을 보냈습니다');
+      else toast('캡션·설명 수정 요청을 보냈습니다');
     })
     .catch(function(e){
       state.busy = false;
-      btn.disabled = false; btn.textContent = '수정 요청 보내기';
+      btn.disabled = false; btn.textContent = original;
       toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
     });
+}
+
+/* ---------- v45: 관리자 전용 — 영상교체 승인 / 캡션만 수정으로 전환 / 반려 ----------
+ * 승인·전환은 submitRevision으로 수정요청 D열의 프리픽스만 바꿔 쓴다(서버 변경 없음).
+ * authRow_가 관리자에게는 모든 매물의 수정요청 변경을 허락하고, 일반 직원은 이 버튼을 볼 수 없다. */
+function adminRevAction(row, action, btn){
+  if (state.busy) return;
+  if (!requireAcct()) return;
+  var acct = getAcct();
+  if (!acctIsAdmin(acct)) { toast('관리자만 처리할 수 있습니다'); return; }
+  var it = itemByRow(row);
+  if (!it) return;
+  var rev = parseRevision(it.revision);
+  if (rev.kind !== 'vPending') { toast('영상교체 승인 대기 상태가 아닙니다'); return; }
+  var nextText = '';
+  if (action === 'approve') {
+    if (!confirm('릴스 영상·자막 교체를 승인할까요?\n기존 게시물을 삭제하고 다시 올리면 조회수·댓글이 모두 사라집니다.')) return;
+    nextText = REV_TAG.vApproved + ' ' + (rev.body || '영상 교체 승인');
+  } else if (action === 'caption') {
+    if (!confirm('캡션·설명만 수정하는 것으로 전환할까요?\n기존 조회수·댓글·좋아요는 그대로 유지됩니다.')) return;
+    nextText = REV_TAG.caption + ' ' + (rev.body || '캡션·설명만 수정');
+  } else if (action === 'reject') {
+    var inp = $('revrejtxt' + row);
+    var note = String((inp && inp.value) || '').trim();
+    nextText = REV_TAG.rejected + ' ' + (note || '관리자 검토 후 영상 교체 요청을 반려했습니다.');
+  } else {
+    return;
+  }
+  var original = btn ? btn.textContent : '';
+  state.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '처리 중…'; }
+  callApi('submitRevision', [row, nextText, acct.name, acct.cred])
+    .then(function(res){
+      state.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = original; }
+      if (!res || !res.ok) { toast((res && res.error) || '저장하지 못했습니다'); return; }
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].row === row) state.items[i].revision = nextText;
+      }
+      updateCard(row);
+      toast(action === 'approve' ? '영상 교체를 승인했습니다' :
+            action === 'caption' ? '캡션만 수정으로 전환했습니다' :
+            '영상 교체 요청을 반려했습니다');
+    })
+    .catch(function(e){
+      state.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = original; }
+      toast('오류: ' + (e && e.message ? e.message : '다시 시도해 주세요'));
+    });
+}
+function openRevReject(row){
+  var box = $('revrej' + row);
+  if (!box) return;
+  if (!acctIsAdmin(getAcct())) { toast('관리자만 처리할 수 있습니다'); return; }
+  box.hidden = false;
+  var btn = $('revrejbtn' + row);
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  var inp = $('revrejtxt' + row);
+  if (inp) inp.focus();
+}
+function closeRevReject(row){
+  var box = $('revrej' + row);
+  if (!box) return;
+  box.hidden = true;
+  var btn = $('revrejbtn' + row);
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  var inp = $('revrejtxt' + row);
+  if (inp) inp.value = '';
 }
 
 /* ---------- 📷 사진·짧은 영상 올리기 (갤러리 → 드라이브 매물 폴더) ----------
@@ -6164,7 +6455,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 44;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 45;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
