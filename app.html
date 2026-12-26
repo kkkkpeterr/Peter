@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- MADE v41 build 1 -->
+<!-- MADE v42 build 1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>MADE v41 — 매물 관리</title>
+<title>MADE v42 — 매물 관리</title>
 <meta name="description" content="메이드빌딩 매물 접수 · 현황판">
 <meta name="theme-color" content="#ffffff">
 
 <!-- PWA / 홈 화면 앱 -->
-<link rel="manifest" href="./manifest.webmanifest?v=41">
-<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=41">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=41">
+<link rel="manifest" href="./manifest.webmanifest?v=42">
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=42">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=42">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -250,21 +250,22 @@
   }
   .btn svg{flex:0 0 auto}
 
-  .locknote{margin-top:9px;font-size:13px;color:var(--mute);text-align:center}
+  .readonly{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);color:var(--slate);font-size:13px;font-weight:600}
+  .acts :is(.btn-revise,.btn-cancel){background:transparent;box-shadow:none;border:1px solid var(--line);color:var(--slate)}
+  .card-admin{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font-size:13px;color:var(--mute)}
+  .card-admin .btn-admin-delete{min-height:44px;box-shadow:none;background:transparent;color:#A33636;font-size:14px}
 
   @media (max-width:430px){
     .brand{font-size:17px}
     .acts{gap:6px}
     .acts .btn{font-size:12.5px;padding:0 3px;gap:3px}
   }
-  /* 화면 폭이 아닌 카드 안쪽 너비에 따라 관리자 버튼 네 개를 2열로 전환 */
+
   @container (max-width:385px){
     .acts{gap:6px}
     .acts .btn{font-size:12.5px;padding:0 3px;gap:3px}
   }
-  @container (max-width:305px){
-    .acts:has(.btn-admin-delete) .btn{flex-basis:40%}
-  }
+
 
   /* 카드: 담당자·날짜 줄 + '상세·첨부' 펼침 버튼 (v36) */
   .metaline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;min-width:0}
@@ -645,24 +646,18 @@
   #gate .g-arrow.busy svg{opacity:0}
   #gate .g-arrow.busy::after{content:''; position:absolute; left:50%; top:50%; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; border:2.5px solid rgba(19,42,69,.22); border-top-color:#132A45; animation:spin .75s linear infinite}
   #gateBox.is-success .g-arrow{box-shadow:inset 5px 5px 11px rgba(19,42,69,.14), inset -4px -4px 10px #FFFFFF; opacity:.85}
-  /* 생체인증 로그인 — 에메랄드 그린 컴팩트 필 + Face ID·지문 듀얼 아이콘(흰색) */
-  #gate button.biologin{
-    display:inline-flex; align-items:center; justify-content:center; gap:7px; width:auto; max-width:100%;
-    height:52px; min-height:48px; margin:8px auto 0; padding:0 18px 0 7px; border-radius:999px;
-    border:1px solid rgba(4,120,87,.55); background:linear-gradient(145deg,#16CF95 0%,#0BB07C 46%,#059669 100%); color:#fff;
-    box-shadow:0 9px 20px rgba(5,150,105,.30), 0 2px 5px rgba(5,150,105,.24), inset 0 1px 0 rgba(255,255,255,.42), inset 0 -2px 4px rgba(4,90,64,.26);
-    font:inherit; font-size:14px; font-weight:800; letter-spacing:-.1px; text-align:left; cursor:pointer; white-space:nowrap;
-    -webkit-appearance:none; appearance:none; -webkit-tap-highlight-color:transparent;
-    transition:box-shadow .16s ease, transform .12s ease, background .16s ease, filter .16s ease;
+  #btnBio{display:flex;justify-content:center;gap:32px;min-width:0;border:0;padding:0;margin:16px auto 0}
+  #btnBio button{
+    display:grid;place-items:center;width:54px;height:54px;padding:0;border-radius:50%;
+    border:1px solid rgba(19,42,69,.06);background:linear-gradient(145deg,#F7F5F0,#E9E6DE);
+    color:#14243B;box-shadow:-5px -5px 12px #fff,5px 6px 13px rgba(19,42,69,.16);
+    appearance:none;cursor:pointer
   }
-  #gate button.biologin:hover{filter:brightness(1.05); box-shadow:0 11px 24px rgba(5,150,105,.36), 0 3px 6px rgba(5,150,105,.26), inset 0 1px 0 rgba(255,255,255,.48), inset 0 -2px 4px rgba(4,90,64,.24)}
-  #gate button.biologin:active{transform:scale(.98); background:linear-gradient(145deg,#0FAE7C 0%,#059669 55%,#047857 100%); box-shadow:inset 4px 4px 9px rgba(3,74,53,.34), inset -2px -2px 5px rgba(255,255,255,.18)}
-  #gate button.biologin:focus-visible{outline:2px solid #059669; outline-offset:3px}
-  #gate button.biologin[disabled]{opacity:.65; cursor:default}
-  #gate button.biologin .bioic{display:flex; align-items:center; justify-content:center; width:34px; height:34px; flex:0 0 auto; border-radius:50%; background:rgba(255,255,255,.18); box-shadow:inset 0 0 0 1px rgba(255,255,255,.34), inset 0 -1px 2px rgba(4,90,64,.22), 0 1px 2px rgba(4,90,64,.18); color:#fff}
-  #gate button.biologin .bioic svg{display:block; width:20px; height:20px}
-  #gate button.biologin .biosep{display:block; width:1px; height:18px; margin:0 1px; background:rgba(255,255,255,.42); flex:0 0 auto}
-  #gate button.biologin .biotx{font-size:13.5px; font-weight:800; color:#fff; letter-spacing:-.1px; text-shadow:0 1px 1px rgba(3,74,53,.25)}
+  #btnBio .fingerprint{color:#059669}
+  #btnBio svg{display:block;width:24px;height:24px}
+  #btnBio button:active{box-shadow:inset 4px 4px 9px rgba(19,42,69,.16),inset -4px -4px 9px #fff}
+  #btnBio button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+  #btnBio button:disabled{opacity:.55;cursor:wait}
   #gate .gatetip{margin-top:14px; font-size:12px; line-height:1.5; color:#4E5B6A; text-align:center; word-break:keep-all}
   #gate .gatever{margin-top:9px; font-size:10.5px; font-weight:800; color:#5A6675; text-align:center; letter-spacing:.4px}
   #gateBox.shake{animation:gateShake .34s ease}
@@ -673,10 +668,7 @@
     #gate .g-emblem{width:94px; height:94px}
     #gate .g-ico-logo{width:48px; height:48px}
     #gate .g-title{font-size:24px}
-    #gate button.biologin{gap:6px; padding:0 14px 0 6px}
-    #gate button.biologin .bioic{width:32px; height:32px}
-    #gate button.biologin .bioic svg{width:19px; height:19px}
-    #gate button.biologin .biotx{font-size:13px}
+
   }
   @media (prefers-reduced-motion:reduce){
     #gate *{transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important}
@@ -716,6 +708,16 @@
     font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;
   }
   .group{border-radius:20px;padding:16px;margin:14px 0}
+  .newform h2{display:flex;align-items:center;gap:10px;font-size:18px;margin:26px 0 0;color:var(--navy)}
+  .newform h2 span{font-size:13px;letter-spacing:1px;color:var(--slate);border-bottom:2px solid currentColor}
+  .newform summary,#adminTools > summary{cursor:pointer;min-height:44px;padding:12px 0;font-size:14px;font-weight:700;color:var(--slate)}
+  .newform details{margin-top:8px}
+  .newform details .hint{margin-top:0}
+  #login .account-heading,#adminTools > summary{font-size:16px;color:var(--navy);text-align:left}
+  #login .account-heading{margin:16px 0 12px}
+  #adminTools{margin-top:16px;border-top:1px solid var(--line);text-align:left}
+  #adminTools .pinsect{margin-top:0;padding:10px 0}
+  #login .loginbox{max-height:calc(100dvh - 36px);overscroll-behavior:contain}
   .label{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px}
   .label .req{color:var(--navy)}
   .label .opt{font-weight:700;color:var(--mute);font-size:12.5px;letter-spacing:-.2px}
@@ -780,20 +782,12 @@
   .hide{display:none !important}
   /* v12: 관리자 휴지통 */
   #trashOpen[hidden]{display:none!important}
-  /* 관리자에게만 보이는 휴지통은 검색창 옆에 배치 */
-  #viewBoard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}
-  #viewBoard > *{grid-column:1/-1;min-width:0}
-  #viewBoard #trashOpen{grid-column:-2;grid-row:3;margin-left:10px;align-self:start}
-  #viewBoard .searchbox{grid-column:1/-2;grid-row:3}
+  #viewBoard{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
   .board-filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
   #staffChips{flex:1 1 136px;min-width:0;max-width:260px}
   #staffChips select{width:100%;min-height:44px;padding:0 10px;border-radius:14px;font:inherit;font-size:16px;font-weight:600;text-overflow:ellipsis;cursor:pointer}
-  #trashOpen{
-    min-height:46px;margin:0 0 10px;padding:0 16px;
-    border-radius:14px
-  }
+  #trashOpen{width:100%;min-height:46px;margin-top:10px}
   @media (max-width:430px){
-    #trashOpen{padding:0 10px;font-size:14px}
     #q:placeholder-shown{padding-right:8px}
     #q::placeholder{font-size:14px}
   }
@@ -1095,7 +1089,7 @@
   <div class="wrap">
     <div class="brandwrap">
       <img class="logo" src="data:image/png;base64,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" alt="made real estate" width="30" height="30">
-      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v41</span></div>
+      <div class="brand">made <span class="sub">real estate</span> <span class="ver" id="appVer" aria-label="앱 버전">v42</span></div>
     </div>
     <div class="topright">
       <button id="acctBtn" class="acct" onclick="openLogin()" aria-label="직원 계정">
@@ -1125,8 +1119,7 @@
     </button>
     <button id="camFab" hidden aria-label="가이드 촬영"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg><span>촬영</span></button>
   </div>
-  <button id="trashOpen" class="btn" type="button" hidden
-          aria-haspopup="dialog" aria-controls="trashModal" onclick="openTrash()">🗑️ 휴지통</button>
+
   <div class="searchbox">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path></svg>
     <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="매물번호 또는 주소 검색">
@@ -1150,6 +1143,7 @@
   <div class="newtop"><button class="backbtn" onclick="switchTab('board')">← 현황으로</button></div>
   <div class="newhead"><b>새 매물 접수</b><span>필수 항목만 채우면 됩니다</span></div>
   <div class="newform">
+  <h2><span>01</span> 필수정보</h2>
   <div class="group">
     <div class="label">담당자 <span class="req">*</span></div>
     <div class="chips-wrap" id="staffPick"></div>
@@ -1217,17 +1211,8 @@
 
   <div class="group">
     <div class="field">
-      <div class="label">핵심 특징 (1~2줄)</div>
-      <textarea id="fFeature" placeholder="예: 미아사거리역 도보 1분, 최상의 수익률"></textarea>
-    </div>
-    <div class="field">
       <div class="label">화장실 개수 <span class="req">*</span></div>
       <input type="text" id="fBath" placeholder="예: 2개 (또는 층별 1개)">
-    </div>
-    <!-- v35: 입주 가능일은 매매에서만 표시(임대는 숨김) -->
-    <div class="field" id="moveWrap">
-      <div class="label">입주 가능일</div>
-      <input type="text" id="fMove" placeholder="예: 즉시">
     </div>
     <div class="field">
       <div class="label">주출입구 방향 <span class="req">*</span></div>
@@ -1246,6 +1231,41 @@
       <input type="text" id="fDirectionOther" class="hide" maxlength="30" placeholder="직접 입력 (예: 사거리 코너 남측)" aria-label="주출입구 방향 직접 입력">
       <div class="hint">주출입구 기준 방향을 선택해 주세요. ‘직접 입력’을 고르면 직접 적을 수 있어요.</div>
     </div>
+  </div>
+
+  <h2><span>02</span> 사진·영상</h2>
+  <div class="group" id="photoGroup">
+    <div class="label">📷 매물 사진·영상 첨부 <span class="req">*</span> <span class="opt">(필수 · 1개 이상)</span></div>
+    <input class="fileinput" type="file" id="fPhotos" accept="image/*,video/*,.mp4,.mov,.m4v,.webm" multiple onchange="onPickPhotos()" aria-label="매물 사진·영상 첨부">
+    <label class="pickbox" for="fPhotos" id="photoPick" tabindex="-1">
+      <span class="pico">＋</span>
+      <span>갤러리에서 사진·영상 고르기</span>
+      <span class="cnt" id="photoCount"></span>
+    </label>
+    <button id="camForm" type="button">📸 가이드 촬영</button>
+    <div class="thumbs" id="photoThumbs"></div>
+    <details>
+      <summary>업로드 방식과 파일 규격</summary>
+      <div class="hint" id="photoHint">고른 사진·영상은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하 사진은 원본 그대로, 큰 사진은 긴 변 2400px 고화질로 줄이고, 짧은 영상(25MB 이하 mp4/mov)도 함께 올릴 수 있어요.</div>
+    </details>
+    <div class="uplprog" id="uplProg">
+      <div class="ptxt" id="uplProgText">사진·영상 업로드 중…</div>
+      <div class="bar"><i id="uplBar"></i></div>
+    </div>
+    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 파일 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
+  </div>
+
+  <h2><span>03</span> 추가정보</h2>
+  <div class="group">
+    <div class="field">
+      <div class="label">핵심 특징 (1~2줄)</div>
+      <textarea id="fFeature" placeholder="예: 미아사거리역 도보 1분, 최상의 수익률"></textarea>
+    </div>
+    <!-- v35: 입주 가능일은 매매에서만 표시(임대는 숨김) -->
+    <div class="field" id="moveWrap">
+      <div class="label">입주 가능일</div>
+      <input type="text" id="fMove" placeholder="예: 즉시">
+    </div>
     <div class="field">
       <div class="label">임차·활용 포인트 <span class="opt">선택 · 릴스 본문 2컷에 우선 반영</span></div>
       <div class="chips-wrap tenantchips" id="tenantPick" role="group" aria-label="임차·활용 포인트"></div>
@@ -1259,24 +1279,6 @@
     </div>
   </div>
 
-  <div class="group" id="photoGroup">
-    <div class="label">📷 매물 사진·영상 첨부 <span class="req">*</span> <span class="opt">(필수 · 1개 이상)</span></div>
-    <input class="fileinput" type="file" id="fPhotos" accept="image/*,video/*,.mp4,.mov,.m4v,.webm" multiple onchange="onPickPhotos()" aria-label="매물 사진·영상 첨부">
-    <label class="pickbox" for="fPhotos" id="photoPick" tabindex="-1">
-      <span class="pico">＋</span>
-      <span>갤러리에서 사진·영상 고르기</span>
-      <span class="cnt" id="photoCount"></span>
-    </label>
-    <button id="camForm" type="button">📸 가이드 촬영</button>
-    <div class="thumbs" id="photoThumbs"></div>
-    <div class="hint" id="photoHint">고른 사진·영상은 접수와 동시에 드라이브 매물 폴더로 바로 올라갑니다. 4MB 이하 사진은 원본 그대로, 큰 사진은 긴 변 2400px 고화질로 줄이고, 짧은 영상(25MB 이하 mp4/mov)도 함께 올릴 수 있어요.</div>
-    <div class="uplprog" id="uplProg">
-      <div class="ptxt" id="uplProgText">사진·영상 업로드 중…</div>
-      <div class="bar"><i id="uplBar"></i></div>
-    </div>
-    <div class="uplwarn" id="uplWarn" role="alert">⚠️ 파일 업로드 중입니다. 완료될 때까지 앱(창)을 닫지 마세요!</div>
-  </div>
-
   <div class="group">
     <div class="label">📄 건축물대장 첨부 <span class="opt">(선택 · PDF/사진)</span></div>
     <input class="fileinput" type="file" id="fDocs" accept=".pdf,application/pdf,image/*" multiple onchange="onPickDocs()" aria-label="건축물대장 첨부">
@@ -1286,9 +1288,13 @@
       <span class="cnt" id="docCount"></span>
     </label>
     <div class="doclist" id="docList"></div>
-    <div class="hint" id="docHint">건축물대장 PDF나 사진을 고르면 접수와 함께 매물 폴더에 ‘건축물대장_원본파일명’으로 저장됩니다. (한 파일 8MB까지 · 최대 5개)</div>
+    <details>
+      <summary>대장 파일 종류와 용량 제한</summary>
+      <div class="hint" id="docHint">건축물대장 PDF나 사진을 고르면 접수와 함께 매물 폴더에 ‘건축물대장_원본파일명’으로 저장됩니다. (한 파일 8MB까지 · 최대 5개)</div>
+    </details>
   </div>
 
+  <h2><span>04</span> 최종 확인</h2>
   <div class="group">
     <label class="check">
       <input type="checkbox" id="fLaw">
@@ -1356,6 +1362,7 @@
     <button class="btn-login" id="btnLogin" onclick="doLogin()">로그인</button>
     <!-- v13.2: 로그인 상태에서는 로그인 입력 대신 내 정보만 -->
     <div class="myinfo hide" id="myInfoBox">
+      <h4 class="account-heading">계정 및 개인 정보</h4>
       <div class="mirow">
         <span class="mik">이름</span>
         <span class="miv"><span id="miName"></span><span class="miadmin hide" id="miAdmin">관리자</span></span>
@@ -1370,6 +1377,7 @@
     </div>
     <!-- 로그인 후: 본인 4자리 PIN 변경 -->
     <div class="pinsect hide" id="pinSect">
+      <h4 class="account-heading">로그인 및 보안</h4>
       <button class="pintoggle" id="pinToggle" type="button" onclick="togglePinForm()">🔑 PIN 변경</button>
       <div class="pinform" id="pinForm">
         <div class="pinwrap">
@@ -1397,45 +1405,52 @@
       <div id="bioBody"></div>
       <div class="pinmsg" id="bioMsg" role="status" aria-live="polite"></div>
     </div>
-    <!-- 관리자 전용: 직원 추가·삭제 -->
-    <div class="pinsect hide" id="staffSect">
-      <button class="pintoggle" id="staffToggle" type="button" onclick="toggleStaffManage()">👥 직원 관리</button>
-      <div class="pinform" id="staffForm">
-        <div class="stafflist" id="staffList"></div>
-        <div class="namefield">
-          <input id="newStaffName" type="text" autocomplete="off"
-                 placeholder="직원 이름" aria-label="새 직원 이름">
+    <template id="adminTemplate">
+      <details id="adminTools">
+        <summary>관리자 도구</summary>
+        <!-- 관리자 전용: 직원 추가·삭제 -->
+        <div class="pinsect" id="staffSect">
+          <button class="pintoggle" id="staffToggle" type="button" onclick="toggleStaffManage()">👥 직원 관리</button>
+          <div class="pinform" id="staffForm">
+            <div class="stafflist" id="staffList"></div>
+            <div class="namefield">
+              <input id="newStaffName" type="text" autocomplete="off"
+                     placeholder="직원 이름" aria-label="새 직원 이름">
+            </div>
+            <div class="pinwrap">
+              <input id="newStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
+                     placeholder="PIN 4자리" aria-label="새 직원 PIN 4자리">
+              <button class="eyebtn" type="button" data-eye="newStaffPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+            </div>
+            <div class="namefield">
+              <input id="newStaffEmail" type="email" autocomplete="off"
+                     placeholder="Gmail 주소 (예: example@gmail.com)" aria-label="직원 Gmail 주소">
+            </div>
+            <div class="staffhint">Gmail을 넣으면 매물 자동화 폴더·시트 편집 권한까지 자동으로 승인됩니다.</div>
+            <button class="pinsave" id="btnStaffAdd" type="button" onclick="addStaffMember()">직원 추가</button>
+          </div>
+          <div class="pinmsg" id="staffMsg" role="status" aria-live="polite"></div>
         </div>
-        <div class="pinwrap">
-          <input id="newStaffPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"
-                 placeholder="PIN 4자리" aria-label="새 직원 PIN 4자리">
-          <button class="eyebtn" type="button" data-eye="newStaffPin" aria-label="PIN 보기" aria-pressed="false" onclick="toggleEye(this)"><svg class="ico-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.9 12S5.8 5.6 12 5.6 22.1 12 22.1 12 18.2 18.4 12 18.4 1.9 12 1.9 12z"/><circle cx="12" cy="12" r="3.1"/></svg><svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 2.2 21.8 21.8"/><path d="M6.9 6.7C3.9 8.6 1.9 12 1.9 12S5.8 18.4 12 18.4c1.8 0 3.4-.5 4.8-1.2"/><path d="M10 5.9c.6-.2 1.3-.3 2-.3 6.2 0 10.1 6.4 10.1 6.4a18.6 18.6 0 0 1-3.6 4.3"/><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"/></svg></button>
+        <!-- 관리자 전용: 최근 접속 기록 -->
+        <div class="pinsect" id="logSect">
+          <button class="pintoggle" id="logToggle" type="button" onclick="toggleAccessLog()">📋 최근 접속 기록</button>
+          <div class="pinform" id="logForm">
+            <div class="log-download-row">
+              <button class="btn-log-download" id="btnAccessLogCsv" type="button" onclick="downloadAccessLogCsv()">📥 엑셀(CSV) 받기</button>
+            </div>
+            <div class="loglist" id="logList"><div class="logempty">불러오는 중…</div></div>
+          </div>
         </div>
-        <div class="namefield">
-          <input id="newStaffEmail" type="email" autocomplete="off"
-                 placeholder="Gmail 주소 (예: example@gmail.com)" aria-label="직원 Gmail 주소">
+        <!-- 관리자 전용: 팀 채팅 내역 CSV (v14) -->
+        <div class="pinsect" id="chatCsvSect">
+          <div class="log-download-row chat-csv-row">
+            <button class="btn-log-download" id="btnChatCsv" type="button" onclick="downloadChatCsv()">💬 채팅 내역 CSV 받기</button>
+          </div>
         </div>
-        <div class="staffhint">Gmail을 넣으면 매물 자동화 폴더·시트 편집 권한까지 자동으로 승인됩니다.</div>
-        <button class="pinsave" id="btnStaffAdd" type="button" onclick="addStaffMember()">직원 추가</button>
-      </div>
-      <div class="pinmsg" id="staffMsg" role="status" aria-live="polite"></div>
-    </div>
-    <!-- 관리자 전용: 최근 접속 기록 -->
-    <div class="pinsect hide" id="logSect">
-      <button class="pintoggle" id="logToggle" type="button" onclick="toggleAccessLog()">📋 최근 접속 기록</button>
-      <div class="pinform" id="logForm">
-        <div class="log-download-row">
-          <button class="btn-log-download" id="btnAccessLogCsv" type="button" onclick="downloadAccessLogCsv()">📥 엑셀(CSV) 받기</button>
-        </div>
-        <div class="loglist" id="logList"><div class="logempty">불러오는 중…</div></div>
-      </div>
-    </div>
-    <!-- 관리자 전용: 팀 채팅 내역 CSV (v14) -->
-    <div class="pinsect hide" id="chatCsvSect">
-      <div class="log-download-row chat-csv-row">
-        <button class="btn-log-download" id="btnChatCsv" type="button" onclick="downloadChatCsv()">💬 채팅 내역 CSV 받기</button>
-      </div>
-    </div>
+        <button id="trashOpen" class="btn" type="button" hidden
+                aria-haspopup="dialog" aria-controls="trashModal" onclick="openTrash()">🗑️ 휴지통</button>
+      </details>
+    </template>
     <div class="mtip" id="loginTip">매물 조회·완성본 보기를 포함한 모든 화면은<br>직원 로그인 후에만 열립니다.</div>
   </div>
 </div>
@@ -1517,16 +1532,19 @@
     <div class="g-steps" aria-hidden="true"><i></i><i></i></div>
     <div class="pinmsg" id="gateMsg" role="status" aria-live="polite"></div>
     <button class="g-arrow" id="btnGateLogin" type="button" onclick="gateArrowTap()" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12h14.5"/><path d="M13 5.5 19.5 12 13 18.5"/></svg></button>
-    <button id="btnBio" class="biologin hide" type="button" onclick="bioLogin()" aria-label="Face ID 또는 지문으로 로그인" title="Face ID 또는 지문으로 로그인">
-      <span class="bioic bioic-face" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4V6.6A2.6 2.6 0 0 1 6.6 4h1.8"/><path d="M15.6 4h1.8A2.6 2.6 0 0 1 20 6.6v1.8"/><path d="M20 15.6v1.8a2.6 2.6 0 0 1-2.6 2.6h-1.8"/><path d="M8.4 20H6.6A2.6 2.6 0 0 1 4 17.4v-1.8"/><path d="M9.2 9.6v1.5"/><path d="M14.8 9.6v1.5"/><path d="M12 9.6v3a.9.9 0 0 0 .9.9"/><path d="M9.1 15.4c.9.9 1.9 1.3 2.9 1.3s1.9-.4 2.9-1.3"/></svg></span>
-      <span class="bioic bioic-finger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg></span>
-      <span class="biosep" aria-hidden="true"></span>
-      <span class="biotx">Face ID · 지문</span>
+    <fieldset id="btnBio" class="hide">
+      <button type="button" onclick="bioLogin()" aria-label="Face ID로 로그인" title="Face ID로 로그인">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.4V6.6A2.6 2.6 0 0 1 6.6 4h1.8"/><path d="M15.6 4h1.8A2.6 2.6 0 0 1 20 6.6v1.8"/><path d="M20 15.6v1.8a2.6 2.6 0 0 1-2.6 2.6h-1.8"/><path d="M8.4 20H6.6A2.6 2.6 0 0 1 4 17.4v-1.8"/><path d="M9.2 9.6v1.5"/><path d="M14.8 9.6v1.5"/><path d="M12 9.6v3a.9.9 0 0 0 .9.9"/><path d="M9.1 15.4c.9.9 1.9 1.3 2.9 1.3s1.9-.4 2.9-1.3"/></svg>
+      </button>
+      <button type="button" class="fingerprint" onclick="bioLogin()" aria-label="지문로 로그인" title="지문로 로그인">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+      </button>
+
       <span id="bioWho" class="hide">내 계정</span>
-    </button>
+    </fieldset>
     <div id="bioDiv" class="hide"></div>
     <div class="gatetip">앱을 닫거나 10분간 사용하지 않으면 자동 잠금됩니다.<br>PC·모바일에서도 같은 PIN으로 접속해요.</div>
-    <div class="gatever" id="gateVer">MADE v41</div>
+    <div class="gatever" id="gateVer">MADE v42</div>
   </div>
 </div>
 <div id="toast"></div>
@@ -1606,7 +1624,9 @@ function callApi(fn, args) {
   });
 }
 
-function $(id){ return document.getElementById(id); }
+/* 관리자 전용 요소는 분리된 동안에도 초기화와 이벤트 연결이 가능해야 한다. */
+var adminTemplate = document.getElementById('adminTemplate');
+function $(id){ return document.getElementById(id) || adminTemplate.content.getElementById(id); }
 function esc(s){
   return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
@@ -1740,8 +1760,7 @@ function renderGateBio(){
   if (gbox) gbox.classList.toggle('has-bio', show);
   if (gem) gem.setAttribute('aria-label', show ? 'Face ID 또는 지문으로 열기' : 'MADE');
   if (who) who.textContent = (b && b.name) ? b.name : '내 계정';
-  /* Face ID·지문 듀얼 아이콘 + 짧은 라벨 버튼 — 전체 문구는 aria-label·title로 유지 */
-  btn.setAttribute('title', 'Face ID 또는 지문으로 로그인');
+
   btn.setAttribute('aria-label', 'Face ID 또는 지문으로 로그인' + (show && b && b.name ? ' — ' + b.name + ' 님' : ''));
   if (show) { var gn = $('gateName'); if (gn && !gn.value) setGateName(b.name); }
 }
@@ -1895,6 +1914,13 @@ function renderAcct(){
   var a = getAcct();
   var btn = $('acctBtn');
   btn.classList.toggle('hide', !a);
+  var tools = $('adminTools');
+  if (acctIsAdmin(a)) {
+    if (!tools.isConnected) adminTemplate.before(tools);
+  } else {
+    tools.open = false;
+    if (tools.isConnected) adminTemplate.content.appendChild(tools);
+  }
   $('trashOpen').hidden = !(a && acctIsAdmin(a));
   if ($('trashOpen').hidden) closeTrash();
   if (a) {
@@ -2290,9 +2316,7 @@ function renderLoginStaff(){
   if (nm) nm.value = login.name || (a ? a.name : '');
   $('btnLogout').classList.toggle('hide', !a);
   $('pinSect').classList.toggle('hide', !a);
-  $('staffSect').classList.toggle('hide', !acctIsAdmin(a));
-  $('logSect').classList.toggle('hide', !acctIsAdmin(a));
-  $('chatCsvSect').classList.toggle('hide', !acctIsAdmin(a));
+
   $('loginTitle').textContent = a ? '내 정보' : '직원 확인';
   /* 로그인 상태: 로그인 입력칸·안내 대신 내 정보 카드 + 로그아웃만 */
   ['loginMsg', 'loginNameField', 'loginPinWrap', 'btnLogin', 'loginTip'].forEach(function(id){
@@ -2316,6 +2340,8 @@ function openLogin(msg){
   resetStaffForm();
   resetAccessLog();
   renderLoginStaff();
+  $('adminTools').open = false;
+  $('login').querySelector('.loginbox').scrollTop = 0;
   $('login').classList.add('show');
   setTimeout(function(){
     if (getAcct()) return;
@@ -3086,6 +3112,19 @@ function toggleCardMore(row){
   el.classList.toggle('more-open', open);
   var btn = el.querySelector('.card-more-btn');
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var panel = $('more' + key);
+  if (!panel) return;
+  var admin = panel.querySelector('.card-admin');
+  if (!open && admin) admin.remove();
+  if (open && !admin) panel.insertAdjacentHTML('beforeend', cardAdminHtml(itemByRow(row)));
+}
+
+function cardAdminHtml(it){
+  if (!it || !acctIsAdmin(getAcct()) || !it.code || !it.addr) return '';
+  var row = Number(it.row);
+  if (!Number.isSafeInteger(row) || row < 3) return '';
+  return '<div class="card-admin"><strong>관리자 작업</strong>' +
+    '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + row + ',this)">🗑️ 삭제</button></div>';
 }
 
 /* 카드 1장의 HTML — 목록 전체를 다시 그리지 않고 그 카드만 갱신할 때도 같은 함수를 쓴다 */
@@ -3095,9 +3134,7 @@ function cardHtml(it){
   var stage = stageOf(it);
   var allow = canAct(it);   /* true / false(잠금) / null(로그인 필요) */
   var locked = (allow === false);
-  var acct = getAcct();
   var cardRow = Number(it.row);
-  var cardRowOK = Number.isSafeInteger(cardRow) && cardRow >= 3;
   /* v11: 완성본은 담당자 본인·관리자만 — 앱 안 미리보기(또는 드라이브 링크) */
   var canPreview = (allow === true) && !!it.link;
   var linkBtn = it.link
@@ -3106,36 +3143,16 @@ function cardHtml(it){
         : '<button class="btn btn-locked" disabled>' + ICO_LOCK + '완성본</button>')
     : '<button type="button" class="btn btn-done-off" disabled aria-disabled="true">' + ICO_FOLDER + '완성본</button>';
 
-  /* v12: 관리자 전용 삭제 — 발행완료·거래완료도 휴지통으로 옮길 수 있다 */
-  var delBtn = (cardRowOK && it.code && it.addr && acctIsAdmin(acct))
-    ? '<button type="button" class="btn btn-admin-delete" onclick="deleteListingFromCard(' + cardRow + ',this)">🗑️ 삭제</button>'
-    : '';
-
-  /* 단계별 액션: 미승인 → 발행승인 / 승인됨 → 승인취소 / 발행완료 → 거래완료 / 거래완료 → 잠금 */
-  var mainBtn;
-  if (stage === 'closed') {
-    mainBtn = '<button class="btn btn-deal-off" disabled>🤝 거래완료됨</button>';
-  } else if (stage === 'published') {
-    mainBtn = locked
-      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '거래완료</button>'
-      : '<button class="btn btn-deal" onclick="markDealClosed(' + it.row + ')">🤝 거래완료</button>';
-  } else if (it.approved) {
-    mainBtn = locked
-      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '승인취소</button>'
-      : '<button class="btn btn-cancel" onclick="toggleApproval(' + it.row + ', false)">↩️ 승인취소</button>';
-  } else {
-    mainBtn = locked
-      ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '발행승인</button>'
+  var adminHtml = cardAdminHtml(it);
+  var mainBtn = '';
+  if (stage === 'published') {
+    mainBtn = '<button class="btn btn-deal" onclick="markDealClosed(' + it.row + ')">🤝 거래완료</button>';
+  } else if (stage !== 'closed') {
+    mainBtn = it.approved
+      ? '<button class="btn btn-cancel" onclick="toggleApproval(' + it.row + ', false)">↩️ 승인취소</button>'
       : '<button class="btn btn-approve" onclick="toggleApproval(' + it.row + ', true)">' + ICO_CHECK + '발행승인</button>';
   }
-
-  var reviseBtn = locked
-    ? '<button class="btn btn-locked" disabled>' + ICO_LOCK + '수정요청</button>'
-    : '<button class="btn btn-revise" onclick="openRev(' + it.row + ')">✏️ 수정요청</button>';
-
-  var lockNote = locked
-    ? '<div class="locknote">🔒 본인 매물만 가능' + (it.staff ? ' · 담당자 ' + esc(it.staff) : '') + '</div>'
-    : '';
+  var reviseBtn = '<button class="btn btn-revise" onclick="openRev(' + it.row + ')">✏️ 수정요청</button>';
 
   /* 📤 사진·영상 올리기 — 내 매물(또는 관리자)이고 연결된 폴더가 있을 때만 */
   var upBtn = (!locked && it.folderId)
@@ -3193,14 +3210,14 @@ function cardHtml(it){
   var entranceText = it.entrance || parseEntrance(it.note);
   var entranceHtml = entranceText ? '<div class="meta">주출입구: ' + esc(entranceText) + '</div>' : '';
   var folderHtml = it.folder ? '<a class="folder-link" href="' + esc(it.folder) + '" target="_blank" rel="noopener">📷 사진 폴더</a>' : '';
-  var hasMore = !!(featureHtml || entranceHtml || folderHtml || upBtn || docBtn || docLine);
+  var hasMore = !!(featureHtml || entranceHtml || folderHtml || upBtn || docBtn || docLine || adminHtml);
   var moreOpen = hasMore && isCardMoreOpen(it.row);
   var moreBtn = hasMore
     ? '<button type="button" class="card-more-btn" id="morebtn' + it.row + '" aria-expanded="' + (moreOpen ? 'true' : 'false') + '" aria-controls="more' + it.row + '" onclick="toggleCardMore(' + it.row + ')">' +
       '<span class="cm-label">' + cardMoreLabel(it) + '</span><span class="cm-arrow" aria-hidden="true">▾</span></button>'
     : '';
   var morePanel = hasMore
-    ? '<div class="card-more" id="more' + it.row + '">' + featureHtml + entranceHtml + folderHtml + upBtn + upWarn + docBtn + docLine + '</div>'
+    ? '<div class="card-more" id="more' + it.row + '">' + featureHtml + entranceHtml + folderHtml + upBtn + upWarn + docBtn + docLine + (moreOpen ? adminHtml : '') + '</div>'
     : '';
 
   return '' +
@@ -3223,8 +3240,8 @@ function cardHtml(it){
         moreBtn +
       '</div>' +
       morePanel +
-      '<div class="acts">' + linkBtn + mainBtn + reviseBtn + delBtn + '</div>' +
-      lockNote +
+      (locked ? '<div class="readonly">조회 전용</div>' :
+        '<div class="acts">' + linkBtn + mainBtn + reviseBtn + '</div>') +
       (locked ? '' :
         '<div class="revbox" id="rev' + it.row + '">' +
           '<textarea id="revtxt' + it.row + '" placeholder="수정할 내용을 적어 주세요">' + esc(it.revision || '') + '</textarea>' +
@@ -5802,7 +5819,7 @@ try {
  *     서버 버전이 더 크면 접수 폼 작성·업로드·모달 중이 아닐 때만 자동 새로고침한다.
  *     (sessionStorage 로그인 세션은 새로고침해도 유지된다) */
 (function(){
-  var APP_VERSION = 41;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
+  var APP_VERSION = 42;                 /* 배포할 때 version.json·상단 배지·sw.js CACHE와 함께 올린다 */
   var SW = ('serviceWorker' in navigator) ? navigator.serviceWorker : null;
   var hadController = !!(SW && SW.controller);
   var reloading = false;
